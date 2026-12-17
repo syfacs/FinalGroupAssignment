@@ -16,14 +16,14 @@ export class HomePage {
   qrCodeDataUrl = '';
   isLoading = false;
 
-  // Injects AuthService, ToastController, and ChangeDetectorRef (for Angular 22 zoneless updates)
+  // Injects AuthService, ToastController, and ChangeDetectorRef
   constructor(
     private authService: AuthService,
     private toastController: ToastController,
     private cdr: ChangeDetectorRef
   ) {}
 
-  // Runs every time the customer opens the Home tab: loads cached info, generates QR code, and refreshes points
+  // Runs every time the Home tab opens: loads saved info, builds QR code, and fetches latest points
   ionViewWillEnter(): void {
     const session = this.authService.getSession();
     if (!session) {
@@ -39,13 +39,13 @@ export class HomePage {
     this.loadLatestPoints();
   }
 
-  // Called when the customer pulls down to refresh (ion-refresher)
+  // Runs when the customer pulls down to refresh (ion-refresher)
   handleRefresh(event: any): void {
     this.loadLatestPoints(event);
   }
 
-  // Fetches the latest customer points and profile details from POST /api/MemberDetails/GetMemberDetails
-  loadLatestPoints(refresherEvent?: any): void {
+  // Fetches the latest customer points from the API using async/await
+  async loadLatestPoints(refresherEvent?: any): Promise<void> {
     if (!this.phoneNumber) {
       if (refresherEvent) {
         refresherEvent.target.complete();
@@ -58,29 +58,23 @@ export class HomePage {
       this.cdr.detectChanges();
     }
 
-    this.authService.fetchMemberDetails(this.phoneNumber).subscribe({
-      next: (updatedSession) => {
-        this.customerName = updatedSession.name;
-        this.points = updatedSession.point;
-        this.isLoading = false;
-        if (refresherEvent) {
-          refresherEvent.target.complete();
-        }
-        this.cdr.detectChanges();
-      },
-      error: async (err) => {
-        console.error('Failed to refresh points:', err);
-        this.isLoading = false;
-        if (refresherEvent) {
-          refresherEvent.target.complete();
-        }
-        this.cdr.detectChanges();
-        await this.showToast('Could not refresh points right now.', 'danger');
-      },
-    });
+    try {
+      const updated = await this.authService.fetchMemberDetails(this.phoneNumber);
+      this.customerName = updated.name;
+      this.points = updated.point;
+    } catch (err) {
+      console.error('Failed to refresh points:', err);
+      await this.showToast('Could not refresh points right now.', 'danger');
+    } finally {
+      this.isLoading = false;
+      if (refresherEvent) {
+        refresherEvent.target.complete();
+      }
+      this.cdr.detectChanges();
+    }
   }
 
-  // Generates a scannable QR code image containing the customer's phone number for the cashier
+  // Generates a scannable QR code image containing the customer's phone number
   private async generateQrCode(phone: string): Promise<void> {
     if (!phone) {
       return;
@@ -101,7 +95,7 @@ export class HomePage {
     }
   }
 
-  // Displays a short bottom toast notification
+  // Shows a short toast popup at the bottom of the screen
   private async showToast(message: string, color: 'success' | 'danger'): Promise<void> {
     const toast = await this.toastController.create({
       message,

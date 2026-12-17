@@ -15,14 +15,12 @@ export class LoginPage {
   showPassword = false;
   isLoading = false;
 
-  // Field-level validation messages shown under each input
+  // Validation and API error messages
   emailError = '';
   passwordError = '';
-
-  // Form-level API error message shown inside a red alert banner
   formError = '';
 
-  // Injects AuthService, Router, ToastController, and ChangeDetectorRef (for Angular 22 zoneless UI updates)
+  // Injects AuthService, Router, ToastController, and ChangeDetectorRef
   constructor(
     private authService: AuthService,
     private router: Router,
@@ -30,19 +28,19 @@ export class LoginPage {
     private cdr: ChangeDetectorRef
   ) {}
 
-  // Runs before the login page opens; sends already logged-in customers straight to tabs
+  // Redirects already logged-in customers straight to the Home tab
   ionViewWillEnter(): void {
     if (this.authService.isLoggedIn()) {
       this.router.navigateByUrl('/tabs', { replaceUrl: true });
     }
   }
 
-  // Toggles showing or hiding the password text
+  // Shows or hides the password input text
   togglePasswordVisibility(): void {
     this.showPassword = !this.showPassword;
   }
 
-  // Validates email and password inputs before calling the API; returns true if valid
+  // Checks that email and password are valid before calling the API
   validateForm(): boolean {
     this.emailError = '';
     this.passwordError = '';
@@ -64,8 +62,8 @@ export class LoginPage {
     return !this.emailError && !this.passwordError;
   }
 
-  // Submits login credentials to the Loyalty API and navigates to the Home tab on success
-  onSubmit(): void {
+  // Submits login credentials using async/await and navigates to /tabs on success
+  async onSubmit(): Promise<void> {
     if (this.isLoading || !this.validateForm()) {
       return;
     }
@@ -74,28 +72,26 @@ export class LoginPage {
     this.formError = '';
     this.cdr.detectChanges();
 
-    this.authService.login(this.email, this.password).subscribe({
-      next: async (session) => {
-        this.isLoading = false;
-        this.cdr.detectChanges();
-        await this.showToast(`Welcome back, ${session.name}!`, 'success');
-        this.router.navigateByUrl('/tabs', { replaceUrl: true });
-      },
-      error: async (err) => {
-        console.error('Login API error:', err);
-        this.isLoading = false;
-        const message =
-          err?.message && err.message.includes('JWT token')
-            ? err.message
-            : 'Invalid email or password';
-        this.formError = message;
-        this.cdr.detectChanges();
-        await this.showToast(message, 'danger');
-      },
-    });
+    try {
+      const session = await this.authService.login(this.email, this.password);
+      await this.showToast(`Welcome back, ${session.name}!`, 'success');
+      this.router.navigateByUrl('/tabs', { replaceUrl: true });
+    } 
+    catch (err: any) {
+      console.error('Login API error:', err);
+      this.formError =
+        err?.message && err.message.includes('JWT token')
+          ? err.message
+          : 'Invalid email or password';
+      await this.showToast(this.formError, 'danger');
+    } 
+    finally {
+      this.isLoading = false;
+      this.cdr.detectChanges();
+    }
   }
 
-  // Displays a brief bottom toast notification for user feedback
+  // Shows a short toast popup at the bottom of the screen
   private async showToast(message: string, color: 'success' | 'danger'): Promise<void> {
     const toast = await this.toastController.create({
       message,

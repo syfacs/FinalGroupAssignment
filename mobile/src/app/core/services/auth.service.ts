@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { map, tap } from 'rxjs/operators';
+import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
   CustomerSession,
@@ -14,14 +13,14 @@ import {
   providedIn: 'root',
 })
 export class AuthService {
-  // Key used to store the logged-in customer session in browser localStorage
+  // Key used to save the logged-in customer in browser localStorage
   private readonly sessionStorageKey = 'loyalman_customer_session';
 
-  // Injects HttpClient (JWT token is attached automatically by JwtInterceptor)
+  // Injects HttpClient (JwtInterceptor automatically attaches the Bearer token)
   constructor(private http: HttpClient) {}
 
-  // Registers a new customer account via POST /api/MemberLogin/RegisterMember
-  register(input: RegisterFormInput): Observable<any> {
+  // Registers a new customer via POST /api/MemberLogin/RegisterMember
+  async register(input: RegisterFormInput): Promise<any> {
     const url = `${environment.apiBaseUrl}/api/MemberLogin/RegisterMember`;
     const body: RegisterMemberRequest = {
       Name: input.name.trim(),
@@ -35,53 +34,52 @@ export class AuthService {
       ImageByte: '',
     };
 
-    return this.http.post<any>(url, body);
+    return await firstValueFrom(this.http.post<any>(url, body));
   }
 
-  // Logs in a customer using email & password and saves their session to localStorage
-  login(email: string, password: string): Observable<CustomerSession> {
+  // Logs in a customer with email & password and saves their session to localStorage
+  async login(email: string, password: string): Promise<CustomerSession> {
     const url = `${environment.apiBaseUrl}/api/MemberLogin/CheckEmailPassword`;
     const body: EmailLoginRequest = {
       Email: email.trim(),
       Password: password,
     };
 
-    return this.http.post<any>(url, body).pipe(
-      map((response) => {
-        const session = this.parseMemberResponse(response, email.trim());
-        if (!session) {
-          throw new Error('Invalid email or password');
-        }
-        return session;
-      }),
-      tap((session) => this.saveSession(session))
-    );
+    const response = await firstValueFrom(this.http.post<any>(url, body));
+    const session = this.parseMemberResponse(response, email.trim());
+
+    if (!session) {
+      throw new Error('Invalid email or password');
+    }
+
+    this.saveSession(session);
+    return session;
   }
 
-  // Fetches the latest customer profile & points balance from the API and updates localStorage
-  fetchMemberDetails(phoneNumber: string): Observable<CustomerSession> {
+  // Gets the latest customer name & points from the API and updates localStorage
+  async fetchMemberDetails(phoneNumber: string): Promise<CustomerSession> {
     const url = `${environment.apiBaseUrl}/api/MemberDetails/GetMemberDetails`;
-    const body = { PhoneNumber: phoneNumber };
-
-    return this.http.post<any>(url, body).pipe(
-      map((response) => {
-        const current = this.getSession();
-        const updated = this.parseMemberResponse(response, current?.email || '');
-        if (!updated) {
-          throw new Error('Could not load member details');
-        }
-        return updated;
-      }),
-      tap((session) => this.saveSession(session))
+    const response = await firstValueFrom(
+      this.http.post<any>(url, { PhoneNumber: phoneNumber })
     );
+
+    const current = this.getSession();
+    const updated = this.parseMemberResponse(response, current?.email || '');
+
+    if (!updated) {
+      throw new Error('Could not load member details');
+    }
+
+    this.saveSession(updated);
+    return updated;
   }
 
-  // Saves the logged-in customer session as JSON in browser localStorage
+  // Saves the customer session as JSON in browser localStorage
   saveSession(session: CustomerSession): void {
     localStorage.setItem(this.sessionStorageKey, JSON.stringify(session));
   }
 
-  // Reads the logged-in customer session from localStorage, or returns null if not logged in
+  // Reads the saved customer session from localStorage, or returns null if logged out
   getSession(): CustomerSession | null {
     const saved = localStorage.getItem(this.sessionStorageKey);
     if (!saved) {
@@ -95,24 +93,23 @@ export class AuthService {
     }
   }
 
-  // Returns true if a customer is currently logged in with a valid phone number
+  // Returns true if a logged-in customer session with a phone number exists
   isLoggedIn(): boolean {
     const session = this.getSession();
     return Boolean(session && session.phoneNumber);
   }
 
-  // Clears the saved customer session from localStorage when logging out
+  // Removes the customer session from localStorage on log out
   logout(): void {
     localStorage.removeItem(this.sessionStorageKey);
   }
 
-  // Converts the API member response (PascalCase or camelCase) into a clean CustomerSession
+  // Converts the API member response into a clean CustomerSession object
   private parseMemberResponse(response: any, fallbackEmail: string): CustomerSession | null {
     if (!response || typeof response !== 'object') {
       return null;
     }
 
-    // Some endpoints return an array containing one member record
     const record = Array.isArray(response) ? response[0] : response;
     if (!record || typeof record !== 'object') {
       return null;
@@ -123,14 +120,12 @@ export class AuthService {
       return null;
     }
 
-    const rawPoint = record.Point ?? record.point ?? 0;
-
     return {
       phoneNumber: String(phoneNumber),
       name: String(record.Name || record.name || 'Customer'),
       email: String(record.Email || record.email || fallbackEmail),
       birthDate: String(record.BirthDate || record.birthDate || record.Birthday || ''),
-      point: Number(rawPoint) || 0,
+      point: Number(record.Point ?? record.point ?? 0) || 0,
     };
   }
 }
