@@ -29,8 +29,11 @@ export class JwtInterceptor implements HttpInterceptor {
 
         return next.handle(authReq).pipe(
           catchError((error: unknown) => {
-            // If API responds with 401 Unauthorized, refresh token and retry this request once
-            if (error instanceof HttpErrorResponse && error.status === 401) {
+            // Retry once on 401 (or status 0, which browsers report when a 401 lacks CORS headers)
+            if (
+              error instanceof HttpErrorResponse &&
+              (error.status === 401 || error.status === 0)
+            ) {
               return this.retryWithFreshToken(req, next);
             }
             return throwError(() => error);

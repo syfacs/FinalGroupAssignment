@@ -48,12 +48,18 @@ export class JwtTokenService {
     return this.rawHttp.post(url, null, { params, responseType: 'text' }).pipe(
       map((rawText) => this.extractToken(rawText)),
       tap((token) => {
+        // Reject empty or "No Token" responses so we never cache an invalid token
+        if (!token || token.toLowerCase() === 'no token') {
+          throw new Error(
+            'Could not get API JWT token. Check apiUserName and apiPassword in environment.local.ts.'
+          );
+        }
         this.cachedToken = token;
       })
     );
   }
 
-  // Extracts the clean JWT string whether the API returns plain text, quoted text, or a JSON object
+  // Extracts the clean JWT string from the API response (e.g. { "SuccessToken": "..." })
   private extractToken(rawText: string): string {
     const trimmed = rawText.trim();
 
@@ -63,7 +69,15 @@ export class JwtTokenService {
         return parsed;
       }
       if (parsed && typeof parsed === 'object') {
-        return parsed.token || parsed.Token || parsed.accessToken || parsed.jwt || '';
+        return (
+          parsed.SuccessToken ||
+          parsed.successToken ||
+          parsed.token ||
+          parsed.Token ||
+          parsed.accessToken ||
+          parsed.jwt ||
+          ''
+        );
       }
     } catch {
       // Response was already a plain JWT string, not JSON
