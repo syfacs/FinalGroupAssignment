@@ -37,7 +37,7 @@ Four frontend applications for **LoyalMan**, sharing one pre-built restaurant Lo
 Inspired by tactile bistro menus and stamped paper loyalty cards — bold, appetizing, high-contrast, and editorial. Avoid generic AI-slop aesthetics (no neon magenta/cyan gradients, no glassmorphism, no neon glows, no blurry drop-shadow soup, no emojis as UI icons).
 
 - **Brand / App name**: **LoyalMan** (web & mobile)
-- **Group prefix**: `TBD` (confirm group number, e.g. `G1`, before creating live records)
+- **Group prefix & teammate info**: See local gitignored `docs/member_info.md` for group prefix and teammate details.
 
 ### Design Tokens (Use across all 4 apps)
 
@@ -61,7 +61,7 @@ Inspired by tactile bistro menus and stamped paper loyalty cards — bold, appet
 - **Numbers**: Apply `font-variant-numeric: tabular-nums` to points, RM totals, phone numbers, and dates.
 - **Primary Button**: `min-height: 44px`, `border-radius: 10px`, solid `#B81D6B` with `#FFFFFF` label and a crisp tactile bottom edge (`box-shadow: 0 2px 0 #750F43`; flatten on `:active`).
 - **Cards & Loyalty Ticket**: Crisp `1px solid #E8DCE3` borders (`border-radius: 14px`) instead of hazy shadows. Points hero cards use `#1E171C` or `#B81D6B` with a subtle dashed ticket divider (`1px dashed rgba(255,255,255,0.28)`) and `#D98A1F` points accent.
-- **Icons**: Use **Ionicons** in Ionic apps (`mobile/`, `pos/`) and **Bootstrap Icons** in ASP.NET MVC apps (`web/user_portal/`, `web/admin_portal/`).
+- **Icons**: Do **not** use emojis for icons — use **SVG** icons instead (e.g. SVG Ionicons in `mobile/` & `pos/`, SVG Bootstrap Icons / inline SVGs in `web/user_portal/` & `web/admin_portal/`).
 
 ### Mandatory UI/UX Rules (All 4 Apps)
 
