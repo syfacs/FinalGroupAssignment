@@ -55,3 +55,19 @@ coverage/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Ionic / Angular
+.angular/
+www/
+mobile/src/environments/environment.local.ts
+
+# ASP.NET Core / .NET
+bin/
+obj/
+.vs/
+*.user
+*.userosscache
+*.sln.docstates
+web/admin_portal/appsettings.Development.json
+web/admin_portal/appsettings.Local.json
+

@@ -1,0 +1,7 @@
+{
+  "name": "loyalty-mobile",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}
