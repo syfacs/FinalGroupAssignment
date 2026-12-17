@@ -32,6 +32,105 @@
  * https://ionicframework.com/docs/theming/dark-mode
  */
 
+/* Dark mode disabled so LoyalMan warm Blush-Cream light theme stays consistent */
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import "@ionic/angular/css/palettes/dark.system.css";
+/* @import "@ionic/angular/css/palettes/dark.system.css"; */
+
+/* ============================================================================
+ * LoyalMan Reusable Utility Styles
+ * ============================================================================ */
+
+body {
+  font-family: var(--lm-font-body);
+  background-color: var(--lm-bg);
+  color: var(--lm-ink);
+}
+
+h1,
+h2,
+h3,
+ion-title,
+.lm-heading {
+  font-family: var(--lm-font-display);
+  letter-spacing: -0.01em;
+}
+
+/* Tabular numbers for points, amounts, dates, and phone numbers */
+.lm-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Solid primary CTA button (min 44px high + tactile bottom lip) */
+ion-button.lm-primary-btn {
+  --background: var(--lm-primary);
+  --background-hover: var(--lm-primary-hover);
+  --background-activated: var(--lm-primary-lip);
+  --color: #ffffff;
+  --border-radius: 10px;
+  --box-shadow: 0 2px 0 var(--lm-primary-lip);
+  min-height: 44px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+ion-button.lm-primary-btn:active {
+  --box-shadow: 0 0 0 var(--lm-primary-lip);
+  transform: translateY(1px);
+}
+
+/* Crisp bordered card surface */
+.lm-card {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+/* Subtle dashed ticket divider used on hero points & voucher cards */
+.lm-ticket-divider {
+  border-top: 1px dashed rgba(255, 255, 255, 0.28);
+  margin: 14px 0;
+}
+
+/* Tactile form input container (min 44px tall) */
+.lm-input-box {
+  background: var(--lm-surface-muted);
+  border: 1px solid var(--lm-border);
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+}
+
+.lm-input-box:focus-within {
+  border-color: var(--lm-primary);
+  background: var(--lm-surface);
+}
+
+/* Inline field validation error text */
+.lm-error-text {
+  color: var(--lm-danger);
+  font-size: 13px;
+  font-weight: 500;
+  margin-top: 4px;
+}
+
+/* Friendly empty state card for empty lists */
+.lm-empty-state {
+  text-align: center;
+  padding: 36px 20px;
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 14px;
+  color: var(--lm-text-muted);
+}
+
+.lm-empty-state ion-icon {
+  font-size: 36px;
+  color: var(--lm-primary);
+  margin-bottom: 8px;
+}
+
