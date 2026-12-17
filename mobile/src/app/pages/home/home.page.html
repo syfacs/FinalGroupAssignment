@@ -1,0 +1,70 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="home-toolbar">
+    <ion-title class="greeting-title">Hi, {{ customerName }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button
+        (click)="loadLatestPoints()"
+        [disabled]="isLoading"
+        aria-label="Refresh points"
+      >
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="home-content">
+  <!-- Pull-to-refresh to reload latest points balance (M3) -->
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content
+      pullingText="Pull to refresh points"
+      refreshingSpinner="crescent"
+    ></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="home-wrapper">
+    <!-- Loyalty Ticket Points Hero Card (M3) -->
+    <div class="points-ticket">
+      <div class="ticket-top">
+        <div>
+          <span class="ticket-label">My points</span>
+          <div class="points-value lm-heading lm-num">
+            <ion-spinner *ngIf="isLoading" name="crescent" class="points-spinner"></ion-spinner>
+            <span *ngIf="!isLoading">{{ points }}</span>
+          </div>
+        </div>
+        <div class="points-badge">
+          <ion-icon name="star"></ion-icon>
+        </div>
+      </div>
+
+      <div class="lm-ticket-divider"></div>
+
+      <div class="ticket-footer">
+        <span class="brand-tag">LoyalMan Member</span>
+        <span class="rate-hint lm-num">RM1 = 1 pt</span>
+      </div>
+    </div>
+
+    <!-- Scannable Phone Number QR Code Card (M4) -->
+    <div class="lm-card qr-card">
+      <div class="qr-header">
+        <ion-icon name="qr-code-outline"></ion-icon>
+        <span class="lm-heading">Member QR Code</span>
+      </div>
+
+      <div class="qr-frame">
+        <img
+          *ngIf="qrCodeDataUrl"
+          [src]="qrCodeDataUrl"
+          alt="Customer phone number QR code"
+          class="qr-image"
+        />
+        <ion-spinner *ngIf="!qrCodeDataUrl" name="crescent"></ion-spinner>
+      </div>
+
+      <p class="qr-phone lm-num">{{ phoneNumber }}</p>
+      <p class="qr-instruction">Show this to the cashier</p>
+    </div>
+  </div>
+</ion-content>

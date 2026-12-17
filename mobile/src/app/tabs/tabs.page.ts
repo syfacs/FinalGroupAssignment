@@ -7,7 +7,6 @@ import { Component } from '@angular/core';
   standalone: false,
 })
 export class TabsPage {
-
+  // Hosts the 4 main customer bottom tabs: Home, Vouchers, History, and Profile
   constructor() {}
-
 }
