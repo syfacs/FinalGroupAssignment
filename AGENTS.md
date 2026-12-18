@@ -100,9 +100,12 @@ Inspired by tactile bistro menus and stamped paper loyalty cards — bold, appet
 ---
 
 ## Code Style, Simplicity & Documentation Rules (Mandatory)
-- **Keep code simple and easy to explain**: Write clean, straightforward, beginner-friendly code that the student can easily understand and explain line-by-line during the assignment demo.
-- **Avoid unnecessary complexity**: Do NOT over-engineer, introduce unnecessary design patterns/abstractions, or write overly clever one-liners or deeply nested RxJS/LINQ chains. Prefer clear variable names, simple step-by-step logic, and small focused functions.
-- **Comment every function (mandatory)**: Directly above **every function and method** (TypeScript, C#, JavaScript), write a short, clear comment explaining what the function does (its purpose, and inputs/outputs if not obvious).
+- **Keep every piece of code simple and easy to understand**: Write clean, straightforward, beginner-friendly JavaScript/TypeScript and C# code that the student can easily understand and explain line-by-line during the assignment demo.
+- **Prefer plain `async / await` + `try / catch / finally`**: In `mobile/` (Angular/TypeScript), use simple `async / await` (with `firstValueFrom` / `lastValueFrom` around `HttpClient`) instead of complex RxJS operator chains (`.pipe(switchMap, catchError, tap, ...)`) or nested `.subscribe()` callbacks. In `web/admin_portal/` (C#), use simple step-by-step `async / await` and clear loops instead of overly clever LINQ chains.
+- **Avoid unnecessary complexity**: Do NOT over-engineer, introduce unnecessary design patterns/abstractions, or write tricky one-liners. Prefer clear variable names, simple step-by-step logic, and small focused functions.
+- **Add clear explanatory comments everywhere needed (mandatory)**:
+  - Directly above **every function and method** (TypeScript, C#, JavaScript), write a short, clear comment explaining what it does (purpose, and key inputs/outputs).
+  - Add brief inline explanatory comments above key logic blocks (e.g., validation rules, API payload mapping, token retry logic, sorting/filtering) so every step of the code is easy to read and explain.
 
 ---
 
