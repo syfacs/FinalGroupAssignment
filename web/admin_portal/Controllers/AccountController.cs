@@ -28,7 +28,7 @@ public class AccountController : Controller
     {
         if (User.Identity?.IsAuthenticated == true)
         {
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "Members");
         }
 
         LoginViewModel model = new LoginViewModel
@@ -102,7 +102,7 @@ public class AccountController : Controller
             return Redirect(model.ReturnUrl);
         }
 
-        return RedirectToAction("Index", "Home");
+        return RedirectToAction("Index", "Members");
     }
 
     // Signs the admin out by clearing the authentication cookie and redirecting to Login.

@@ -1,12 +1,12 @@
+using System.Net.Http.Json;
 using System.Text.Json;
+using AdminPortal.Models.Api;
 
 namespace AdminPortal.Services;
 
 /// <summary>
 /// Typed HttpClient for calling the shared LoyalMan backend API.
 /// JWT Bearer headers and 401 retries are handled automatically by JwtAuthHandler.
-/// Endpoint methods for Members (A1), Point Records (A2), Vouchers (A3), and Rewards (A4)
-/// will be added here in Steps 3–6.
 /// </summary>
 public class LoyaltyApiClient
 {
@@ -28,5 +28,80 @@ public class LoyaltyApiClient
     public string GetBaseUrl()
     {
         return _httpClient.BaseAddress?.ToString() ?? string.Empty;
+    }
+
+    // =========================================================================
+    // A1: Manage Members
+    // =========================================================================
+
+    // Fetches all loyalty members from GET /api/ManageMember/GetAllMember.
+    public async Task<List<MemberDto>> GetAllMembersAsync()
+    {
+        HttpResponseMessage response = await _httpClient.GetAsync("/api/ManageMember/GetAllMember");
+        string responseBody = await response.Content.ReadAsStringAsync();
+
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException(
+                $"Failed to load members (HTTP {(int)response.StatusCode}).");
+        }
+
+        if (string.IsNullOrWhiteSpace(responseBody))
+        {
+            return new List<MemberDto>();
+        }
+
+        List<MemberDto>? members = JsonSerializer.Deserialize<List<MemberDto>>(responseBody, JsonOptions);
+        return members ?? new List<MemberDto>();
+    }
+
+    // Fetches a single member by ID from GET /api/ManageMember/FindMemberById?id={id}.
+    public async Task<MemberDto?> FindMemberByIdAsync(int id)
+    {
+        HttpResponseMessage response = await _httpClient.GetAsync($"/api/ManageMember/FindMemberById?id={id}");
+        string responseBody = await response.Content.ReadAsStringAsync();
+
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException(
+                $"Failed to load member #{id} (HTTP {(int)response.StatusCode}).");
+        }
+
+        if (string.IsNullOrWhiteSpace(responseBody))
+        {
+            return null;
+        }
+
+        return JsonSerializer.Deserialize<MemberDto>(responseBody, JsonOptions);
+    }
+
+    // Creates a new member via POST /api/ManageMember/CreateMember.
+    public async Task CreateMemberAsync(CreateMemberRequest request)
+    {
+        HttpResponseMessage response = await _httpClient.PostAsJsonAsync(
+            "/api/ManageMember/CreateMember",
+            request);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            string errorBody = await response.Content.ReadAsStringAsync();
+            throw new InvalidOperationException(
+                $"Failed to add member (HTTP {(int)response.StatusCode}): {errorBody}");
+        }
+    }
+
+    // Updates an existing member via POST /api/ManageMember/EditMember.
+    public async Task EditMemberAsync(EditMemberRequest request)
+    {
+        HttpResponseMessage response = await _httpClient.PostAsJsonAsync(
+            "/api/ManageMember/EditMember",
+            request);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            string errorBody = await response.Content.ReadAsStringAsync();
+            throw new InvalidOperationException(
+                $"Failed to update member (HTTP {(int)response.StatusCode}): {errorBody}");
+        }
     }
 }
