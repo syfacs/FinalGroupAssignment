@@ -1,0 +1,103 @@
+@model AdminPortal.Models.ViewModels.VoucherFormViewModel
+@{
+    ViewData["Title"] = "Add Voucher";
+    ViewData["Subtitle"] = "Create a new discount voucher that cashiers can issue to customers.";
+}
+
+<div class="lm-card" style="max-width: 720px;">
+    <div class="lm-card-header-bar">
+        <div>
+            <h2 class="h5 fw-bold mb-0">New Voucher Details</h2>
+            <small style="color: var(--lm-text-muted);">
+                Prefix test voucher names with your group number (e.g., G1 RM5 Coffee Voucher).
+            </small>
+        </div>
+        <a asp-controller="Rewards" asp-action="Index" asp-route-tab="vouchers" class="btn btn-lm-secondary">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            <span>Back</span>
+        </a>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+    {
+        <div class="alert lm-alert lm-alert-danger mb-3" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+            <div>
+                @foreach (var error in ViewData.ModelState[string.Empty]!.Errors)
+                {
+                    <div>@error.ErrorMessage</div>
+                }
+            </div>
+        </div>
+    }
+
+    <form asp-controller="Rewards" asp-action="CreateVoucher" method="post" data-loading-form="true">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" placeholder="e.g., G1 RM5 Coffee Voucher" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="DiscountAmount" class="form-label"></label>
+                <input asp-for="DiscountAmount" class="form-control lm-num" placeholder="e.g., RM5 OFF" />
+                <span asp-validation-for="DiscountAmount" class="text-danger"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description"
+                          class="form-control"
+                          rows="3"
+                          placeholder="Describe what the customer gets when using this voucher"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="ExpireDate" class="form-label"></label>
+                <input asp-for="ExpireDate" asp-format="{0:yyyy-MM-dd}" type="date" class="form-control lm-num" />
+                <span asp-validation-for="ExpireDate" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="Point" class="form-label"></label>
+                <input asp-for="Point" type="number" min="0" class="form-control lm-num" />
+                <span asp-validation-for="Point" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="Status" class="form-label"></label>
+                <select asp-for="Status" class="form-select">
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                    <option value="Expired">Expired</option>
+                </select>
+                <span asp-validation-for="Status" class="text-danger"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="TnC" class="form-label"></label>
+                <textarea asp-for="TnC"
+                          class="form-control"
+                          rows="2"
+                          placeholder="Optional terms & conditions (e.g., Valid for dine-in and takeaway)"></textarea>
+                <span asp-validation-for="TnC" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-end gap-2 mt-4 pt-3 border-top">
+            <a asp-controller="Rewards" asp-action="Index" asp-route-tab="vouchers" class="btn btn-lm-secondary">Cancel</a>
+            <button type="submit" class="btn btn-lm-primary" data-loading-text="Saving voucher...">
+                <i class="bi bi-check-lg" aria-hidden="true"></i>
+                <span>Save voucher</span>
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

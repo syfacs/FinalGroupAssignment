@@ -615,6 +615,54 @@ h4,
   color: var(--lm-text-muted);
 }
 
+/* Unified Page Tabs (Vouchers & Rewards) */
+.lm-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background-color: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 12px;
+  padding: 6px;
+}
+
+.lm-tab-link {
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-weight: 700;
+  color: var(--lm-text-muted);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.lm-tab-link:hover {
+  background-color: var(--lm-surface-muted);
+  color: var(--lm-ink);
+}
+
+.lm-tab-link.active {
+  background-color: var(--lm-primary);
+  color: #ffffff;
+  box-shadow: 0 2px 0 var(--lm-primary-lip);
+}
+
+.lm-tab-count {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: rgba(30, 23, 28, 0.08);
+}
+
+.lm-tab-link.active .lm-tab-count {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
 /* Responsive adjustments */
 @media (max-width: 991.98px) {
   .lm-main {

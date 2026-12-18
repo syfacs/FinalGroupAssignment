@@ -132,4 +132,90 @@ public class LoyaltyApiClient
             JsonSerializer.Deserialize<List<PointAssignRecordDto>>(responseBody, JsonOptions);
         return records ?? new List<PointAssignRecordDto>();
     }
+
+    // =========================================================================
+    // A3: Manage Vouchers (and shared Reward lookup)
+    // =========================================================================
+
+    // Fetches all vouchers from GET /api/MemberVoucher/GetAllVoucher.
+    public async Task<List<RewardVoucherDto>> GetAllVouchersAsync()
+    {
+        HttpResponseMessage response = await _httpClient.GetAsync("/api/MemberVoucher/GetAllVoucher");
+        string responseBody = await response.Content.ReadAsStringAsync();
+
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException(
+                $"Failed to load vouchers (HTTP {(int)response.StatusCode}).");
+        }
+
+        if (string.IsNullOrWhiteSpace(responseBody))
+        {
+            return new List<RewardVoucherDto>();
+        }
+
+        List<RewardVoucherDto>? vouchers =
+            JsonSerializer.Deserialize<List<RewardVoucherDto>>(responseBody, JsonOptions);
+        return vouchers ?? new List<RewardVoucherDto>();
+    }
+
+    // Fetches a single voucher or reward by ID using POST /api/ManageRewards/GetReward?id={id}.
+    public async Task<RewardVoucherDto?> GetRewardOrVoucherByIdAsync(int id)
+    {
+        HttpResponseMessage response = await _httpClient.PostAsync(
+            $"/api/ManageRewards/GetReward?id={id}",
+            null);
+        string responseBody = await response.Content.ReadAsStringAsync();
+
+        if (response.IsSuccessStatusCode && !string.IsNullOrWhiteSpace(responseBody))
+        {
+            RewardVoucherDto? item = JsonSerializer.Deserialize<RewardVoucherDto>(responseBody, JsonOptions);
+            if (item != null && item.Id > 0)
+            {
+                return item;
+            }
+        }
+
+        // Fallback: search the voucher list in case GetReward returned empty.
+        List<RewardVoucherDto> allVouchers = await GetAllVouchersAsync();
+        foreach (RewardVoucherDto voucher in allVouchers)
+        {
+            if (voucher.Id == id)
+            {
+                return voucher;
+            }
+        }
+
+        return null;
+    }
+
+    // Creates a new voucher via POST /api/ManageRewards/CreateVoucher.
+    public async Task CreateVoucherAsync(CreateRewardVoucherRequest request)
+    {
+        HttpResponseMessage response = await _httpClient.PostAsJsonAsync(
+            "/api/ManageRewards/CreateVoucher",
+            request);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            string errorBody = await response.Content.ReadAsStringAsync();
+            throw new InvalidOperationException(
+                $"Failed to create voucher (HTTP {(int)response.StatusCode}): {errorBody}");
+        }
+    }
+
+    // Updates an existing voucher via POST /api/ManageRewards/EditVoucher.
+    public async Task EditVoucherAsync(RewardVoucherDto request)
+    {
+        HttpResponseMessage response = await _httpClient.PostAsJsonAsync(
+            "/api/ManageRewards/EditVoucher",
+            request);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            string errorBody = await response.Content.ReadAsStringAsync();
+            throw new InvalidOperationException(
+                $"Failed to update voucher (HTTP {(int)response.StatusCode}): {errorBody}");
+        }
+    }
 }
