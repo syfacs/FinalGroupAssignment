@@ -104,4 +104,32 @@ public class LoyaltyApiClient
                 $"Failed to update member (HTTP {(int)response.StatusCode}): {errorBody}");
         }
     }
+
+    // =========================================================================
+    // A2: Point Records
+    // =========================================================================
+
+    // Fetches all point assignment records from POST /api/ManagePoint/GetAllPointAssignRecord.
+    public async Task<List<PointAssignRecordDto>> GetAllPointAssignRecordsAsync()
+    {
+        HttpResponseMessage response = await _httpClient.PostAsync(
+            "/api/ManagePoint/GetAllPointAssignRecord",
+            null);
+        string responseBody = await response.Content.ReadAsStringAsync();
+
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException(
+                $"Failed to load point records (HTTP {(int)response.StatusCode}).");
+        }
+
+        if (string.IsNullOrWhiteSpace(responseBody))
+        {
+            return new List<PointAssignRecordDto>();
+        }
+
+        List<PointAssignRecordDto>? records =
+            JsonSerializer.Deserialize<List<PointAssignRecordDto>>(responseBody, JsonOptions);
+        return records ?? new List<PointAssignRecordDto>();
+    }
 }
