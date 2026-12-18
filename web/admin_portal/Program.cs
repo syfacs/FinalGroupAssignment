@@ -1,3 +1,6 @@
+using AdminPortal.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
+
 // Entry point for the LoyalMan Admin Portal (ASP.NET Core MVC).
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,8 +11,43 @@ builder.Configuration.AddJsonFile(
     optional: true,
     reloadOnChange: true);
 
+// Read the shared Loyalty API base URL (falls back to the assignment API host).
+string apiBaseUrl = builder.Configuration["LoyaltyApi:BaseUrl"] ?? "https://xcodeappapi.xcode.com.my";
+
 // Register MVC controllers and Razor views.
 builder.Services.AddControllersWithViews();
+
+// Configure simple local Cookie Authentication for Admin Login / Logout.
+builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Account/Login";
+        options.LogoutPath = "/Account/Logout";
+        options.AccessDeniedPath = "/Account/Login";
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = true;
+    });
+
+// Plain HttpClient used ONLY by JwtTokenService to call /api/JWTToken/Post without triggering JwtAuthHandler.
+builder.Services.AddHttpClient("JwtTokenClient", client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+// Singleton token cache + Transient DelegatingHandler for automatic Bearer injection & 401 retry once.
+builder.Services.AddSingleton<JwtTokenService>();
+builder.Services.AddTransient<JwtAuthHandler>();
+
+// Typed HttpClient for all Loyalty API calls in Steps 3–6, automatically protected by JwtAuthHandler.
+builder.Services
+    .AddHttpClient<LoyaltyApiClient>(client =>
+    {
+        client.BaseAddress = new Uri(apiBaseUrl);
+        client.Timeout = TimeSpan.FromSeconds(30);
+    })
+    .AddHttpMessageHandler<JwtAuthHandler>();
 
 var app = builder.Build();
 
@@ -24,7 +62,8 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
-// Enable authorization middleware (Cookie Authentication will be added in Step 2).
+// Enable Cookie Authentication BEFORE Authorization so HttpContext.User is populated first.
+app.UseAuthentication();
 app.UseAuthorization();
 
 // Serve static files from wwwroot/ (CSS, JS, Bootstrap, favicon).

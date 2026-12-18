@@ -1,6 +1,6 @@
 ﻿@{
     ViewData["Title"] = "Dashboard";
-    ViewData["Subtitle"] = "LoyalMan Admin Portal — Step 1 Layout & Theme Ready";
+    ViewData["Subtitle"] = "LoyalMan Admin Portal — Step 2 Auth & JWT Handler Ready";
 }
 
 <div class="row g-3 mb-4">
@@ -47,38 +47,25 @@
 <div class="lm-card">
     <div class="lm-card-header-bar">
         <div>
-            <h2 class="h5 fw-bold mb-0">Theme &amp; Controls Preview</h2>
+            <h2 class="h5 fw-bold mb-0">Step 2 Verification — Live Loyalty API JWT Check</h2>
             <small style="color: var(--lm-text-muted);">
-                All inputs and buttons follow the 44px minimum height rule and LoyalMan Magenta &amp; Ink tokens.
+                Tests POST /api/JWTToken/Post using your local appsettings.Local.json credentials (does not modify any class records).
             </small>
         </div>
-        <span class="lm-badge lm-badge-accent lm-num">RM1 = 1 pt</span>
+        <span class="lm-badge lm-badge-success">Signed in as @User.Identity?.Name</span>
     </div>
 
-    <div class="lm-toolbar mb-0">
-        <div class="lm-search-group">
-            <input type="text"
-                   class="form-control"
-                   placeholder="Search name or phone (preview)"
-                   aria-label="Search preview" />
-        </div>
-        <div class="d-flex flex-wrap gap-2">
-            <form method="get" asp-controller="Home" asp-action="Index" data-loading-form="true">
-                <button type="submit" class="btn btn-lm-primary" data-loading-text="Testing...">
-                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
-                    <span>Primary 44px CTA</span>
-                </button>
-            </form>
-            <form method="get"
-                  asp-controller="Home"
-                  asp-action="Index"
-                  data-confirm-delete="true"
-                  data-confirm-message="Preview only: are you sure you want to test the Delete Confirmation modal?">
-                <button type="submit" class="btn btn-lm-secondary">
-                    <i class="bi bi-trash" aria-hidden="true"></i>
-                    <span>Test Delete Modal</span>
-                </button>
-            </form>
-        </div>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <p class="mb-0" style="color: var(--lm-text-muted);">
+            Click the button to verify that <code>JwtTokenService</code> can obtain a fresh <code>SuccessToken</code> from the shared backend API.
+        </p>
+
+        <form asp-controller="Home" asp-action="TestApiToken" method="post" data-loading-form="true">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-lm-primary" data-loading-text="Testing API...">
+                <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
+                <span>Test API Token</span>
+            </button>
+        </form>
     </div>
 </div>
