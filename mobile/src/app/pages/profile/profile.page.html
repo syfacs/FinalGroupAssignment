@@ -1,12 +1,60 @@
 <ion-header class="ion-no-border">
-  <ion-toolbar>
+  <ion-toolbar class="profile-toolbar">
     <ion-title>Profile</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
-  <div class="lm-empty-state">
-    <ion-icon name="person-outline"></ion-icon>
-    <p>Profile and log out will be built in Step 7.</p>
+<ion-content [fullscreen]="true" class="profile-content">
+  <div class="profile-wrapper" *ngIf="member">
+    <!-- Customer Header Card -->
+    <div class="profile-hero">
+      <div class="avatar-badge lm-heading">{{ initials }}</div>
+      <h2 class="member-name lm-heading">{{ member.name }}</h2>
+      <div class="points-pill lm-num">
+        <ion-icon name="star"></ion-icon>
+        <span>{{ member.point }} points</span>
+      </div>
+    </div>
+
+    <!-- Member Details Card -->
+    <div class="lm-card details-card">
+      <div class="info-row">
+        <ion-icon name="mail-outline"></ion-icon>
+        <div>
+          <span class="info-label">Email</span>
+          <span class="info-value">{{ member.email || '—' }}</span>
+        </div>
+      </div>
+
+      <div class="info-divider"></div>
+
+      <div class="info-row">
+        <ion-icon name="call-outline"></ion-icon>
+        <div>
+          <span class="info-label">Phone Number</span>
+          <span class="info-value lm-num">{{ member.phoneNumber }}</span>
+        </div>
+      </div>
+
+      <div class="info-divider"></div>
+
+      <div class="info-row">
+        <ion-icon name="calendar-outline"></ion-icon>
+        <div>
+          <span class="info-label">Birthday</span>
+          <span class="info-value lm-num">{{ member.birthDate || '—' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Log Out CTA Button (M2) -->
+    <ion-button
+      expand="block"
+      class="logout-btn"
+      (click)="confirmLogout()"
+    >
+      <ion-icon slot="start" name="log-out-outline"></ion-icon>
+      <span>Log out</span>
+    </ion-button>
   </div>
 </ion-content>

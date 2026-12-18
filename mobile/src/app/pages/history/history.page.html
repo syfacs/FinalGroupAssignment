@@ -1,12 +1,62 @@
 <ion-header class="ion-no-border">
-  <ion-toolbar>
+  <ion-toolbar class="history-toolbar">
     <ion-title>History</ion-title>
+    <ion-buttons slot="end">
+      <ion-button
+        (click)="loadHistory()"
+        [disabled]="isLoading"
+        aria-label="Refresh history"
+      >
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
-  <div class="lm-empty-state">
-    <ion-icon name="time-outline"></ion-icon>
-    <p>Transaction history will be built in Step 6.</p>
+<ion-content [fullscreen]="true" class="history-content">
+  <!-- Pull-to-refresh to reload latest transactions -->
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content
+      pullingText="Pull to refresh history"
+      refreshingSpinner="crescent"
+    ></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="history-wrapper">
+    <!-- Loading State -->
+    <div class="loading-box" *ngIf="isLoading && transactions.length === 0">
+      <ion-spinner name="crescent" color="primary"></ion-spinner>
+      <p>Loading transactions...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div class="lm-empty-state" *ngIf="!isLoading && transactions.length === 0">
+      <ion-icon name="receipt-outline"></ion-icon>
+      <h3 class="empty-title lm-heading">No transactions yet.</h3>
+      <p class="empty-subtitle">
+        Show your QR code at the counter on your next visit to earn points.
+      </p>
+    </div>
+
+    <!-- Transaction Card List (Newest First) -->
+    <div class="transaction-list" *ngIf="transactions.length > 0">
+      <div class="lm-card transaction-card" *ngFor="let item of transactions">
+        <div class="tx-icon-box">
+          <ion-icon name="restaurant-outline"></ion-icon>
+        </div>
+
+        <div class="tx-info">
+          <div class="tx-description">{{ item.description }}</div>
+          <div class="tx-date lm-num">{{ item.dateText }}</div>
+        </div>
+
+        <div
+          class="tx-points lm-heading lm-num"
+          [class.is-negative]="item.points < 0"
+        >
+          {{ formatPoints(item.points) }}
+        </div>
+      </div>
+    </div>
   </div>
 </ion-content>

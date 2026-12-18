@@ -1,1 +1,113 @@
-/* Profile page styles will be expanded in Step 7 */
+.profile-toolbar {
+  --background: var(--lm-ink);
+  --color: #ffffff;
+}
+
+.profile-content {
+  --background: var(--lm-bg);
+}
+
+.profile-wrapper {
+  padding: 20px 20px 36px;
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+.profile-hero {
+  background: var(--lm-ink);
+  color: #ffffff;
+  border-radius: 16px;
+  border-top: 4px solid var(--lm-primary);
+  padding: 26px 20px 22px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.avatar-badge {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 12px;
+  border-radius: 18px;
+  background: var(--lm-primary);
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 0 var(--lm-primary-lip);
+}
+
+.member-name {
+  margin: 0 0 10px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.points-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(217, 138, 31, 0.2);
+  border: 1px solid rgba(217, 138, 31, 0.45);
+  color: var(--lm-accent);
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+
+  ion-icon {
+    font-size: 15px;
+  }
+}
+
+.details-card {
+  padding: 6px 18px;
+  margin-bottom: 22px;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+
+  ion-icon {
+    font-size: 20px;
+    color: var(--lm-primary);
+    flex-shrink: 0;
+  }
+}
+
+.info-label {
+  display: block;
+  font-size: 12px;
+  color: var(--lm-text-muted);
+  margin-bottom: 2px;
+}
+
+.info-value {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lm-ink);
+  word-break: break-word;
+}
+
+.info-divider {
+  border-top: 1px solid var(--lm-border);
+}
+
+/* Clear 44px+ Log Out action button */
+.logout-btn {
+  --background: var(--lm-danger);
+  --background-hover: #991b1b;
+  --background-activated: #7f1d1d;
+  --color: #ffffff;
+  --border-radius: 10px;
+  --box-shadow: 0 2px 0 #7f1d1d;
+  min-height: 46px;
+  font-weight: 700;
+  text-transform: none;
+}
