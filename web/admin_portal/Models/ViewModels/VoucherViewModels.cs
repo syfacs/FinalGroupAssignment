@@ -106,7 +106,6 @@ public class VoucherFormViewModel
     [Display(Name = "Points Needed (Optional)")]
     public int? Point { get; set; } = 0;
 
-    [Required(ErrorMessage = "Please choose a status.")]
     [Display(Name = "Status")]
     public string Status { get; set; } = "Active";
 
@@ -142,7 +141,6 @@ public class RewardFormViewModel
     [Display(Name = "Expiry Date")]
     public DateTime ExpireDate { get; set; } = DateTime.Today.AddDays(30);
 
-    [Required(ErrorMessage = "Please choose a status.")]
     [Display(Name = "Status")]
     public string Status { get; set; } = "Active";
 

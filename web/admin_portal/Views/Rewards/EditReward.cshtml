@@ -67,13 +67,20 @@
             </div>
 
             <div class="col-md-4">
-                <label asp-for="Status" class="form-label"></label>
-                <select asp-for="Status" class="form-select">
-                    <option value="Active">Active</option>
-                    <option value="Inactive">Inactive</option>
-                    <option value="Expired">Expired</option>
-                </select>
-                <span asp-validation-for="Status" class="text-danger"></span>
+                <label class="form-label">Status (Auto)</label>
+                <div class="form-control d-flex align-items-center" style="background-color: var(--lm-surface-muted);">
+                    @if (Model.ExpireDate.Date < DateTime.Today || string.Equals(Model.Status, "Expired", StringComparison.OrdinalIgnoreCase))
+                    {
+                        <span class="lm-badge lm-badge-danger">Expired</span>
+                    }
+                    else
+                    {
+                        <span class="lm-badge lm-badge-success">Active</span>
+                    }
+                </div>
+                <small style="color: var(--lm-text-muted);">
+                    Controlled by Expiry Date on the API (future = Active, past = Expired).
+                </small>
             </div>
 
             <div class="col-12">

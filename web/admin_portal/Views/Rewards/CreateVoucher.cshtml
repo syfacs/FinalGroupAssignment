@@ -69,13 +69,13 @@
             </div>
 
             <div class="col-md-4">
-                <label asp-for="Status" class="form-label"></label>
-                <select asp-for="Status" class="form-select">
-                    <option value="Active">Active</option>
-                    <option value="Inactive">Inactive</option>
-                    <option value="Expired">Expired</option>
-                </select>
-                <span asp-validation-for="Status" class="text-danger"></span>
+                <label class="form-label">Status</label>
+                <div class="form-control d-flex align-items-center" style="background-color: var(--lm-surface-muted); color: var(--lm-text-muted);">
+                    Auto from Expiry Date
+                </div>
+                <small style="color: var(--lm-text-muted);">
+                    Future date = Active; past date = Expired.
+                </small>
             </div>
 
             <div class="col-12">

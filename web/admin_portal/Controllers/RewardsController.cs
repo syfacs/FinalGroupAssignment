@@ -37,8 +37,10 @@ public class RewardsController : Controller
         try
         {
             // Load both Vouchers (A3) and Rewards (A4*) so both tab badges show accurate counts.
+            // GetAllRewards returns both Rewards and Vouchers from the same table, so exclude Vouchers from the Rewards tab.
             List<RewardVoucherDto> allVouchers = await _apiClient.GetAllVouchersAsync();
-            List<RewardVoucherDto> allRewards = await _apiClient.GetAllRewardsAsync();
+            List<RewardVoucherDto> rawRewards = await _apiClient.GetAllRewardsAsync();
+            List<RewardVoucherDto> allRewards = ExcludeVouchers(rawRewards);
 
             viewModel.TotalVoucherCount = allVouchers.Count;
             viewModel.TotalRewardCount = allRewards.Count;
@@ -121,7 +123,7 @@ public class RewardsController : Controller
                 Description = cleanDescription,
                 DescriptionIOS = cleanDescription,
                 Point = model.Point ?? 0,
-                Status = model.Status,
+                Status = GetStatusFromExpireDate(model.ExpireDate),
                 TnC = string.IsNullOrWhiteSpace(model.TnC) ? "" : model.TnC.Trim(),
                 CreateDate = DateTime.UtcNow,
                 ExpireDate = model.ExpireDate.Date,
@@ -225,7 +227,7 @@ public class RewardsController : Controller
                 TnC = string.IsNullOrWhiteSpace(model.TnC) ? "" : model.TnC.Trim(),
                 CreateDate = existing.CreateDate ?? DateTime.UtcNow,
                 ExpireDate = model.ExpireDate.Date,
-                Status = model.Status,
+                Status = GetStatusFromExpireDate(model.ExpireDate),
                 Category = string.IsNullOrWhiteSpace(existing.Category) ? "Voucher" : existing.Category,
                 DiscountAmount = cleanDiscount
             };
@@ -285,7 +287,7 @@ public class RewardsController : Controller
                 Description = cleanDescription,
                 DescriptionIOS = cleanDescription,
                 Point = model.Point,
-                Status = model.Status,
+                Status = GetStatusFromExpireDate(model.ExpireDate),
                 TnC = string.IsNullOrWhiteSpace(model.TnC) ? "" : model.TnC.Trim(),
                 CreateDate = DateTime.UtcNow,
                 ExpireDate = model.ExpireDate.Date,
@@ -316,6 +318,12 @@ public class RewardsController : Controller
             {
                 TempData["ErrorMessage"] = "Reward not found.";
                 return RedirectToAction(nameof(Index), new { tab = "rewards" });
+            }
+
+            // If someone opened EditReward for a Voucher record, redirect safely to EditVoucher.
+            if (string.Equals(reward.Type?.Trim(), "Voucher", StringComparison.OrdinalIgnoreCase))
+            {
+                return RedirectToAction(nameof(EditVoucher), new { id = reward.Id });
             }
 
             string plainDescription = RewardsPageViewModel.GetPlainDescription(reward.Description);
@@ -384,7 +392,7 @@ public class RewardsController : Controller
                 TnC = string.IsNullOrWhiteSpace(model.TnC) ? "" : model.TnC.Trim(),
                 CreateDate = existing.CreateDate ?? DateTime.UtcNow,
                 ExpireDate = model.ExpireDate.Date,
-                Status = model.Status,
+                Status = GetStatusFromExpireDate(model.ExpireDate),
                 Category = string.IsNullOrWhiteSpace(model.Category) ? "Reward" : model.Category.Trim(),
                 DiscountAmount = existing.DiscountAmount ?? string.Empty
             };
@@ -421,6 +429,28 @@ public class RewardsController : Controller
     // =========================================================================
     // Private Helpers
     // =========================================================================
+
+    // Derives Active vs Expired from the Expiry Date to match the backend API rule.
+    private static string GetStatusFromExpireDate(DateTime expireDate)
+    {
+        return expireDate.Date < DateTime.Today ? "Expired" : "Active";
+    }
+
+    // Filters out Voucher rows returned by GetAllRewards so the Rewards tab only lists actual Rewards.
+    private static List<RewardVoucherDto> ExcludeVouchers(List<RewardVoucherDto> items)
+    {
+        List<RewardVoucherDto> rewardsOnly = new List<RewardVoucherDto>();
+
+        foreach (RewardVoucherDto item in items)
+        {
+            if (!string.Equals(item.Type?.Trim(), "Voucher", StringComparison.OrdinalIgnoreCase))
+            {
+                rewardsOnly.Add(item);
+            }
+        }
+
+        return rewardsOnly;
+    }
 
     // Filters vouchers by Name, Description, or Discount text (case-insensitive).
     private static List<RewardVoucherDto> FilterVouchers(List<RewardVoucherDto> allVouchers, string keyword)
