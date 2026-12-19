@@ -16,6 +16,7 @@ import {
 })
 export class HistoryPage {
   transactions: TransactionRecord[] = [];
+  filterMode: 'all' | 'earned' | 'used' = 'all';
   isLoading = false;
 
   // Controls the LoyalMan stamped receipt detail modal
@@ -40,6 +41,62 @@ export class HistoryPage {
   // Runs when the customer pulls down to refresh (ion-refresher)
   handleRefresh(event: any): void {
     this.loadHistory(event);
+  }
+
+  // Switches between All, + Earned (positive points), and - Used (negative points)
+  setFilter(mode: 'all' | 'earned' | 'used'): void {
+    this.filterMode = mode;
+    this.cdr.detectChanges();
+  }
+
+  // Returns the transactions matching the currently selected filter pill
+  getDisplayedTransactions(): TransactionRecord[] {
+    if (this.filterMode === 'all') {
+      return this.transactions;
+    }
+
+    const filtered: TransactionRecord[] = [];
+    for (const item of this.transactions) {
+      if (this.filterMode === 'earned' && item.points > 0) {
+        filtered.push(item);
+      } else if (this.filterMode === 'used' && item.points < 0) {
+        filtered.push(item);
+      }
+    }
+    return filtered;
+  }
+
+  // Counts how many transactions added points (+ Earned)
+  getEarnedCount(): number {
+    let count = 0;
+    for (const item of this.transactions) {
+      if (item.points > 0) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  // Counts how many transactions deducted points (- Used)
+  getUsedCount(): number {
+    let count = 0;
+    for (const item of this.transactions) {
+      if (item.points < 0) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  // Returns a clear empty-state headline based on whether all history or only a filter is empty
+  getEmptyTitle(): string {
+    if (this.transactions.length === 0) {
+      return 'No transactions yet.';
+    }
+    if (this.filterMode === 'earned') {
+      return 'No earned point records yet.';
+    }
+    return 'No deducted point records yet.';
   }
 
   // Loads transaction history from the API using plain async/await and updates the screen
