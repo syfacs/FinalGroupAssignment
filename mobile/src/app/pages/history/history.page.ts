@@ -14,6 +14,10 @@ export class HistoryPage {
   transactions: TransactionRecord[] = [];
   isLoading = false;
 
+  // Controls the LoyalMan stamped receipt detail modal
+  selectedTransaction: TransactionRecord | null = null;
+  isDetailOpen = false;
+
   // Injects AuthService, HistoryService, ToastController, and ChangeDetectorRef
   constructor(
     private authService: AuthService,
@@ -60,6 +64,20 @@ export class HistoryPage {
       }
       this.cdr.detectChanges();
     }
+  }
+
+  // Opens the stamped receipt detail modal when the customer taps a history card
+  openTransactionDetail(item: TransactionRecord): void {
+    this.selectedTransaction = item;
+    this.isDetailOpen = true;
+    this.cdr.detectChanges();
+  }
+
+  // Closes the stamped receipt detail modal and clears the selected transaction
+  closeTransactionDetail(): void {
+    this.isDetailOpen = false;
+    this.selectedTransaction = null;
+    this.cdr.detectChanges();
   }
 
   // Formats point numbers with a leading + sign for earned points (e.g. "+10", "-5", "0")

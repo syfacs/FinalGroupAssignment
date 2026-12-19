@@ -69,7 +69,7 @@ export class HistoryService {
       item?.type ||
       this.buildFallbackDescription(item);
 
-    // Pick the points value (falls back to floored RM amount if only Amount is provided)
+    // Pick the points value from the API record
     const rawPoints =
       item?.Point ??
       item?.point ??
@@ -83,12 +83,13 @@ export class HistoryService {
     let points = Number(rawPoints) || 0;
 
     // If a record represents a redemption/deduction with a positive number, show it as negative
-    const typeText = String(item?.Type || item?.TransactionType || rawDescription || '').toLowerCase();
-    if (points > 0 && (typeText.includes('redeem') || typeText.includes('deduct'))) {
+    const rawTypeText = String(item?.TransactionType || item?.Type || item?.type || '').trim();
+    const lowerCheck = `${rawTypeText} ${rawDescription}`.toLowerCase();
+    if (points > 0 && (lowerCheck.includes('redeem') || lowerCheck.includes('deduct'))) {
       points = -points;
     }
 
-    // Parse and format the transaction date/time
+    // Parse and format both short date (card) and full date (detail modal)
     const rawDate =
       item?.CreateDate ||
       item?.createDate ||
@@ -100,13 +101,39 @@ export class HistoryService {
       item?.AssignDate ||
       '';
 
-    const { dateText, timestamp } = this.formatDate(rawDate);
+    const { dateText, fullDateText, timestamp } = this.formatDate(rawDate);
+
+    // Build clean detail fields for the receipt modal
+    const typeText = rawTypeText || (points < 0 ? 'Points Used' : 'Points Earned');
+    const amountText = this.formatAmount(item);
+    const staffOrMerchant = String(
+      item?.StaffName ||
+        item?.staffName ||
+        item?.MerchantName ||
+        item?.OutletName ||
+        item?.MerchantId ||
+        'LoyalMan Outlet'
+    );
+    const referenceId = String(
+      item?.ReferenceNumber ||
+        item?.referenceNumber ||
+        item?.TransactionId ||
+        item?.RecordId ||
+        item?.Id ||
+        item?.id ||
+        '—'
+    );
 
     return {
       description: String(rawDescription),
       points,
       dateText,
+      fullDateText,
       timestamp,
+      typeText,
+      amountText,
+      staffOrMerchant,
+      referenceId,
     };
   }
 
@@ -119,21 +146,51 @@ export class HistoryService {
     return 'Points Transaction';
   }
 
-  // Formats an API date string into a friendly label like "16 Dec, 2:30 pm" plus a sortable timestamp
-  private formatDate(rawDate: any): { dateText: string; timestamp: number } {
+  // Formats the RM amount if the API record includes a sale/bill amount, else returns empty string
+  private formatAmount(item: any): string {
+    const raw = item?.GrandAmount ?? item?.Amount ?? item?.amount;
+    if (raw === undefined || raw === null || raw === '') {
+      return '';
+    }
+    const num = Number(raw);
+    if (Number.isNaN(num) || num <= 0) {
+      return '';
+    }
+    return `RM ${num.toFixed(2)}`;
+  }
+
+  // Formats an API date string into short ("16 Dec, 2:30 pm") & full ("16 Dec 2026, 2:30 pm") labels
+  private formatDate(rawDate: any): {
+    dateText: string;
+    fullDateText: string;
+    timestamp: number;
+  } {
     if (!rawDate) {
-      return { dateText: 'Date unavailable', timestamp: 0 };
+      return {
+        dateText: 'Date unavailable',
+        fullDateText: 'Date unavailable',
+        timestamp: 0,
+      };
     }
 
     const parsed = new Date(rawDate);
     if (Number.isNaN(parsed.getTime())) {
-      return { dateText: String(rawDate), timestamp: 0 };
+      return {
+        dateText: String(rawDate),
+        fullDateText: String(rawDate),
+        timestamp: 0,
+      };
     }
 
-    // Format day/month and 12-hour time to match the assignment wireframe
-    const datePart = parsed.toLocaleDateString('en-GB', {
+    // Short date for the list card, full date with year for the detail receipt modal
+    const shortDate = parsed.toLocaleDateString('en-GB', {
       day: 'numeric',
       month: 'short',
+    });
+    const fullDate = parsed.toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
     });
     const timePart = parsed
       .toLocaleTimeString('en-US', {
@@ -144,7 +201,8 @@ export class HistoryService {
       .toLowerCase();
 
     return {
-      dateText: `${datePart}, ${timePart}`,
+      dateText: `${shortDate}, ${timePart}`,
+      fullDateText: `${fullDate}, ${timePart}`,
       timestamp: parsed.getTime(),
     };
   }

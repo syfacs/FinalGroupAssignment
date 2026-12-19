@@ -38,10 +38,15 @@
       </p>
     </div>
 
-    <!-- Transaction Card List (Newest First) -->
+    <!-- Tappable Transaction Card List (Newest First, matches Vouchers layout) -->
     <div class="transaction-list" *ngIf="transactions.length > 0">
-      <div class="lm-card transaction-card" *ngFor="let item of transactions">
-        <div class="tx-icon-box">
+      <button
+        type="button"
+        class="lm-card transaction-card"
+        *ngFor="let item of transactions"
+        (click)="openTransactionDetail(item)"
+      >
+        <div class="tx-icon-box" [class.is-negative]="item.points < 0">
           <ion-icon name="restaurant-outline"></ion-icon>
         </div>
 
@@ -56,7 +61,95 @@
         >
           {{ formatPoints(item.points) }}
         </div>
-      </div>
+
+        <ion-icon name="chevron-forward-outline" class="tx-arrow"></ion-icon>
+      </button>
     </div>
   </div>
+
+  <!-- Tactile LoyalMan Stamped Receipt Detail Modal (matches Vouchers modal) -->
+  <ion-modal
+    [isOpen]="isDetailOpen"
+    (didDismiss)="closeTransactionDetail()"
+    class="history-detail-modal"
+  >
+    <ng-template>
+      <ion-content class="modal-content" *ngIf="selectedTransaction">
+        <div class="modal-center-wrapper">
+          <div class="ticket-shell">
+            <!-- Dark Ink Stamped Top Stub -->
+            <div class="ticket-stub">
+              <div class="stub-top-row">
+                <span class="stub-brand">LOYALMAN RECEIPT</span>
+                <span
+                  class="stub-status"
+                  [class.is-negative]="selectedTransaction.points < 0"
+                >
+                  {{ selectedTransaction.typeText }}
+                </span>
+              </div>
+
+              <div
+                class="stub-points lm-heading lm-num"
+                [class.is-negative]="selectedTransaction.points < 0"
+              >
+                {{ formatPoints(selectedTransaction.points) }} pts
+              </div>
+              <h2 class="stub-name lm-heading">{{ selectedTransaction.description }}</h2>
+            </div>
+
+            <!-- Perforated Ticket Divider with Side Notches -->
+            <div class="ticket-perforation">
+              <span class="notch notch-left"></span>
+              <div class="perf-line"></div>
+              <span class="notch notch-right"></span>
+            </div>
+
+            <!-- Crisp White Receipt Details Body -->
+            <div class="ticket-body">
+              <div class="detail-stack">
+                <div class="detail-row">
+                  <span class="detail-label">Date &amp; Time</span>
+                  <span class="detail-value lm-num">{{ selectedTransaction.fullDateText }}</span>
+                </div>
+
+                <ng-container *ngIf="selectedTransaction.amountText">
+                  <div class="detail-divider"></div>
+                  <div class="detail-row">
+                    <span class="detail-label">Bill Amount</span>
+                    <span class="detail-value lm-num">{{ selectedTransaction.amountText }}</span>
+                  </div>
+                </ng-container>
+
+                <div class="detail-divider"></div>
+                <div class="detail-row">
+                  <span class="detail-label">Handled By / Outlet</span>
+                  <span class="detail-value">{{ selectedTransaction.staffOrMerchant }}</span>
+                </div>
+
+                <div class="detail-divider"></div>
+                <div class="detail-row">
+                  <span class="detail-label">Reference ID</span>
+                  <span class="detail-value detail-id lm-num">#{{ selectedTransaction.referenceId }}</span>
+                </div>
+              </div>
+
+              <p class="receipt-note">
+                <ion-icon name="checkmark-circle-outline"></ion-icon>
+                <span>Recorded on your LoyalMan account (RM1 = 1 point).</span>
+              </p>
+
+              <ion-button
+                expand="block"
+                class="lm-primary-btn close-btn"
+                (click)="closeTransactionDetail()"
+              >
+                Close
+              </ion-button>
+            </div>
+          </div>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
 </ion-content>
