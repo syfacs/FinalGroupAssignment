@@ -12,8 +12,14 @@ public class RewardsPageViewModel
 {
     public string ActiveTab { get; set; } = "vouchers";
     public string? SearchQuery { get; set; }
+
+    // A3 Vouchers tab data
     public List<RewardVoucherDto> Vouchers { get; set; } = new List<RewardVoucherDto>();
     public int TotalVoucherCount { get; set; }
+
+    // A4* Rewards tab data
+    public List<RewardVoucherDto> Rewards { get; set; } = new List<RewardVoucherDto>();
+    public int TotalRewardCount { get; set; }
 
     // Returns the best available discount text for a voucher (DiscountAmount, SubTitle, or ShortTitle).
     public static string GetDisplayDiscount(RewardVoucherDto item)
@@ -51,7 +57,7 @@ public class RewardsPageViewModel
         return string.IsNullOrWhiteSpace(compact) ? "-" : compact;
     }
 
-    // Returns true if the voucher's status is Expired or its ExpireDate is before today.
+    // Returns true if an item's status is Expired or its ExpireDate is before today.
     public static bool IsExpired(RewardVoucherDto item)
     {
         if (!string.IsNullOrWhiteSpace(item.Status) &&
@@ -103,6 +109,46 @@ public class VoucherFormViewModel
     [Required(ErrorMessage = "Please choose a status.")]
     [Display(Name = "Status")]
     public string Status { get; set; } = "Active";
+
+    [StringLength(500, ErrorMessage = "Terms & Conditions cannot exceed 500 characters.")]
+    [Display(Name = "Terms & Conditions (Optional)")]
+    public string? TnC { get; set; }
+}
+
+/// <summary>
+/// ViewModel used by both Add Reward and Edit Reward forms (A4* Bonus).
+/// </summary>
+public class RewardFormViewModel
+{
+    public int Id { get; set; }
+
+    [Required(ErrorMessage = "Please enter the reward name.")]
+    [StringLength(120, ErrorMessage = "Reward name cannot exceed 120 characters.")]
+    [Display(Name = "Reward Name")]
+    public string Name { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Please enter the points needed to redeem this reward.")]
+    [Range(1, 1000000, ErrorMessage = "Points needed must be at least 1.")]
+    [Display(Name = "Points Needed")]
+    public int Point { get; set; } = 50;
+
+    [Required(ErrorMessage = "Please enter a description.")]
+    [StringLength(500, ErrorMessage = "Description cannot exceed 500 characters.")]
+    [Display(Name = "Description")]
+    public string Description { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Please choose an expiry date.")]
+    [DataType(DataType.Date)]
+    [Display(Name = "Expiry Date")]
+    public DateTime ExpireDate { get; set; } = DateTime.Today.AddDays(30);
+
+    [Required(ErrorMessage = "Please choose a status.")]
+    [Display(Name = "Status")]
+    public string Status { get; set; } = "Active";
+
+    [StringLength(60, ErrorMessage = "Category cannot exceed 60 characters.")]
+    [Display(Name = "Category (Optional)")]
+    public string? Category { get; set; } = "Reward";
 
     [StringLength(500, ErrorMessage = "Terms & Conditions cannot exceed 500 characters.")]
     [Display(Name = "Terms & Conditions (Optional)")]

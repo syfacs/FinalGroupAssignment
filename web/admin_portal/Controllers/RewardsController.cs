@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace AdminPortal.Controllers;
 
 /// <summary>
-/// Hosts Vouchers (A3) and Rewards (A4*) on the unified Rewards page per the wireframe.
+/// Hosts Vouchers (A3) and Rewards (A4* Bonus) on the unified Rewards page per the wireframe.
 /// </summary>
 [Authorize]
 public class RewardsController : Controller
@@ -20,7 +20,7 @@ public class RewardsController : Controller
         _apiClient = apiClient;
     }
 
-    // Displays the Rewards & Vouchers page (defaults to the Vouchers tab in Step 5).
+    // Displays the unified Rewards & Vouchers page with tab switching and search filtering.
     [HttpGet]
     public async Task<IActionResult> Index(string? search, string? tab)
     {
@@ -36,50 +36,50 @@ public class RewardsController : Controller
 
         try
         {
+            // Load both Vouchers (A3) and Rewards (A4*) so both tab badges show accurate counts.
             List<RewardVoucherDto> allVouchers = await _apiClient.GetAllVouchersAsync();
+            List<RewardVoucherDto> allRewards = await _apiClient.GetAllRewardsAsync();
+
             viewModel.TotalVoucherCount = allVouchers.Count;
+            viewModel.TotalRewardCount = allRewards.Count;
 
-            // Show newest vouchers first so newly created vouchers appear at the top.
+            // Show newest items first so newly added records appear at the top.
             allVouchers.Sort((a, b) => b.Id.CompareTo(a.Id));
+            allRewards.Sort((a, b) => b.Id.CompareTo(a.Id));
 
-            // Filter vouchers by Name, Description, or Discount when a search query is entered.
-            if (!string.IsNullOrWhiteSpace(viewModel.SearchQuery) && activeTab == "vouchers")
+            // Filter the currently active tab by search keyword when provided.
+            if (!string.IsNullOrWhiteSpace(viewModel.SearchQuery))
             {
-                List<RewardVoucherDto> filtered = new List<RewardVoucherDto>();
                 string keyword = viewModel.SearchQuery;
 
-                foreach (RewardVoucherDto voucher in allVouchers)
+                if (activeTab == "vouchers")
                 {
-                    string discountText = RewardsPageViewModel.GetDisplayDiscount(voucher);
-
-                    bool matchesName = !string.IsNullOrEmpty(voucher.Name)
-                        && voucher.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase);
-
-                    bool matchesDesc = !string.IsNullOrEmpty(voucher.Description)
-                        && voucher.Description.Contains(keyword, StringComparison.OrdinalIgnoreCase);
-
-                    bool matchesDiscount = discountText.Contains(keyword, StringComparison.OrdinalIgnoreCase);
-
-                    if (matchesName || matchesDesc || matchesDiscount)
-                    {
-                        filtered.Add(voucher);
-                    }
+                    viewModel.Vouchers = FilterVouchers(allVouchers, keyword);
+                    viewModel.Rewards = allRewards;
                 }
-
-                viewModel.Vouchers = filtered;
+                else
+                {
+                    viewModel.Vouchers = allVouchers;
+                    viewModel.Rewards = FilterRewards(allRewards, keyword);
+                }
             }
             else
             {
                 viewModel.Vouchers = allVouchers;
+                viewModel.Rewards = allRewards;
             }
         }
         catch (Exception ex)
         {
-            TempData["ErrorMessage"] = $"Could not load vouchers: {ex.Message}";
+            TempData["ErrorMessage"] = $"Could not load rewards and vouchers: {ex.Message}";
         }
 
         return View(viewModel);
     }
+
+    // =========================================================================
+    // A3: Manage Vouchers (Create & Edit)
+    // =========================================================================
 
     // Displays the empty Add Voucher form.
     [HttpGet]
@@ -160,6 +160,7 @@ public class RewardsController : Controller
 
             string discountText = RewardsPageViewModel.GetDisplayDiscount(voucher);
             string plainDescription = RewardsPageViewModel.GetPlainDescription(voucher.Description);
+            string plainTnC = RewardsPageViewModel.GetPlainDescription(voucher.TnC);
 
             VoucherFormViewModel model = new VoucherFormViewModel
             {
@@ -170,9 +171,7 @@ public class RewardsController : Controller
                 ExpireDate = voucher.ExpireDate ?? DateTime.Today.AddDays(30),
                 Point = voucher.Point ?? 0,
                 Status = string.IsNullOrWhiteSpace(voucher.Status) ? "Active" : voucher.Status.Trim(),
-                TnC = RewardsPageViewModel.GetPlainDescription(voucher.TnC) == "-"
-                    ? string.Empty
-                    : RewardsPageViewModel.GetPlainDescription(voucher.TnC)
+                TnC = plainTnC == "-" ? string.Empty : plainTnC
             };
 
             return View(model);
@@ -240,6 +239,242 @@ public class RewardsController : Controller
             ModelState.AddModelError(string.Empty, $"Unable to update voucher: {ex.Message}");
             return View(model);
         }
+    }
+
+    // =========================================================================
+    // A4* (Bonus): Manage Rewards (Create, Edit & Delete)
+    // =========================================================================
+
+    // Displays the empty Add Reward form.
+    [HttpGet]
+    public IActionResult CreateReward()
+    {
+        RewardFormViewModel model = new RewardFormViewModel
+        {
+            Point = 50,
+            Status = "Active",
+            ExpireDate = DateTime.Today.AddDays(30),
+            Category = "Reward"
+        };
+
+        return View(model);
+    }
+
+    // Validates and creates a new reward via POST /api/ManageRewards/CreateReward.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateReward(RewardFormViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        try
+        {
+            string cleanName = model.Name.Trim();
+            string cleanDescription = model.Description.Trim();
+            string pointsLabel = $"{model.Point} pts";
+
+            CreateRewardVoucherRequest payload = new CreateRewardVoucherRequest
+            {
+                Name = cleanName,
+                Title = cleanName,
+                SubTitle = pointsLabel,
+                ShortTitle = pointsLabel,
+                Description = cleanDescription,
+                DescriptionIOS = cleanDescription,
+                Point = model.Point,
+                Status = model.Status,
+                TnC = string.IsNullOrWhiteSpace(model.TnC) ? "" : model.TnC.Trim(),
+                CreateDate = DateTime.UtcNow,
+                ExpireDate = model.ExpireDate.Date,
+                Category = string.IsNullOrWhiteSpace(model.Category) ? "Reward" : model.Category.Trim(),
+                Image = "",
+                ImageByte = ""
+            };
+
+            await _apiClient.CreateRewardAsync(payload);
+            TempData["SuccessMessage"] = "Reward added.";
+            return RedirectToAction(nameof(Index), new { tab = "rewards" });
+        }
+        catch (Exception ex)
+        {
+            ModelState.AddModelError(string.Empty, $"Unable to add reward: {ex.Message}");
+            return View(model);
+        }
+    }
+
+    // Loads an existing reward by ID and displays the Edit Reward form.
+    [HttpGet]
+    public async Task<IActionResult> EditReward(int id)
+    {
+        try
+        {
+            RewardVoucherDto? reward = await _apiClient.GetRewardOrVoucherByIdAsync(id);
+            if (reward == null || reward.Id <= 0)
+            {
+                TempData["ErrorMessage"] = "Reward not found.";
+                return RedirectToAction(nameof(Index), new { tab = "rewards" });
+            }
+
+            string plainDescription = RewardsPageViewModel.GetPlainDescription(reward.Description);
+            string plainTnC = RewardsPageViewModel.GetPlainDescription(reward.TnC);
+
+            RewardFormViewModel model = new RewardFormViewModel
+            {
+                Id = reward.Id,
+                Name = reward.Name ?? string.Empty,
+                Point = reward.Point.HasValue && reward.Point.Value > 0 ? reward.Point.Value : 1,
+                Description = plainDescription == "-" ? string.Empty : plainDescription,
+                ExpireDate = reward.ExpireDate ?? DateTime.Today.AddDays(30),
+                Status = string.IsNullOrWhiteSpace(reward.Status) ? "Active" : reward.Status.Trim(),
+                Category = string.IsNullOrWhiteSpace(reward.Category) ? "Reward" : reward.Category.Trim(),
+                TnC = plainTnC == "-" ? string.Empty : plainTnC
+            };
+
+            return View(model);
+        }
+        catch (Exception ex)
+        {
+            TempData["ErrorMessage"] = $"Could not load reward details: {ex.Message}";
+            return RedirectToAction(nameof(Index), new { tab = "rewards" });
+        }
+    }
+
+    // Preserves non-edited reward fields and submits updates to POST /api/ManageRewards/EditReward.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditReward(RewardFormViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        try
+        {
+            // Load the existing record first so hidden fields (RewardId, Image, CreateDate) are preserved.
+            RewardVoucherDto? existing = await _apiClient.GetRewardOrVoucherByIdAsync(model.Id);
+            if (existing == null || existing.Id <= 0)
+            {
+                TempData["ErrorMessage"] = "Reward not found.";
+                return RedirectToAction(nameof(Index), new { tab = "rewards" });
+            }
+
+            string cleanName = model.Name.Trim();
+            string cleanDescription = model.Description.Trim();
+            string pointsLabel = $"{model.Point} pts";
+
+            RewardVoucherDto payload = new RewardVoucherDto
+            {
+                Id = existing.Id,
+                RewardId = existing.RewardId ?? string.Empty,
+                Name = cleanName,
+                Image = existing.Image ?? string.Empty,
+                ImageByte = existing.ImageByte ?? string.Empty,
+                Title = cleanName,
+                SubTitle = pointsLabel,
+                // Ensure Type is never null/empty because backend validation requires it.
+                Type = string.IsNullOrWhiteSpace(existing.Type) ? "Reward" : existing.Type,
+                Point = model.Point,
+                ShortTitle = pointsLabel,
+                Description = cleanDescription,
+                DescriptionIOS = cleanDescription,
+                TnC = string.IsNullOrWhiteSpace(model.TnC) ? "" : model.TnC.Trim(),
+                CreateDate = existing.CreateDate ?? DateTime.UtcNow,
+                ExpireDate = model.ExpireDate.Date,
+                Status = model.Status,
+                Category = string.IsNullOrWhiteSpace(model.Category) ? "Reward" : model.Category.Trim(),
+                DiscountAmount = existing.DiscountAmount ?? string.Empty
+            };
+
+            await _apiClient.EditRewardAsync(payload);
+            TempData["SuccessMessage"] = "Reward updated.";
+            return RedirectToAction(nameof(Index), new { tab = "rewards" });
+        }
+        catch (Exception ex)
+        {
+            ModelState.AddModelError(string.Empty, $"Unable to update reward: {ex.Message}");
+            return View(model);
+        }
+    }
+
+    // Deletes a reward after explicit user confirmation in the shared modal.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteReward(int id)
+    {
+        try
+        {
+            await _apiClient.DeleteRewardAsync(id);
+            TempData["SuccessMessage"] = "Reward deleted.";
+        }
+        catch (Exception ex)
+        {
+            TempData["ErrorMessage"] = $"Unable to delete reward: {ex.Message}";
+        }
+
+        return RedirectToAction(nameof(Index), new { tab = "rewards" });
+    }
+
+    // =========================================================================
+    // Private Helpers
+    // =========================================================================
+
+    // Filters vouchers by Name, Description, or Discount text (case-insensitive).
+    private static List<RewardVoucherDto> FilterVouchers(List<RewardVoucherDto> allVouchers, string keyword)
+    {
+        List<RewardVoucherDto> filtered = new List<RewardVoucherDto>();
+
+        foreach (RewardVoucherDto voucher in allVouchers)
+        {
+            string discountText = RewardsPageViewModel.GetDisplayDiscount(voucher);
+
+            bool matchesName = !string.IsNullOrEmpty(voucher.Name)
+                && voucher.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase);
+
+            bool matchesDesc = !string.IsNullOrEmpty(voucher.Description)
+                && voucher.Description.Contains(keyword, StringComparison.OrdinalIgnoreCase);
+
+            bool matchesDiscount = discountText.Contains(keyword, StringComparison.OrdinalIgnoreCase);
+
+            if (matchesName || matchesDesc || matchesDiscount)
+            {
+                filtered.Add(voucher);
+            }
+        }
+
+        return filtered;
+    }
+
+    // Filters rewards by Name, Description, Category, or Points Needed (case-insensitive).
+    private static List<RewardVoucherDto> FilterRewards(List<RewardVoucherDto> allRewards, string keyword)
+    {
+        List<RewardVoucherDto> filtered = new List<RewardVoucherDto>();
+
+        foreach (RewardVoucherDto reward in allRewards)
+        {
+            string pointsText = (reward.Point ?? 0).ToString();
+
+            bool matchesName = !string.IsNullOrEmpty(reward.Name)
+                && reward.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase);
+
+            bool matchesDesc = !string.IsNullOrEmpty(reward.Description)
+                && reward.Description.Contains(keyword, StringComparison.OrdinalIgnoreCase);
+
+            bool matchesCategory = !string.IsNullOrEmpty(reward.Category)
+                && reward.Category.Contains(keyword, StringComparison.OrdinalIgnoreCase);
+
+            bool matchesPoints = pointsText.Contains(keyword, StringComparison.OrdinalIgnoreCase);
+
+            if (matchesName || matchesDesc || matchesCategory || matchesPoints)
+            {
+                filtered.Add(reward);
+            }
+        }
+
+        return filtered;
     }
 
     // Finds the newly created voucher by Name and saves its DiscountAmount via EditVoucher.
