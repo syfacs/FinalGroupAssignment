@@ -23,11 +23,24 @@ export class ProfilePage {
     private cdr: ChangeDetectorRef
   ) {}
 
-  // Loads the latest saved customer profile every time the Profile tab opens
-  ionViewWillEnter(): void {
+  // Loads saved customer profile immediately and refreshes latest points from the API
+  async ionViewWillEnter(): Promise<void> {
     this.member = this.authService.getSession();
     this.initials = this.getInitials(this.member?.name || 'Customer');
     this.cdr.detectChanges();
+
+    if (!this.member?.phoneNumber) {
+      return;
+    }
+
+    // Silently refresh latest profile details so points stay accurate even if Profile opens first
+    try {
+      this.member = await this.authService.fetchMemberDetails(this.member.phoneNumber);
+      this.initials = this.getInitials(this.member.name);
+      this.cdr.detectChanges();
+    } catch (err) {
+      console.error('Could not refresh profile details:', err);
+    }
   }
 
   // Returns 1 to 2 uppercase initials from the customer's name for the avatar badge

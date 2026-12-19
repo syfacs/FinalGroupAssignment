@@ -12,6 +12,7 @@ import { VoucherService } from '../../core/services/voucher.service';
 })
 export class VouchersPage {
   vouchers: CustomerVoucher[] = [];
+  filterMode: 'all' | 'active' = 'active';
   isLoading = false;
 
   // Controls the tactile LoyalMan voucher ticket detail modal
@@ -34,6 +35,38 @@ export class VouchersPage {
   // Runs when the customer pulls down to refresh (ion-refresher)
   handleRefresh(event: any): void {
     this.loadVouchers(event);
+  }
+
+  // Switches between showing Active vouchers only and showing All vouchers
+  setFilter(mode: 'all' | 'active'): void {
+    this.filterMode = mode;
+    this.cdr.detectChanges();
+  }
+
+  // Returns the filtered list of vouchers for the currently selected pill tab
+  getDisplayedVouchers(): CustomerVoucher[] {
+    if (this.filterMode === 'all') {
+      return this.vouchers;
+    }
+
+    const activeList: CustomerVoucher[] = [];
+    for (const voucher of this.vouchers) {
+      if (!voucher.isExpired) {
+        activeList.push(voucher);
+      }
+    }
+    return activeList;
+  }
+
+  // Counts how many vouchers are currently active (not expired)
+  getActiveCount(): number {
+    let count = 0;
+    for (const voucher of this.vouchers) {
+      if (!voucher.isExpired) {
+        count++;
+      }
+    }
+    return count;
   }
 
   // Loads the customer's vouchers from the API using plain async/await

@@ -11,7 +11,7 @@ export class VoucherService {
   // Injects HttpClient (JwtInterceptor automatically attaches the Bearer token)
   constructor(private http: HttpClient) {}
 
-  // Fetches all vouchers belonging to a customer's phone number from the API
+  // Fetches all vouchers for a phone number and sorts Active vouchers above Expired ones
   async getVouchersByPhone(phoneNumber: string): Promise<CustomerVoucher[]> {
     const url = `${environment.apiBaseUrl}/api/MemberVoucher/GetVoucherByPhone`;
     const body = { PhoneNumber: phoneNumber };
@@ -26,6 +26,8 @@ export class VoucherService {
       vouchers.push(this.mapToVoucher(item));
     }
 
+    // Put active vouchers at the top and expired vouchers at the bottom
+    vouchers.sort((a, b) => Number(a.isExpired) - Number(b.isExpired));
     return vouchers;
   }
 
@@ -79,7 +81,7 @@ export class VoucherService {
 
     const discountText = this.formatDiscount(item);
 
-    // Format expiry date and check whether the voucher has already expired
+    // Format expiry date and check whether the voucher is expired or expiring within 7 days
     const rawExpiry =
       item?.ExpireDate ||
       item?.ExpiryDate ||
@@ -89,11 +91,17 @@ export class VoucherService {
       item?.expiryDate ||
       '';
 
-    const { text: expiryDateText, isExpired } = this.formatExpiryDate(rawExpiry);
+    const { text: expiryDateText, isExpired, isExpiringSoon } =
+      this.formatExpiryDate(rawExpiry);
 
-    // Derive status label from API Status field or expiry date check
+    // Derive status label from expiry state or API Status field
     const rawStatus = String(item?.Status || item?.status || '').trim();
-    const statusText = isExpired ? 'Expired' : rawStatus || 'Active';
+    let statusText = rawStatus || 'Active';
+    if (isExpired) {
+      statusText = 'Expired';
+    } else if (isExpiringSoon) {
+      statusText = 'Expiring soon';
+    }
 
     return {
       id,
@@ -102,6 +110,7 @@ export class VoucherService {
       discountText,
       expiryDateText,
       isExpired,
+      isExpiringSoon,
       statusText,
     };
   }
@@ -132,15 +141,19 @@ export class VoucherService {
     return text;
   }
 
-  // Formats an API expiry date into "31 Dec 2026" and checks if the date is in the past
-  private formatExpiryDate(rawDate: any): { text: string; isExpired: boolean } {
+  // Formats an API expiry date into "31 Dec 2026" and flags expired or expiring-within-7-days vouchers
+  private formatExpiryDate(rawDate: any): {
+    text: string;
+    isExpired: boolean;
+    isExpiringSoon: boolean;
+  } {
     if (!rawDate) {
-      return { text: 'No expiry date', isExpired: false };
+      return { text: 'No expiry date', isExpired: false, isExpiringSoon: false };
     }
 
     const parsed = new Date(rawDate);
     if (Number.isNaN(parsed.getTime())) {
-      return { text: String(rawDate), isExpired: false };
+      return { text: String(rawDate), isExpired: false, isExpiringSoon: false };
     }
 
     const formatted = parsed.toLocaleDateString('en-GB', {
@@ -149,11 +162,15 @@ export class VoucherService {
       year: 'numeric',
     });
 
-    // Compare end-of-day expiry date against current time
+    // Compare expiry date against start of today to classify expired vs expiring within 7 days
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const isExpired = parsed.getTime() < today.getTime();
+    const diffMs = parsed.getTime() - today.getTime();
+    const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
 
-    return { text: formatted, isExpired };
+    const isExpired = diffMs < 0;
+    const isExpiringSoon = !isExpired && diffMs <= sevenDaysMs;
+
+    return { text: formatted, isExpired, isExpiringSoon };
   }
 }

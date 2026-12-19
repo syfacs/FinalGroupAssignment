@@ -6,5 +6,6 @@ export interface CustomerVoucher {
   discountText: string;
   expiryDateText: string;
   isExpired: boolean;
+  isExpiringSoon: boolean;
   statusText: string;
 }

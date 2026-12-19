@@ -37,6 +37,48 @@
   color: var(--lm-text-muted);
 }
 
+.filter-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.filter-pill {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--lm-border);
+  background: var(--lm-surface);
+  color: var(--lm-text-muted);
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+  &.is-selected {
+    background: var(--lm-ink);
+    border-color: var(--lm-ink);
+    color: #ffffff;
+
+    .pill-count {
+      background: rgba(255, 255, 255, 0.18);
+      color: var(--lm-accent);
+    }
+  }
+}
+
+.pill-count {
+  font-size: 12px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--lm-surface-muted);
+  color: var(--lm-ink);
+}
+
 .voucher-list {
   display: flex;
   flex-direction: column;
@@ -75,6 +117,15 @@
   ion-icon {
     font-size: 20px;
     color: var(--lm-accent);
+  }
+
+  &.is-warning {
+    background: var(--lm-warning-wash);
+    border-color: rgba(180, 83, 9, 0.35);
+
+    ion-icon {
+      color: var(--lm-warning);
+    }
   }
 
   &.is-expired {
@@ -120,6 +171,11 @@
   border-radius: 999px;
   background: var(--lm-success-wash);
   color: var(--lm-success);
+
+  &.is-warning {
+    background: var(--lm-warning-wash);
+    color: var(--lm-warning);
+  }
 
   &.is-expired {
     background: var(--lm-danger-wash);
@@ -176,6 +232,10 @@
   border-radius: 999px;
   background: var(--lm-success);
   color: #ffffff;
+
+  &.is-warning {
+    background: var(--lm-warning);
+  }
 
   &.is-expired {
     background: var(--lm-danger);

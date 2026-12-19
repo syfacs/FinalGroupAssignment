@@ -29,24 +29,54 @@
       <p>Loading vouchers...</p>
     </div>
 
+    <!-- Filter Pills (Active vs All) shown once vouchers are loaded -->
+    <div class="filter-bar" *ngIf="vouchers.length > 0">
+      <button
+        type="button"
+        class="filter-pill"
+        [class.is-selected]="filterMode === 'active'"
+        (click)="setFilter('active')"
+      >
+        Active <span class="pill-count lm-num">{{ getActiveCount() }}</span>
+      </button>
+      <button
+        type="button"
+        class="filter-pill"
+        [class.is-selected]="filterMode === 'all'"
+        (click)="setFilter('all')"
+      >
+        All <span class="pill-count lm-num">{{ vouchers.length }}</span>
+      </button>
+    </div>
+
     <!-- Empty State -->
-    <div class="lm-empty-state" *ngIf="!isLoading && vouchers.length === 0">
+    <div class="lm-empty-state" *ngIf="!isLoading && getDisplayedVouchers().length === 0">
       <ion-icon name="ticket-outline"></ion-icon>
-      <h3 class="empty-title lm-heading">No vouchers yet.</h3>
+      <h3 class="empty-title lm-heading">
+        {{ vouchers.length === 0 ? 'No vouchers yet.' : 'No active vouchers right now.' }}
+      </h3>
       <p class="empty-subtitle">
-        Ask the cashier about available vouchers on your next visit.
+        {{
+          vouchers.length === 0
+            ? 'Ask the cashier about available vouchers on your next visit.'
+            : 'Tap All above to view past expired vouchers.'
+        }}
       </p>
     </div>
 
     <!-- Voucher Card List (Same crisp card list pattern as History) -->
-    <div class="voucher-list" *ngIf="vouchers.length > 0">
+    <div class="voucher-list" *ngIf="getDisplayedVouchers().length > 0">
       <button
         type="button"
         class="lm-card voucher-card"
-        *ngFor="let voucher of vouchers"
+        *ngFor="let voucher of getDisplayedVouchers()"
         (click)="openVoucherDetail(voucher)"
       >
-        <div class="voucher-icon-box" [class.is-expired]="voucher.isExpired">
+        <div
+          class="voucher-icon-box"
+          [class.is-expired]="voucher.isExpired"
+          [class.is-warning]="voucher.isExpiringSoon"
+        >
           <ion-icon name="ticket-outline"></ion-icon>
         </div>
 
@@ -54,7 +84,11 @@
           <div class="voucher-name">{{ voucher.name }}</div>
           <div class="voucher-meta">
             <span class="voucher-expiry lm-num">Expires: {{ voucher.expiryDateText }}</span>
-            <span class="status-pill" [class.is-expired]="voucher.isExpired">
+            <span
+              class="status-pill"
+              [class.is-expired]="voucher.isExpired"
+              [class.is-warning]="voucher.isExpiringSoon"
+            >
               {{ voucher.statusText }}
             </span>
           </div>
@@ -81,6 +115,7 @@
               <span
                 class="stub-status"
                 [class.is-expired]="selectedVoucher.isExpired"
+                [class.is-warning]="selectedVoucher.isExpiringSoon"
               >
                 {{ selectedVoucher.statusText }}
               </span>

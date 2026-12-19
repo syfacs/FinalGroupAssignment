@@ -6,8 +6,21 @@
   height: 60px;
 
   ion-tab-button {
+    position: relative;
     font-weight: 600;
     font-size: 11px;
+  }
+
+  /* Crisp Magenta top indicator bar on the active bottom tab */
+  ion-tab-button.tab-selected::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 20%;
+    right: 20%;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+    background: var(--lm-primary);
   }
 
   ion-icon {
