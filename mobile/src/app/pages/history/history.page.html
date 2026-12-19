@@ -67,11 +67,14 @@
     </div>
   </div>
 
-  <!-- Tactile LoyalMan Stamped Receipt Detail Modal (matches Vouchers modal) -->
+  <!-- Tactile LoyalMan Stamped Receipt Detail Modal (70% Top Slide Sheet) -->
   <ion-modal
     [isOpen]="isDetailOpen"
+    [backdropDismiss]="true"
+    [enterAnimation]="enterAnimation"
+    [leaveAnimation]="leaveAnimation"
     (didDismiss)="closeTransactionDetail()"
-    class="history-detail-modal"
+    class="lm-top-sheet-modal"
   >
     <ng-template>
       <ion-content class="modal-content" *ngIf="selectedTransaction">

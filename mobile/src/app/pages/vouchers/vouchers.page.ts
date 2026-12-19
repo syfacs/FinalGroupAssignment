@@ -3,6 +3,10 @@ import { ToastController } from '@ionic/angular/lazy';
 import { CustomerVoucher } from '../../core/models/voucher.model';
 import { AuthService } from '../../core/services/auth.service';
 import { VoucherService } from '../../core/services/voucher.service';
+import {
+  topSlideEnterAnimation,
+  topSlideLeaveAnimation,
+} from '../../core/utils/modal-animations';
 
 @Component({
   selector: 'app-vouchers',
@@ -18,6 +22,8 @@ export class VouchersPage {
   // Controls the tactile LoyalMan voucher ticket detail modal
   selectedVoucher: CustomerVoucher | null = null;
   isDetailOpen = false;
+  enterAnimation = topSlideEnterAnimation;
+  leaveAnimation = topSlideLeaveAnimation;
 
   // Injects AuthService, VoucherService, ToastController, and ChangeDetectorRef
   constructor(

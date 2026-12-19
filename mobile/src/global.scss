@@ -156,3 +156,19 @@ ion-button.lm-primary-btn:active {
   margin-bottom: 8px;
 }
 
+/* Top-sliding 70% detail sheet modal with deepened Ink backdrop for clear layering */
+ion-modal.lm-top-sheet-modal {
+  --width: 100%;
+  --max-width: 520px;
+  --height: 70%;
+  --border-radius: 0 0 24px 24px;
+  --backdrop-opacity: 0.65;
+  --box-shadow: 0 18px 42px rgba(30, 23, 28, 0.42);
+  --background: var(--lm-bg);
+  align-items: flex-start;
+}
+
+ion-modal.lm-top-sheet-modal::part(backdrop) {
+  background: var(--lm-ink);
+}
+

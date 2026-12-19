@@ -3,6 +3,10 @@ import { ToastController } from '@ionic/angular/lazy';
 import { TransactionRecord } from '../../core/models/history.model';
 import { AuthService } from '../../core/services/auth.service';
 import { HistoryService } from '../../core/services/history.service';
+import {
+  topSlideEnterAnimation,
+  topSlideLeaveAnimation,
+} from '../../core/utils/modal-animations';
 
 @Component({
   selector: 'app-history',
@@ -17,6 +21,8 @@ export class HistoryPage {
   // Controls the LoyalMan stamped receipt detail modal
   selectedTransaction: TransactionRecord | null = null;
   isDetailOpen = false;
+  enterAnimation = topSlideEnterAnimation;
+  leaveAnimation = topSlideLeaveAnimation;
 
   // Injects AuthService, HistoryService, ToastController, and ChangeDetectorRef
   constructor(

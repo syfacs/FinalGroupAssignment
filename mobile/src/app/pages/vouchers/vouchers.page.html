@@ -99,11 +99,14 @@
     </div>
   </div>
 
-  <!-- Tactile LoyalMan Stamped Ticket Voucher Detail Modal -->
+  <!-- Tactile LoyalMan Stamped Ticket Voucher Detail Modal (70% Top Slide Sheet) -->
   <ion-modal
     [isOpen]="isDetailOpen"
+    [backdropDismiss]="true"
+    [enterAnimation]="enterAnimation"
+    [leaveAnimation]="leaveAnimation"
     (didDismiss)="closeVoucherDetail()"
-    class="voucher-detail-modal"
+    class="lm-top-sheet-modal"
   >
     <ng-template>
       <ion-content class="modal-content" *ngIf="selectedVoucher">
