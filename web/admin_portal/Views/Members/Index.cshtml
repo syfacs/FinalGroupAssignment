@@ -5,25 +5,31 @@
     ViewData["Subtitle"] = "Search, add, and update LoyalMan customer accounts.";
 }
 
-<!-- Toolbar Row: Search input on the left + single solid primary CTA on the right -->
+<!-- Toolbar Row: Instant real-time search on the left + single solid primary CTA on the right -->
 <div class="lm-toolbar">
     <form asp-controller="Members" asp-action="Index" method="get" class="lm-search-group">
-        <input type="text"
-               name="search"
-               value="@Model.SearchQuery"
-               class="form-control"
-               placeholder="Search name or phone"
-               aria-label="Search name or phone" />
-        <button type="submit" class="btn btn-lm-secondary">
+        <div class="lm-search-input-wrap">
             <i class="bi bi-search" aria-hidden="true"></i>
-            <span>Search</span>
+            <input type="text"
+                   id="lmMembersSearchInput"
+                   name="search"
+                   value="@Model.SearchQuery"
+                   class="form-control"
+                   placeholder="Search name or phone..."
+                   aria-label="Search name or phone"
+                   autocomplete="off"
+                   data-live-search-target="#lmMembersTable"
+                   data-live-count-target="#lmMembersVisibleCount"
+                   data-live-empty-target="#lmMembersLiveEmpty"
+                   data-live-clear-target="#lmMembersClearBtn" />
+        </div>
+        <button type="button"
+                id="lmMembersClearBtn"
+                class="btn btn-lm-secondary d-none"
+                data-live-search-input="#lmMembersSearchInput"
+                data-reset-url="@Url.Action("Index", "Members")">
+            Clear
         </button>
-        @if (!string.IsNullOrWhiteSpace(Model.SearchQuery))
-        {
-            <a asp-controller="Members" asp-action="Index" class="btn btn-lm-secondary">
-                Clear
-            </a>
-        }
     </form>
 
     <a asp-controller="Members" asp-action="Create" class="btn btn-lm-primary">
@@ -35,12 +41,8 @@
 <!-- Summary & Shared Class API Safety Note -->
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
     <div style="color: var(--lm-text-muted); font-size: 0.9rem;">
-        Showing <strong class="lm-num">@Model.Members.Count</strong> of
+        Showing <strong id="lmMembersVisibleCount" class="lm-num">@Model.Members.Count</strong> of
         <strong class="lm-num">@Model.TotalCount</strong> members
-        @if (!string.IsNullOrWhiteSpace(Model.SearchQuery))
-        {
-            <span>matching "<strong>@Model.SearchQuery</strong>"</span>
-        }
     </div>
     <span class="lm-badge lm-badge-warning">
         <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
@@ -69,8 +71,15 @@
     }
     else
     {
+        <!-- Shown automatically by site.js when real-time search matches zero rows -->
+        <div id="lmMembersLiveEmpty" class="lm-empty-state d-none">
+            <i class="bi bi-people" aria-hidden="true"></i>
+            <h3>No members found.</h3>
+            <p class="mb-0">Try a different name or phone number, or clear the search box to show all members.</p>
+        </div>
+
         <div class="table-responsive">
-            <table class="table lm-table align-middle">
+            <table id="lmMembersTable" class="table lm-table align-middle">
                 <thead>
                     <tr>
                         <th>Member</th>
@@ -85,7 +94,8 @@
                     @foreach (var member in Model.Members)
                     {
                         bool isActive = MemberListViewModel.IsActiveStatus(member.AccountStatus);
-                        <tr>
+                        string rowSearchText = $"{member.Name} {member.PhoneNumber}".Trim();
+                        <tr data-search-text="@rowSearchText">
                             <td>
                                 <div class="d-flex align-items-center gap-3">
                                     <div class="lm-avatar" aria-hidden="true">

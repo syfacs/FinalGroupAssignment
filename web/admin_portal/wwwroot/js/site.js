@@ -1,9 +1,10 @@
 ﻿// LoyalMan Admin Portal — Client-side UX helpers
-// Keeps form submissions safe against double-clicks and confirms delete actions.
+// Handles anti-double-submit spinners, delete confirmation modals, and real-time table search.
 
 document.addEventListener("DOMContentLoaded", function () {
     initSubmitProtection();
     initDeleteConfirmation();
+    initLiveTableSearch();
 });
 
 // Restore locked buttons if the user navigates back using the browser Back button.
@@ -136,4 +137,145 @@ function initDeleteConfirmation() {
     modalElement.addEventListener("hidden.bs.modal", function () {
         pendingDeleteForm = null;
     });
+}
+
+// Enables instant, real-time filtering on tables as the admin types (no Enter key needed).
+// When the input is empty, all rows are displayed automatically.
+function initLiveTableSearch() {
+    var searchInputs = document.querySelectorAll("input[data-live-search-target]");
+
+    for (var i = 0; i < searchInputs.length; i++) {
+        var input = searchInputs[i];
+
+        // Filter immediately on every keystroke, paste, or clear action.
+        input.addEventListener("input", function (event) {
+            applyTableFilter(event.currentTarget);
+        });
+
+        // Keep Enter from reloading the page so all records remain ready for instant filtering.
+        var parentForm = input.closest("form");
+        if (parentForm) {
+            parentForm.addEventListener("submit", function (event) {
+                event.preventDefault();
+                var formInput = event.currentTarget.querySelector("input[data-live-search-target]");
+                if (formInput) {
+                    applyTableFilter(formInput);
+                }
+            });
+        }
+
+        // Wire up the Clear button (if present) to reset the search box and restore all rows.
+        if (input.dataset.liveClearTarget) {
+            var clearButton = document.querySelector(input.dataset.liveClearTarget);
+            if (clearButton) {
+                clearButton.addEventListener("click", function (event) {
+                    var button = event.currentTarget;
+                    var targetInput = document.querySelector(button.dataset.liveSearchInput);
+                    if (!targetInput) {
+                        return;
+                    }
+
+                    // If the page was originally loaded with a server-side ?search= query, reload the full list.
+                    if (window.location.search.toLowerCase().indexOf("search=") !== -1 && button.dataset.resetUrl) {
+                        window.location.href = button.dataset.resetUrl;
+                        return;
+                    }
+
+                    targetInput.value = "";
+                    applyTableFilter(targetInput);
+                    targetInput.focus();
+                });
+            }
+        }
+
+        // Run once on initial page load so button visibility and counts are in sync.
+        applyTableFilter(input);
+    }
+}
+
+// Filters table rows matching input's keyword, updates live counts/points, and toggles the empty state.
+function applyTableFilter(input) {
+    var tableSelector = input.dataset.liveSearchTarget;
+    var table = tableSelector ? document.querySelector(tableSelector) : null;
+    var keyword = input.value.trim().toLowerCase();
+
+    // Show the Clear button only while there is text in the search box.
+    if (input.dataset.liveClearTarget) {
+        var clearButton = document.querySelector(input.dataset.liveClearTarget);
+        if (clearButton) {
+            if (keyword.length > 0) {
+                clearButton.classList.remove("d-none");
+            } else {
+                clearButton.classList.add("d-none");
+            }
+        }
+    }
+
+    if (!table) {
+        return;
+    }
+
+    var rows = table.querySelectorAll("tbody tr[data-search-text]");
+    var visibleCount = 0;
+    var visiblePoints = 0;
+
+    // Show every row when keyword is empty; otherwise show only rows containing the keyword.
+    for (var i = 0; i < rows.length; i++) {
+        var row = rows[i];
+        var searchText = (row.dataset.searchText || "").toLowerCase();
+        var isMatch = keyword === "" || searchText.indexOf(keyword) !== -1;
+
+        if (isMatch) {
+            row.style.display = "";
+            visibleCount++;
+
+            if (row.dataset.points) {
+                var rowPoints = parseFloat(row.dataset.points);
+                if (!isNaN(rowPoints)) {
+                    visiblePoints += rowPoints;
+                }
+            }
+        } else {
+            row.style.display = "none";
+        }
+    }
+
+    // Update the live "Showing X of Y" counter.
+    if (input.dataset.liveCountTarget) {
+        var countElement = document.querySelector(input.dataset.liveCountTarget);
+        if (countElement) {
+            countElement.textContent = String(visibleCount);
+        }
+    }
+
+    // Update the live total points badge (used on Point Records).
+    if (input.dataset.livePointsTarget) {
+        var pointsElement = document.querySelector(input.dataset.livePointsTarget);
+        if (pointsElement) {
+            var formattedPoints = Number.isInteger(visiblePoints)
+                ? String(visiblePoints)
+                : String(Math.round(visiblePoints * 100) / 100);
+            pointsElement.textContent = "+" + formattedPoints + " pts";
+        }
+    }
+
+    // Toggle the live empty-state banner when no rows match the typed search keyword.
+    if (input.dataset.liveEmptyTarget) {
+        var emptyElement = document.querySelector(input.dataset.liveEmptyTarget);
+        var tableContainer = table.closest(".table-responsive");
+
+        if (emptyElement) {
+            if (visibleCount === 0 && rows.length > 0) {
+                emptyElement.classList.remove("d-none");
+                if (tableContainer) {
+                    tableContainer.classList.add("d-none");
+                }
+            } else {
+                emptyElement.classList.add("d-none");
+                if (tableContainer) {
+                    tableContainer.classList.remove("d-none");
+                }
+            }
+        }
+    }
 }

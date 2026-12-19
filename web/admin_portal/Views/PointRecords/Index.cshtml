@@ -1,34 +1,41 @@
 @model AdminPortal.Models.ViewModels.PointRecordListViewModel
+@using System.Globalization
 @using AdminPortal.Models.ViewModels
 @{
     ViewData["Title"] = "Point records";
     ViewData["Subtitle"] = "Track points awarded to customers by staff across POS and loyalty transactions.";
 }
 
-<!-- Toolbar Row: Search input on the left + single solid primary Refresh CTA on the right -->
+<!-- Toolbar Row: Instant real-time search on the left + single solid primary Refresh CTA on the right -->
 <div class="lm-toolbar">
     <form asp-controller="PointRecords" asp-action="Index" method="get" class="lm-search-group">
-        <input type="text"
-               name="search"
-               value="@Model.SearchQuery"
-               class="form-control"
-               placeholder="Search customer, phone, or staff"
-               aria-label="Search customer, phone, or staff" />
-        <button type="submit" class="btn btn-lm-secondary">
+        <div class="lm-search-input-wrap">
             <i class="bi bi-search" aria-hidden="true"></i>
-            <span>Search</span>
+            <input type="text"
+                   id="lmPointRecordsSearchInput"
+                   name="search"
+                   value="@Model.SearchQuery"
+                   class="form-control"
+                   placeholder="Search customer, phone, or staff..."
+                   aria-label="Search customer, phone, or staff"
+                   autocomplete="off"
+                   data-live-search-target="#lmPointRecordsTable"
+                   data-live-count-target="#lmPointRecordsVisibleCount"
+                   data-live-points-target="#lmPointRecordsVisiblePoints"
+                   data-live-empty-target="#lmPointRecordsLiveEmpty"
+                   data-live-clear-target="#lmPointRecordsClearBtn" />
+        </div>
+        <button type="button"
+                id="lmPointRecordsClearBtn"
+                class="btn btn-lm-secondary d-none"
+                data-live-search-input="#lmPointRecordsSearchInput"
+                data-reset-url="@Url.Action("Index", "PointRecords")">
+            Clear
         </button>
-        @if (!string.IsNullOrWhiteSpace(Model.SearchQuery))
-        {
-            <a asp-controller="PointRecords" asp-action="Index" class="btn btn-lm-secondary">
-                Clear
-            </a>
-        }
     </form>
 
     <a asp-controller="PointRecords"
        asp-action="Index"
-       asp-route-search="@Model.SearchQuery"
        class="btn btn-lm-primary">
         <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
         <span>Refresh</span>
@@ -38,16 +45,12 @@
 <!-- Summary Row -->
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
     <div style="color: var(--lm-text-muted); font-size: 0.9rem;">
-        Showing <strong class="lm-num">@Model.Records.Count</strong> of
+        Showing <strong id="lmPointRecordsVisibleCount" class="lm-num">@Model.Records.Count</strong> of
         <strong class="lm-num">@Model.TotalCount</strong> point records
-        @if (!string.IsNullOrWhiteSpace(Model.SearchQuery))
-        {
-            <span>matching "<strong>@Model.SearchQuery</strong>"</span>
-        }
     </div>
     <span class="lm-badge lm-badge-accent lm-num">
         <i class="bi bi-coin" aria-hidden="true"></i>
-        Total shown: +@Model.TotalPointsShown.ToString("0.##") pts
+        Total shown: <span id="lmPointRecordsVisiblePoints">+@Model.TotalPointsShown.ToString("0.##") pts</span>
     </span>
 </div>
 
@@ -72,8 +75,15 @@
     }
     else
     {
+        <!-- Shown automatically by site.js when real-time search matches zero rows -->
+        <div id="lmPointRecordsLiveEmpty" class="lm-empty-state d-none">
+            <i class="bi bi-coin" aria-hidden="true"></i>
+            <h3>No point records found.</h3>
+            <p class="mb-0">Try another customer name, phone, or staff name, or clear the search box to show all records.</p>
+        </div>
+
         <div class="table-responsive">
-            <table class="table lm-table align-middle">
+            <table id="lmPointRecordsTable" class="table lm-table align-middle">
                 <thead>
                     <tr>
                         <th>Customer</th>
@@ -86,7 +96,9 @@
                 <tbody>
                     @foreach (var record in Model.Records)
                     {
-                        <tr>
+                        string rowSearchText = $"{record.MemberName} {record.MemberPhone} {record.StaffName} {record.Description}".Trim();
+                        <tr data-search-text="@rowSearchText"
+                            data-points="@record.Point.ToString(CultureInfo.InvariantCulture)">
                             <td>
                                 <div class="d-flex align-items-center gap-3">
                                     <div class="lm-avatar" aria-hidden="true">

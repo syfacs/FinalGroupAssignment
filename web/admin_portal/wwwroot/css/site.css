@@ -343,6 +343,24 @@ h4,
   max-width: 440px;
 }
 
+.lm-search-input-wrap {
+  position: relative;
+  flex: 1;
+}
+
+.lm-search-input-wrap i {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--lm-text-muted);
+  pointer-events: none;
+}
+
+.lm-search-input-wrap .form-control {
+  padding-left: 40px;
+}
+
 /* Clean table styling */
 .lm-table-wrapper {
   background-color: var(--lm-surface);
