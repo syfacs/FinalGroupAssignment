@@ -1,0 +1,177 @@
+.lm-hdr {
+  padding-inline-start: 1rem;
+  min-width: 0;
+  color: #fff;
+
+  small {
+    display: block;
+    font-size: 0.78rem;
+    opacity: 0.74;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.lm-shell,
+.lm-active-btn,
+.lm-cust,
+.lm-stage {
+  display: flex;
+  flex-direction: column;
+}
+
+.lm-shell {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 1rem 1rem 2rem;
+  gap: 1rem;
+}
+
+.lm-row,
+.lm-eyebrow,
+.lm-cta,
+.lm-avatar {
+  display: flex;
+  align-items: center;
+}
+
+.lm-row {
+  gap: 0.65rem;
+}
+
+.lm-grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.lm-active {
+  padding: 0.85rem 1rem;
+  border-color: var(--lm-primary);
+}
+
+button.lm-card,
+.lm-active-btn {
+  text-align: left;
+  cursor: pointer;
+  color: var(--lm-ink);
+}
+
+.lm-active-btn {
+  gap: 0.15rem;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.lm-eyebrow {
+  gap: 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--lm-primary);
+  text-transform: uppercase;
+}
+
+.lm-box {
+  padding: 1.15rem;
+
+  h1 {
+    font-size: 1.35rem;
+    font-weight: 800;
+  }
+
+  p {
+    margin: 0.25rem 0 1rem;
+    font-size: 0.9rem;
+  }
+}
+
+.lm-cust {
+  width: 100%;
+  gap: 0.85rem;
+}
+
+.lm-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--lm-surface-muted);
+  justify-content: center;
+  font-size: 1.2rem;
+}
+
+.lm-tier,
+.lm-pts {
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.lm-tier {
+  background: var(--lm-surface-muted);
+  border: 1px solid var(--lm-border);
+}
+
+.lm-pts {
+  background: var(--lm-accent-wash);
+  color: #8a5207;
+  border: 1px solid rgba(217, 138, 31, 0.35);
+}
+
+.lm-cust-bot {
+  padding-top: 0.7rem;
+  border-top: 1px dashed var(--lm-border);
+}
+
+.lm-cta {
+  gap: 0.2rem;
+  color: var(--lm-primary);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.lm-scan-bg {
+  --background: var(--lm-ink);
+  --color: #fff;
+}
+
+.lm-stage {
+  min-height: 100%;
+  padding: 1.25rem 1rem;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+
+  > * {
+    width: 100%;
+    max-width: 360px;
+  }
+}
+
+.lm-frame {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #0d090c;
+
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.lm-reticle {
+  position: absolute;
+  inset: 16%;
+  border: 2px solid var(--lm-accent);
+  border-radius: 14px;
+}
+
+ion-spinner {
+  width: 18px;
+  height: 18px;
+  margin-inline-end: 0.35rem;
+}

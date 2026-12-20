@@ -1,22 +1,49 @@
-import { NgModule } from '@angular/core';
-import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
+import { inject, NgModule } from '@angular/core';
+import { CanActivateFn, PreloadAllModules, Router, RouterModule, Routes } from '@angular/router';
+import { authGuard } from './core/auth.guard';
+import { PosStateService } from './core/pos-state.service';
+
+const redirectIfAuthenticatedGuard: CanActivateFn = () => {
+  const posState = inject(PosStateService);
+  const router = inject(Router);
+  return posState.isAuthenticated ? router.createUrlTree(['/find']) : true;
+};
+
+const requireCustomerGuard: CanActivateFn = () => {
+  const posState = inject(PosStateService);
+  const router = inject(Router);
+  return posState.selectedCustomer ? true : router.createUrlTree(['/find']);
+};
 
 const routes: Routes = [
   {
-    path: 'home',
-    loadChildren: () => import('./home/home.module').then( m => m.HomePageModule)
+    path: '',
+    redirectTo: 'find',
+    pathMatch: 'full',
   },
   {
-    path: '',
-    redirectTo: 'home',
-    pathMatch: 'full'
+    path: 'login',
+    canActivate: [redirectIfAuthenticatedGuard],
+    loadChildren: () => import('./pages/login/login.module').then((m) => m.LoginPageModule),
+  },
+  {
+    path: 'find',
+    canActivate: [authGuard],
+    loadChildren: () => import('./pages/find/find.module').then((m) => m.FindPageModule),
+  },
+  {
+    path: 'member',
+    canActivate: [authGuard, requireCustomerGuard],
+    loadChildren: () => import('./pages/member/member.module').then((m) => m.MemberPageModule),
+  },
+  {
+    path: '**',
+    redirectTo: 'find',
   },
 ];
 
 @NgModule({
-  imports: [
-    RouterModule.forRoot(routes, { preloadingStrategy: PreloadAllModules })
-  ],
-  exports: [RouterModule]
+  imports: [RouterModule.forRoot(routes, { preloadingStrategy: PreloadAllModules })],
+  exports: [RouterModule],
 })
-export class AppRoutingModule { }
+export class AppRoutingModule {}
