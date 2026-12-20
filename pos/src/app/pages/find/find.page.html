@@ -1,0 +1,208 @@
+<ion-header>
+  <ion-toolbar>
+    <div slot="start" class="lm-hdr">
+      <strong class="lm-display">Cashier POS</strong>
+      @if (merchant$ | async; as merchant) {
+        <small>{{ merchant.merchantName || merchant.merchantId }}</small>
+      }
+    </div>
+    <ion-buttons slot="end">
+      <ion-button
+        fill="clear"
+        color="light"
+        aria-label="Log out"
+        (click)="confirmLogout()"
+      >
+        <ion-icon slot="icon-only" name="log-out-outline" aria-hidden="true"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="lm-shell">
+    @if (errorMessage) {
+      <div class="lm-alert-danger lm-row" role="alert">
+        <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+        <span>{{ errorMessage }}</span>
+      </div>
+    }
+
+    @if (selectedCustomer$ | async; as active) {
+      <div class="lm-card lm-active lm-row">
+        <button type="button" class="lm-active-btn lm-grow" (click)="selectCustomer(active)">
+          <span class="lm-eyebrow">
+            <ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon>
+            Current customer
+          </span>
+          <strong>{{ active.name || 'Customer' }}</strong>
+          <small class="lm-muted lm-tabular">
+            {{ active.phoneNumber }}
+            @if (active.point !== null) {
+              <span>&middot; {{ active.point | number: '1.0-0' }} pts</span>
+            }
+          </small>
+        </button>
+        <ion-button
+          type="button"
+          fill="clear"
+          class="lm-btn-secondary"
+          (click)="clearActiveCustomer()"
+        >
+          Clear
+        </ion-button>
+      </div>
+    }
+
+    <div class="lm-card lm-box">
+      <h1 class="ion-no-margin">Find customer</h1>
+      <p class="lm-muted">
+        Scan the customer's QR code or search using their registered phone number.
+      </p>
+
+      <ion-button
+        type="button"
+        expand="block"
+        class="lm-btn-primary"
+        [disabled]="isScanning || isLookingUp || isModalClosing"
+        (click)="onScanQrClick()"
+      >
+        @if (isScanning || isModalClosing || (isLookingUp && lookupSource === 'qr')) {
+          <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
+          <span>{{
+            isLookingUp && lookupSource === 'qr'
+              ? 'Loading customer...'
+              : isModalClosing
+                ? 'Closing camera...'
+                : 'Opening camera...'
+          }}</span>
+        } @else {
+          <ion-icon slot="start" name="qr-code-outline" aria-hidden="true"></ion-icon>
+          <span>Scan QR code</span>
+        }
+      </ion-button>
+
+      <div class="lm-or-divider">Or type the phone number</div>
+
+      <form (ngSubmit)="onFindByPhone()" novalidate>
+        <label class="lm-label" for="customer-phone">Phone number</label>
+        <div class="lm-row">
+          <ion-input
+            id="customer-phone"
+            name="phoneNumber"
+            class="lm-input lm-tabular lm-grow"
+            type="tel"
+            inputmode="tel"
+            aria-label="Phone number"
+            autocomplete="tel"
+            enterkeyhint="search"
+            placeholder="e.g. 0123456789"
+            [(ngModel)]="phoneNumber"
+            [disabled]="isLookingUp || isScanning || isModalClosing"
+          ></ion-input>
+          <ion-button
+            type="submit"
+            class="lm-btn-secondary"
+            [disabled]="isLookingUp || isScanning || isModalClosing"
+          >
+            @if (isLookingUp && lookupSource === 'phone') {
+              <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
+            } @else {
+              <ion-icon slot="start" name="search-outline" aria-hidden="true"></ion-icon>
+              <span>Find</span>
+            }
+          </ion-button>
+        </div>
+      </form>
+    </div>
+
+    @if (isLookingUp && lookupSource === 'qr') {
+      <div class="lm-card lm-box lm-row ion-justify-content-center lm-muted" role="status">
+        <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
+        <span>Loading customer details...</span>
+      </div>
+    }
+
+    @if (foundCustomer; as customer) {
+      <button type="button" class="lm-card lm-box lm-cust" (click)="selectCustomer(customer)">
+        <div class="lm-row">
+          <div class="lm-avatar" aria-hidden="true">
+            <ion-icon name="person-outline"></ion-icon>
+          </div>
+          <div class="lm-grow">
+            <strong class="lm-display">{{ customer.name || 'Customer' }}</strong>
+            <div class="lm-muted lm-tabular">{{ customer.phoneNumber }}</div>
+          </div>
+          @if (customer.tier) {
+            <span class="lm-tier">{{ customer.tier }}</span>
+          }
+        </div>
+
+        <div class="lm-row ion-justify-content-between lm-cust-bot">
+          <span class="lm-pts lm-tabular">
+            @if (customer.point !== null) {
+              {{ customer.point | number: '1.0-0' }} pts
+            } @else {
+              Points unavailable
+            }
+          </span>
+          <span class="lm-cta">
+            Tap to select
+            <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+          </span>
+        </div>
+      </button>
+    }
+  </div>
+</ion-content>
+
+<ion-modal
+  [isOpen]="isWebScannerOpen"
+  (didPresent)="onScannerPresented($event)"
+  (didDismiss)="onScannerDismissed()"
+>
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Scan Customer QR</ion-title>
+        <ion-buttons slot="end">
+          <ion-button
+            fill="clear"
+            color="light"
+            aria-label="Cancel scan"
+            (click)="closeWebScanner()"
+          >
+            <ion-icon slot="icon-only" name="close-outline" aria-hidden="true"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="lm-scan-bg">
+      <div class="lm-stage ion-text-center">
+        <div class="lm-frame">
+          <video playsinline muted></video>
+          <div class="lm-reticle" aria-hidden="true"></div>
+        </div>
+
+        <p class="ion-no-margin">Align the customer's QR code inside the frame.</p>
+
+        @if (scannerError) {
+          <div class="lm-alert-warning" role="status">
+            <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+            <span>{{ scannerError }}</span>
+          </div>
+        }
+
+        <ion-button
+          type="button"
+          expand="block"
+          class="lm-btn-secondary"
+          (click)="closeWebScanner()"
+        >
+          Cancel
+        </ion-button>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>

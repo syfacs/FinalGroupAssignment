@@ -1,0 +1,140 @@
+<ion-content>
+  @if (customer()) {
+    <ion-refresher slot="fixed" (ionRefresh)="refreshTransactions($event)">
+      <ion-refresher-content></ion-refresher-content>
+    </ion-refresher>
+  }
+
+  <div class="page-wrap">
+    @if (!customer()) {
+      <section class="lm-card lm-empty-state">
+        <div class="lm-empty-icon">
+          <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+        </div>
+        <h2 class="empty-title">No customer selected</h2>
+        <p class="empty-copy">
+          Scan a customer QR code or look up a phone number to review past sales and points.
+        </p>
+        <button type="button" class="lm-btn-primary" (click)="goToFind()">Find customer</button>
+      </section>
+    } @else {
+      <div class="lm-filter-bar" role="group" aria-label="Filter transactions">
+        <button
+          type="button"
+          class="lm-filter-pill lm-tabular"
+          [class.is-active]="activeFilter() === 'all'"
+          [attr.aria-pressed]="activeFilter() === 'all'"
+          (click)="setFilter('all')"
+        >
+          All ({{ transactions().length }})
+        </button>
+        <button
+          type="button"
+          class="lm-filter-pill lm-tabular"
+          [class.is-active]="activeFilter() === 'sale'"
+          [attr.aria-pressed]="activeFilter() === 'sale'"
+          (click)="setFilter('sale')"
+        >
+          Sales ({{ saleCount() }})
+        </button>
+        <button
+          type="button"
+          class="lm-filter-pill lm-tabular"
+          [class.is-active]="activeFilter() === 'points'"
+          [attr.aria-pressed]="activeFilter() === 'points'"
+          (click)="setFilter('points')"
+        >
+          Points ({{ pointCount() }})
+        </button>
+      </div>
+
+      @if (loading()) {
+        <section class="lm-card lm-empty-state" aria-live="polite">
+          <ion-spinner name="crescent" color="primary" aria-hidden="true"></ion-spinner>
+          <p class="state-label">Loading transactions...</p>
+        </section>
+      } @else if (loadError()) {
+        <section class="lm-card lm-empty-state" role="alert">
+          <div class="lm-empty-icon">
+            <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+          </div>
+          <h2 class="empty-title">Could not load transactions</h2>
+          <p class="empty-copy">{{ loadError() }}</p>
+          <button type="button" class="lm-btn-secondary" (click)="retryLoad()">Retry</button>
+        </section>
+      } @else if (transactions().length === 0) {
+        <section class="lm-card lm-empty-state">
+          <div class="lm-empty-icon">
+            <ion-icon name="receipt-outline" aria-hidden="true"></ion-icon>
+          </div>
+          <h2 class="empty-title">No transactions yet</h2>
+          <p class="empty-copy">Sales and point records for this customer will appear here.</p>
+        </section>
+      } @else if (filteredTransactions().length === 0) {
+        <section class="lm-card lm-empty-state">
+          <div class="lm-empty-icon">
+            <ion-icon
+              [name]="activeFilter() === 'sale' ? 'receipt-outline' : 'sparkles-outline'"
+              aria-hidden="true"
+            ></ion-icon>
+          </div>
+          <h2 class="empty-title">
+            {{ activeFilter() === 'sale' ? 'No sales yet' : 'No point records yet' }}
+          </h2>
+          <button type="button" class="lm-btn-secondary" (click)="setFilter('all')">
+            Show all
+          </button>
+        </section>
+      } @else {
+        <div class="tx-list">
+          @for (item of filteredTransactions(); track item.id + '-' + item.type) {
+            <article class="lm-card tx-card">
+              <div class="tx-icon" [class.is-points]="item.type === 'points'">
+                <ion-icon
+                  [name]="item.type === 'sale' ? 'receipt-outline' : 'sparkles-outline'"
+                  aria-hidden="true"
+                ></ion-icon>
+              </div>
+
+              <div class="tx-body">
+                <div class="tx-top">
+                  <h3 class="tx-desc">{{ item.description }}</h3>
+                  @if (item.points !== null) {
+                    <span [ngClass]="pointsBadgeClass(item.points)">
+                      {{ formatPoints(item.points) }}
+                    </span>
+                  }
+                </div>
+
+                <div class="tx-mid">
+                  <span class="tx-time lm-tabular">{{ formatTimestamp(item.timestamp) }}</span>
+                  @if (item.type === 'sale' && item.amount !== null) {
+                    <span class="tx-amount lm-tabular">{{ formatAmount(item.amount) }}</span>
+                  }
+                </div>
+
+                @if (item.referenceNumber || item.staffName) {
+                  <p class="tx-meta lm-tabular">
+                    @if (item.referenceNumber) {
+                      <span>Ref: {{ item.referenceNumber }}</span>
+                    }
+                    @if (item.referenceNumber && item.staffName) {
+                      <span> · </span>
+                    }
+                    @if (item.staffName) {
+                      <span>Staff: {{ item.staffName }}</span>
+                    }
+                  </p>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      }
+
+      <button type="button" class="lm-btn-primary next-btn" (click)="nextCustomer()">
+        Next customer
+      </button>
+    }
+  </div>
+</ion-content>

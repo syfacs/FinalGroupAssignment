@@ -1,0 +1,132 @@
+<ion-content>
+  @if (customer()) {
+    <ion-refresher slot="fixed" (ionRefresh)="refreshVouchers($event)">
+      <ion-refresher-content></ion-refresher-content>
+    </ion-refresher>
+  }
+
+  <div class="page-wrap">
+    @if (!customer()) {
+      <section class="lm-card lm-empty-state">
+        <div class="lm-empty-icon">
+          <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+        </div>
+        <h2 class="empty-title">No customer selected</h2>
+        <p class="empty-copy">
+          Scan a customer QR code or search by phone number to view and give vouchers.
+        </p>
+        <button type="button" class="lm-btn-primary" (click)="goToFind()">Find customer</button>
+      </section>
+    } @else {
+      @if (successMessage()) {
+        <div class="lm-alert-success" role="status" aria-live="polite">
+          <ion-icon name="checkmark-circle-outline" class="alert-icon" aria-hidden="true"></ion-icon>
+          <span class="lm-tabular">{{ successMessage() }}</span>
+        </div>
+      }
+
+      @if (actionError()) {
+        <div class="lm-alert-danger" role="alert">
+          <ion-icon name="alert-circle-outline" class="alert-icon" aria-hidden="true"></ion-icon>
+          <span>{{ actionError() }}</span>
+        </div>
+      }
+
+      @if (loading()) {
+        <section class="lm-card lm-empty-state" aria-live="polite">
+          <ion-spinner name="crescent" color="primary" aria-hidden="true"></ion-spinner>
+          <p class="state-label">Loading vouchers...</p>
+        </section>
+      } @else if (loadError()) {
+        <section class="lm-card lm-empty-state" role="alert">
+          <div class="lm-empty-icon">
+            <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+          </div>
+          <h2 class="empty-title">Could not load vouchers</h2>
+          <p class="empty-copy">{{ loadError() }}</p>
+          <button type="button" class="lm-btn-secondary" (click)="retryLoad()">Retry</button>
+        </section>
+      } @else if (vouchers().length === 0) {
+        <section class="lm-card lm-empty-state">
+          <div class="lm-empty-icon">
+            <ion-icon name="ticket-outline" aria-hidden="true"></ion-icon>
+          </div>
+          <h2 class="empty-title">No vouchers yet</h2>
+          <p class="empty-copy">This customer has no vouchers or rewards available right now.</p>
+        </section>
+      } @else {
+        <div class="voucher-list">
+          @for (voucher of vouchers(); track voucherKey(voucher)) {
+            @let expired = isExpired(voucher);
+            @let busy = redeemingKey() === voucherKey(voucher);
+
+            <article class="lm-card voucher-card" [class.is-expired]="expired">
+              <div class="voucher-main">
+                <div class="voucher-thumb" [class.is-reward]="isReward(voucher)">
+                  @if (hasThumbnail(voucher)) {
+                    <img
+                      [src]="voucher.imageUrl"
+                      [alt]="voucher.name"
+                      loading="lazy"
+                      (error)="markImageFailed(voucher)"
+                    />
+                  } @else {
+                    <ion-icon
+                      [name]="isReward(voucher) ? 'gift-outline' : 'ticket-outline'"
+                      aria-hidden="true"
+                    ></ion-icon>
+                  }
+                </div>
+
+                <div class="voucher-body">
+                  <h3 class="voucher-name">{{ voucher.name }}</h3>
+                  <div class="pill-row">
+                    <span class="type-pill">{{ voucher.type || 'Voucher' }}</span>
+                    <span class="lm-status-pill" [ngClass]="statusClass(voucher)">
+                      {{ statusLabel(voucher) }}
+                    </span>
+                  </div>
+                  <p class="voucher-meta lm-tabular">
+                    <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>
+                    <span>Expires {{ formatExpiry(voucher.expireDate) }}</span>
+                  </p>
+                  @if (voucher.point > 0 || voucher.shortTitle || voucher.description) {
+                    <p class="voucher-desc">
+                      @if (voucher.point > 0) {
+                        <span class="lm-reward-points lm-tabular">{{ voucher.point }} pts</span>
+                      }
+                      @if (voucher.point > 0 && (voucher.shortTitle || voucher.description)) {
+                        <span> · </span>
+                      }
+                      <span>{{ voucher.shortTitle || voucher.description }}</span>
+                    </p>
+                  }
+                </div>
+              </div>
+
+              <div class="voucher-actions">
+                <button
+                  type="button"
+                  class="lm-btn-secondary action-btn"
+                  [class.is-active-action]="!expired"
+                  [disabled]="expired || redeemingKey() !== null"
+                  [attr.aria-disabled]="expired ? 'true' : null"
+                  (click)="confirmGiveVoucher(voucher)"
+                >
+                  @if (busy) {
+                    <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
+                    <span>Recording...</span>
+                  } @else if (expired) {
+                    <span>Expired</span>
+                  } @else {
+                    <span>Give voucher</span>
+                  }
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    }
+  </div>
+</ion-content>
