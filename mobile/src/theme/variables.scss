@@ -1,0 +1,87 @@
+// LoyalMan ("Magenta & Ink") Theme Tokens & Ionic Variable Mapping
+
+:root {
+  // Brand design tokens shared across all 4 LoyalMan apps
+  --lm-primary: #b81d6b;
+  --lm-primary-hover: #961556;
+  --lm-primary-lip: #750f43;
+  --lm-ink: #1e171c;
+  --lm-accent: #d98a1f;
+  --lm-accent-wash: #fdf3e3;
+  --lm-bg: #faf6f8;
+  --lm-surface: #ffffff;
+  --lm-surface-muted: #f3ebf0;
+  --lm-border: #e8dce3;
+  --lm-text-muted: #6b5d66;
+  --lm-success: #2d6a4f;
+  --lm-success-wash: #e8f3ed;
+  --lm-warning: #b45309;
+  --lm-warning-wash: #fef3c7;
+  --lm-danger: #b91c1c;
+  --lm-danger-wash: #fee2e2;
+
+  // Typography
+  --lm-font-display: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, sans-serif;
+  --lm-font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  // Ionic default theme mapping
+  --ion-font-family: var(--lm-font-body);
+  --ion-background-color: var(--lm-bg);
+  --ion-background-color-rgb: 250, 246, 248;
+  --ion-text-color: var(--lm-ink);
+  --ion-text-color-rgb: 30, 23, 28;
+  --ion-card-background: var(--lm-surface);
+  --ion-item-background: var(--lm-surface);
+  --ion-toolbar-background: var(--lm-ink);
+  --ion-toolbar-color: #ffffff;
+  --ion-tab-bar-background: var(--lm-surface);
+  --ion-tab-bar-border-color: var(--lm-border);
+  --ion-tab-bar-color: var(--lm-text-muted);
+  --ion-tab-bar-color-selected: var(--lm-primary);
+
+  // Ionic primary color -> LoyalMan Magenta (#B81D6B)
+  --ion-color-primary: #b81d6b;
+  --ion-color-primary-rgb: 184, 29, 107;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #961556;
+  --ion-color-primary-tint: #c3347c;
+
+  // Ionic secondary color -> LoyalMan Ink (#1E171C)
+  --ion-color-secondary: #1e171c;
+  --ion-color-secondary-rgb: 30, 23, 28;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #171115;
+  --ion-color-secondary-tint: #352e33;
+
+  // Ionic tertiary color -> Marigold Gold (#D98A1F)
+  --ion-color-tertiary: #d98a1f;
+  --ion-color-tertiary-rgb: 217, 138, 31;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #bf791b;
+  --ion-color-tertiary-tint: #dd9635;
+
+  // Ionic status colors
+  --ion-color-success: #2d6a4f;
+  --ion-color-success-rgb: 45, 106, 79;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #285d46;
+  --ion-color-success-tint: #427961;
+
+  --ion-color-warning: #b45309;
+  --ion-color-warning-rgb: 180, 83, 9;
+  --ion-color-warning-contrast: #ffffff;
+  --ion-color-warning-contrast-rgb: 255, 255, 255;
+  --ion-color-warning-shade: #9e4908;
+  --ion-color-warning-tint: #bc6422;
+
+  --ion-color-danger: #b91c1c;
+  --ion-color-danger-rgb: 185, 28, 28;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #a31919;
+  --ion-color-danger-tint: #c03333;
+}

@@ -1,0 +1,174 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils that can be commented out */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/**
+ * Ionic Dark Mode
+ * -----------------------------------------------------
+ * For more info, please see:
+ * https://ionicframework.com/docs/theming/dark-mode
+ */
+
+/* Dark mode disabled so LoyalMan warm Blush-Cream light theme stays consistent */
+/* @import "@ionic/angular/css/palettes/dark.always.css"; */
+/* @import "@ionic/angular/css/palettes/dark.class.css"; */
+/* @import "@ionic/angular/css/palettes/dark.system.css"; */
+
+/* ============================================================================
+ * LoyalMan Reusable Utility Styles
+ * ============================================================================ */
+
+body {
+  font-family: var(--lm-font-body);
+  background-color: var(--lm-bg);
+  color: var(--lm-ink);
+}
+
+h1,
+h2,
+h3,
+ion-title,
+.lm-heading {
+  font-family: var(--lm-font-display);
+  letter-spacing: -0.01em;
+}
+
+/* Tabular numbers for points, amounts, dates, and phone numbers */
+.lm-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Solid primary CTA button (min 44px high + tactile bottom lip) */
+ion-button.lm-primary-btn {
+  --background: var(--lm-primary);
+  --background-hover: var(--lm-primary-hover);
+  --background-activated: var(--lm-primary-lip);
+  --color: #ffffff;
+  --border-radius: 10px;
+  --box-shadow: 0 2px 0 var(--lm-primary-lip);
+  min-height: 44px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+ion-button.lm-primary-btn:active {
+  --box-shadow: 0 0 0 var(--lm-primary-lip);
+  transform: translateY(1px);
+}
+
+/* Crisp bordered card surface */
+.lm-card {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+/* Subtle dashed ticket divider used on hero points & voucher cards */
+.lm-ticket-divider {
+  border-top: 1px dashed rgba(255, 255, 255, 0.28);
+  margin: 14px 0;
+}
+
+/* Tactile form input container (min 44px tall) */
+.lm-input-box {
+  background: var(--lm-surface-muted);
+  border: 1px solid var(--lm-border);
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+}
+
+.lm-input-box:focus-within {
+  border-color: var(--lm-primary);
+  background: var(--lm-surface);
+}
+
+/* Inline field validation error text */
+.lm-error-text {
+  color: var(--lm-danger);
+  font-size: 13px;
+  font-weight: 500;
+  margin-top: 4px;
+}
+
+/* Visible form-level error alert banner */
+.lm-alert-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: var(--lm-danger-wash);
+  border: 1px solid rgba(185, 28, 28, 0.25);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-top: 16px;
+  color: var(--lm-danger);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.lm-alert-error ion-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* Friendly empty state card for empty lists */
+.lm-empty-state {
+  text-align: center;
+  padding: 36px 20px;
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-border);
+  border-radius: 14px;
+  color: var(--lm-text-muted);
+}
+
+.lm-empty-state ion-icon {
+  font-size: 36px;
+  color: var(--lm-primary);
+  margin-bottom: 8px;
+}
+
+/* Top-sliding 70% detail sheet modal with deepened Ink backdrop for clear layering */
+ion-modal.lm-top-sheet-modal {
+  --width: 100%;
+  --max-width: 520px;
+  --height: 70%;
+  --border-radius: 0 0 24px 24px;
+  --backdrop-opacity: 0.65;
+  --box-shadow: 0 18px 42px rgba(30, 23, 28, 0.42);
+  --background: var(--lm-bg);
+  align-items: flex-start;
+}
+
+ion-modal.lm-top-sheet-modal::part(backdrop) {
+  background: var(--lm-ink);
+}
+

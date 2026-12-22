@@ -65,10 +65,16 @@ docs/test_accounts.md
 [Oo]bj/
 .vs/
 *.user
+*.userosscache
+*.sln.docstates
 appsettings.Local.json
+web/admin_portal/appsettings.Development.json
+web/admin_portal/appsettings.Local.json
 
 # Ionic / Angular local outputs & secrets
+.angular/
 www/
 android/
 ios/
 environment.local.ts
+mobile/src/environments/environment.local.ts

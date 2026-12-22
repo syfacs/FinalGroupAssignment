@@ -1,0 +1,359 @@
+@model AdminPortal.Models.ViewModels.RewardsPageViewModel
+@using AdminPortal.Models.ViewModels
+@{
+    ViewData["Title"] = "Rewards & Vouchers";
+    ViewData["Subtitle"] = "Manage customer vouchers (A3) and redeemable loyalty rewards (A4*).";
+}
+
+<!-- Unified Tabs on Rewards Page (per wireframe: "Put vouchers on the Rewards page too.") -->
+<div class="lm-tabs mb-4" role="tablist" aria-label="Rewards and vouchers sections">
+    <a asp-controller="Rewards"
+       asp-action="Index"
+       asp-route-tab="vouchers"
+       class="lm-tab-link @(Model.ActiveTab == "vouchers" ? "active" : "")"
+       role="tab"
+       aria-selected="@(Model.ActiveTab == "vouchers" ? "true" : "false")">
+        <i class="bi bi-ticket-perforated-fill" aria-hidden="true"></i>
+        <span>Vouchers</span>
+        <span class="lm-tab-count lm-num">@Model.TotalVoucherCount</span>
+    </a>
+
+    <a asp-controller="Rewards"
+       asp-action="Index"
+       asp-route-tab="rewards"
+       class="lm-tab-link @(Model.ActiveTab == "rewards" ? "active" : "")"
+       role="tab"
+       aria-selected="@(Model.ActiveTab == "rewards" ? "true" : "false")">
+        <i class="bi bi-gift-fill" aria-hidden="true"></i>
+        <span>Rewards</span>
+        <span class="lm-tab-count lm-num">@Model.TotalRewardCount</span>
+    </a>
+</div>
+
+@if (Model.ActiveTab == "rewards")
+{
+    <!-- A4* (Bonus): Manage Rewards Tab -->
+    <div class="lm-toolbar">
+        <form asp-controller="Rewards" asp-action="Index" method="get" class="lm-search-group">
+            <input type="hidden" name="tab" value="rewards" />
+            <div class="lm-search-input-wrap">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="text"
+                       id="lmRewardsSearchInput"
+                       name="search"
+                       value="@Model.SearchQuery"
+                       class="form-control"
+                       placeholder="Search rewards by name or points..."
+                       aria-label="Search rewards by name or points"
+                       autocomplete="off"
+                       data-live-search-target="#lmRewardsTable"
+                       data-live-count-target="#lmRewardsVisibleCount"
+                       data-live-empty-target="#lmRewardsLiveEmpty"
+                       data-live-clear-target="#lmRewardsClearBtn" />
+            </div>
+            <button type="button"
+                    id="lmRewardsClearBtn"
+                    class="btn btn-lm-secondary d-none"
+                    data-live-search-input="#lmRewardsSearchInput"
+                    data-reset-url="@Url.Action("Index", "Rewards", new { tab = "rewards" })">
+                Clear
+            </button>
+        </form>
+
+        <a asp-controller="Rewards" asp-action="CreateReward" class="btn btn-lm-primary">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            <span>Add reward</span>
+        </a>
+    </div>
+
+    <!-- Summary & Shared Class API Safety Note -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div style="color: var(--lm-text-muted); font-size: 0.9rem;">
+            Showing <strong id="lmRewardsVisibleCount" class="lm-num">@Model.Rewards.Count</strong> of
+            <strong class="lm-num">@Model.TotalRewardCount</strong> rewards
+        </div>
+        <span class="lm-badge lm-badge-warning">
+            <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+            Shared API: only edit or delete rewards created by your own group
+        </span>
+    </div>
+
+    <!-- Rewards Table -->
+    <div class="lm-table-wrapper">
+        @if (Model.Rewards.Count == 0)
+        {
+            <div class="lm-empty-state">
+                <i class="bi bi-gift" aria-hidden="true"></i>
+                <h3>No rewards yet.</h3>
+                <p class="mb-0">
+                    @if (!string.IsNullOrWhiteSpace(Model.SearchQuery))
+                    {
+                        <span>No rewards matched your search. Try another keyword or clear your filter.</span>
+                    }
+                    else
+                    {
+                        <span>Click "+ Add reward" to add your first redeemable reward.</span>
+                    }
+                </p>
+            </div>
+        }
+        else
+        {
+            <!-- Shown automatically by site.js when real-time search matches zero rows -->
+            <div id="lmRewardsLiveEmpty" class="lm-empty-state d-none">
+                <i class="bi bi-gift" aria-hidden="true"></i>
+                <h3>No rewards found.</h3>
+                <p class="mb-0">Try another keyword or clear the search box to show all rewards.</p>
+            </div>
+
+            <div class="table-responsive">
+                <table id="lmRewardsTable" class="table lm-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Reward</th>
+                            <th>Points Needed</th>
+                            <th>Expiry Date</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var reward in Model.Rewards)
+                        {
+                            string rewardDisplayName = string.IsNullOrWhiteSpace(reward.Name) ? "(Untitled Reward)" : reward.Name;
+                            string descriptionText = RewardsPageViewModel.GetPlainDescription(reward.Description);
+                            bool isExpired = RewardsPageViewModel.IsExpired(reward);
+                            bool isActive = !isExpired
+                                && string.Equals(reward.Status?.Trim(), "Active", StringComparison.OrdinalIgnoreCase);
+                            string rowSearchText = $"{rewardDisplayName} {descriptionText} {reward.Category} {reward.Point ?? 0}".Trim();
+
+                            <tr data-search-text="@rowSearchText">
+                                <td style="max-width: 340px;">
+                                    <div class="fw-bold">@rewardDisplayName</div>
+                                    <div class="text-truncate" style="color: var(--lm-text-muted); font-size: 0.85rem; max-width: 320px;">
+                                        @descriptionText
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="lm-badge lm-badge-accent lm-num">
+                                        <i class="bi bi-coin" aria-hidden="true"></i>
+                                        @(reward.Point ?? 0) pts
+                                    </span>
+                                </td>
+                                <td class="lm-num" style="color: var(--lm-text-muted); white-space: nowrap;">
+                                    @(reward.ExpireDate.HasValue && reward.ExpireDate.Value.Year > 1900
+                                        ? reward.ExpireDate.Value.ToString("dd MMM yyyy")
+                                        : "-")
+                                </td>
+                                <td>
+                                    @if (isExpired)
+                                    {
+                                        <span class="lm-badge lm-badge-danger">
+                                            <i class="bi bi-clock-history" aria-hidden="true"></i>
+                                            Expired
+                                        </span>
+                                    }
+                                    else if (isActive)
+                                    {
+                                        <span class="lm-badge lm-badge-success">
+                                            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                                            Active
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="lm-badge lm-badge-muted">
+                                            <i class="bi bi-dash-circle-fill" aria-hidden="true"></i>
+                                            @(string.IsNullOrWhiteSpace(reward.Status) ? "Inactive" : reward.Status)
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex flex-wrap justify-content-end gap-2">
+                                        <a asp-controller="Rewards"
+                                           asp-action="EditReward"
+                                           asp-route-id="@reward.Id"
+                                           class="btn btn-lm-secondary">
+                                            <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                                            <span>Edit</span>
+                                        </a>
+
+                                        <form asp-controller="Rewards"
+                                              asp-action="DeleteReward"
+                                              asp-route-id="@reward.Id"
+                                              method="post"
+                                              class="d-inline"
+                                              data-confirm-delete="true"
+                                              data-confirm-message="@($"Are you sure you want to delete the reward \"{rewardDisplayName}\"? This action cannot be undone.")">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-lm-danger">
+                                                <i class="bi bi-trash-fill" aria-hidden="true"></i>
+                                                <span>Delete</span>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <!-- A3: Manage Vouchers Tab -->
+    <div class="lm-toolbar">
+        <form asp-controller="Rewards" asp-action="Index" method="get" class="lm-search-group">
+            <input type="hidden" name="tab" value="vouchers" />
+            <div class="lm-search-input-wrap">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="text"
+                       id="lmVouchersSearchInput"
+                       name="search"
+                       value="@Model.SearchQuery"
+                       class="form-control"
+                       placeholder="Search vouchers by name or discount..."
+                       aria-label="Search vouchers by name or discount"
+                       autocomplete="off"
+                       data-live-search-target="#lmVouchersTable"
+                       data-live-count-target="#lmVouchersVisibleCount"
+                       data-live-empty-target="#lmVouchersLiveEmpty"
+                       data-live-clear-target="#lmVouchersClearBtn" />
+            </div>
+            <button type="button"
+                    id="lmVouchersClearBtn"
+                    class="btn btn-lm-secondary d-none"
+                    data-live-search-input="#lmVouchersSearchInput"
+                    data-reset-url="@Url.Action("Index", "Rewards", new { tab = "vouchers" })">
+                Clear
+            </button>
+        </form>
+
+        <a asp-controller="Rewards" asp-action="CreateVoucher" class="btn btn-lm-primary">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            <span>Add voucher</span>
+        </a>
+    </div>
+
+    <!-- Summary & Shared Class API Safety Note -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div style="color: var(--lm-text-muted); font-size: 0.9rem;">
+            Showing <strong id="lmVouchersVisibleCount" class="lm-num">@Model.Vouchers.Count</strong> of
+            <strong class="lm-num">@Model.TotalVoucherCount</strong> vouchers
+        </div>
+        <span class="lm-badge lm-badge-warning">
+            <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+            Shared API: only edit vouchers created by your own group
+        </span>
+    </div>
+
+    <!-- Vouchers Table -->
+    <div class="lm-table-wrapper">
+        @if (Model.Vouchers.Count == 0)
+        {
+            <div class="lm-empty-state">
+                <i class="bi bi-ticket-perforated" aria-hidden="true"></i>
+                <h3>No vouchers yet.</h3>
+                <p class="mb-0">
+                    @if (!string.IsNullOrWhiteSpace(Model.SearchQuery))
+                    {
+                        <span>No vouchers matched your search. Try another keyword or clear your filter.</span>
+                    }
+                    else
+                    {
+                        <span>Click "+ Add voucher" to create your first customer voucher.</span>
+                    }
+                </p>
+            </div>
+        }
+        else
+        {
+            <!-- Shown automatically by site.js when real-time search matches zero rows -->
+            <div id="lmVouchersLiveEmpty" class="lm-empty-state d-none">
+                <i class="bi bi-ticket-perforated" aria-hidden="true"></i>
+                <h3>No vouchers found.</h3>
+                <p class="mb-0">Try another keyword or clear the search box to show all vouchers.</p>
+            </div>
+
+            <div class="table-responsive">
+                <table id="lmVouchersTable" class="table lm-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Voucher</th>
+                            <th>Discount</th>
+                            <th>Expiry Date</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var voucher in Model.Vouchers)
+                        {
+                            string voucherDisplayName = string.IsNullOrWhiteSpace(voucher.Name) ? "(Untitled Voucher)" : voucher.Name;
+                            string discountText = RewardsPageViewModel.GetDisplayDiscount(voucher);
+                            string descriptionText = RewardsPageViewModel.GetPlainDescription(voucher.Description);
+                            bool isExpired = RewardsPageViewModel.IsExpired(voucher);
+                            bool isActive = !isExpired
+                                && string.Equals(voucher.Status?.Trim(), "Active", StringComparison.OrdinalIgnoreCase);
+                            string rowSearchText = $"{voucherDisplayName} {descriptionText} {discountText}".Trim();
+
+                            <tr data-search-text="@rowSearchText">
+                                <td style="max-width: 340px;">
+                                    <div class="fw-bold">@voucherDisplayName</div>
+                                    <div class="text-truncate" style="color: var(--lm-text-muted); font-size: 0.85rem; max-width: 320px;">
+                                        @descriptionText
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="lm-badge lm-badge-accent lm-num">
+                                        <i class="bi bi-tag-fill" aria-hidden="true"></i>
+                                        @discountText
+                                    </span>
+                                </td>
+                                <td class="lm-num" style="color: var(--lm-text-muted); white-space: nowrap;">
+                                    @(voucher.ExpireDate.HasValue && voucher.ExpireDate.Value.Year > 1900
+                                        ? voucher.ExpireDate.Value.ToString("dd MMM yyyy")
+                                        : "-")
+                                </td>
+                                <td>
+                                    @if (isExpired)
+                                    {
+                                        <span class="lm-badge lm-badge-danger">
+                                            <i class="bi bi-clock-history" aria-hidden="true"></i>
+                                            Expired
+                                        </span>
+                                    }
+                                    else if (isActive)
+                                    {
+                                        <span class="lm-badge lm-badge-success">
+                                            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                                            Active
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="lm-badge lm-badge-muted">
+                                            <i class="bi bi-dash-circle-fill" aria-hidden="true"></i>
+                                            @(string.IsNullOrWhiteSpace(voucher.Status) ? "Inactive" : voucher.Status)
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <a asp-controller="Rewards"
+                                       asp-action="EditVoucher"
+                                       asp-route-id="@voucher.Id"
+                                       class="btn btn-lm-secondary">
+                                        <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                                        <span>Edit</span>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}

@@ -1,36 +1,49 @@
-# LoyalMan — Loyalty System
+# AGENTS.md — LoyalMan Loyalty System
 
 Four frontend applications for **LoyalMan**, sharing one pre-built restaurant Loyalty Web API (`https://xcodeappapi.xcode.com.my`). When the POS adds points for a customer, the other three apps must show the updated balance and history.
 
-> Read a subfolder's `AGENTS.md` before working in that folder. Keep `AGENTS.md` files concise; place detailed specs in `docs/`.
+> Always read the app-specific `AGENTS.md` (`mobile/AGENTS.md` or `web/admin_portal/AGENTS.md`) before making changes in that folder. Keep `AGENTS.md` files concise; place detailed specs in `docs/`.
 
-## Repository Structure & Ownership
+---
+
+## Scope & Ownership
 
 | App | Users | Folder | Stack | Owner & Branch |
 | --- | --- | --- | --- | --- |
-| User Web Portal | Customer | `web/user_portal/` | ASP.NET Core MVC (.NET 10, Bootstrap) | Nicholas (`nicholas_dev`) |
-| POS | Cashier | `pos/` | Ionic + Angular (NgModules, mobile) | Nicholas (`nicholas_dev`) |
-| Mobile App | Customer | `mobile/` | Ionic + Angular (NgModules) | Teammate (`ylerk_dev`) |
-| Admin Portal | Admin | `web/admin_portal/` | ASP.NET Core MVC | Teammate (`ylerk_dev`) |
+| Mobile App | Customer | `mobile/` | Ionic + Angular (NgModules) | **Mine (`ylerk_dev`)** |
+| Admin Portal | Admin | `web/admin_portal/` | ASP.NET Core MVC | **Mine (`ylerk_dev`)** |
+| User Web Portal | Customer | `web/user_portal/` | ASP.NET Core MVC (.NET 10, Bootstrap) | Teammate — Nicholas (`nicholas_dev`) |
+| POS | Cashier | `pos/` | Ionic + Angular (NgModules, mobile) | Teammate — Nicholas (`nicholas_dev`) |
 
-- Shared API documentation: `docs/api.md`
-- Do **not** modify teammate-owned folders (`mobile/`, `web/admin_portal/`) unless explicitly instructed.
+- **My owned apps (in scope)**:
+  - `mobile/` — Customer **Mobile App** (**Ionic Angular with NgModules**). See [`mobile/AGENTS.md`](mobile/AGENTS.md).
+  - `web/admin_portal/` — **Admin Portal** (**ASP.NET Core MVC**). See [`web/admin_portal/AGENTS.md`](web/admin_portal/AGENTS.md).
+- **Teammate-owned apps (out of scope)**:
+  - `web/user_portal/`, `pos/` (and any other teammate folders) — Do **not** modify these unless explicitly asked.
+- **Shared API documentation**: [`docs/api.md`](docs/api.md)
 
-## Git & Branching Rules
+---
 
-- Work **only** on `nicholas_dev` or a feature/PR branch created from `nicholas_dev`.
-- Open PRs targeting **`nicholas_dev`** (not `main` or `ylerk_dev`).
-- Never commit usernames, passwords, staff credentials, or JWT tokens. Store secrets in a gitignored local config file (e.g. `appsettings.Local.json`) and commit an example file with empty values (e.g. `appsettings.Example.json`).
-
-## Shared Business & API Rules
-
+## Shared Backend API & Authentication
 - **Base URL**: `https://xcodeappapi.xcode.com.my`
-- **Swagger**: `https://xcodeappapi.xcode.com.my/swagger/v1/swagger.json`
-- **Full endpoint reference**: see `docs/api.md`.
-- **Two-layer auth**: App-level JWT (`POST /api/JWTToken/Post` -> `Authorization: Bearer <token>`, retry once on `401`) authorizes API access; customer/merchant login is separate.
-- **Points rule**: `RM1 = 1 point`, rounded down (e.g. `RM25.80` -> `25` points).
-- **Shared class API**: Edit or delete **only** records created by our group. Prefix created names with our group number (e.g. `G1 Aina`).
-- **Test data privacy**: Always use made-up names, emails, and phone numbers — never real personal details.
+- **Swagger**: `https://xcodeappapi.xcode.com.my/swagger/v1/swagger.json` — Test endpoints in Swagger first before coding request/response models to confirm exact field names and payload shapes.
+- **Full endpoint reference**: See [`docs/api.md`](docs/api.md).
+- **App-level JWT Token Flow**:
+  1. Call `POST /api/JWTToken/Post` with `UserName` and `Password` as **query parameters** (credentials provided by the lecturer).
+  2. Attach the token on every API request:
+     `Authorization: Bearer <TOKEN>`
+  3. Inject the header centrally (Angular `HttpInterceptor` in `mobile/`, `DelegatingHandler` in `web/admin_portal/`) — never repeat token headers inside individual pages or controllers.
+  4. On HTTP `401`, request a fresh token and **retry the failed request once** (prevent infinite retry loops).
+  5. The JWT token only authorizes the app to call the API; it does **not** log in customers or admins.
+
+---
+
+## Shared Business Rules
+- **Points calculation**: `RM1 = 1 point`, rounded down (e.g., `RM25.80` → `25` points).
+- **Data consistency**: Points added via POS must appear in the Mobile App (on pull-to-refresh), User Web Portal, and Admin Portal (Point records).
+- **Bonus features (`*`)**: Implement bonus items (e.g. Admin `A4` Manage Rewards) **only after** all required features work end-to-end.
+
+---
 
 ## Shared Brand & Theme — LoyalMan ("Magenta & Ink")
 
@@ -64,28 +77,44 @@ Inspired by tactile bistro menus and stamped paper loyalty cards — bold, appet
 - **Icons**: Do **not** use emojis for icons — use **SVG** icons instead (e.g. SVG Ionicons in `mobile/` & `pos/`, SVG Bootstrap Icons / inline SVGs in `web/user_portal/` & `web/admin_portal/`).
 
 ### Mandatory UI/UX Rules (All 4 Apps)
+1. **Consistent theme**: Use the same **LoyalMan** palette, typography, and button style across all four apps (`mobile/` and `web/admin_portal/` included).
+2. **One primary CTA per screen**: Each screen has one clear, solid primary action button.
+3. **Touch/click target size**: Buttons and inputs must be **at least 44px high** (`min-height: 44px`).
+4. **Loading & double-submit protection**: Show a spinner while loading/submitting and **disable submit buttons** until the request finishes.
+5. **Action feedback**: Display a clear message after every action (e.g., `Member added`, `Voucher saved`, `10 points added`, `Invalid email or password`, `Customer not found`).
+6. **Empty states**: Display a clear message whenever a list/table is empty (e.g., `No transactions yet.`).
+7. **Delete confirmation**: Always require explicit confirmation before deleting any record.
 
-1. Use the same **LoyalMan** palette, typography, and button style across all four apps.
-2. Give each screen one clear primary action button.
-3. Buttons and input fields must be at least `44px` tall.
-4. Show a loading spinner during requests and disable submit buttons to prevent duplicate submissions.
-5. Show clear feedback after every action (e.g. `10 points added`, `Customer not found`).
-6. Show an empty-state message when lists are empty (e.g. `No transactions yet`).
-7. Ask for confirmation before deleting anything.
+---
 
-## Coding Conventions
+## Security, Shared API Hygiene & Git Rules
+- **NEVER commit secrets**: Do not commit API `UserName`, `Password`, staff passwords, or JWT tokens. Store them in gitignored local config files (e.g., `appsettings.Local.json`) and commit an example file with empty values (`*.example.*`).
+- **Fake test data only**: Use invented names, emails, and phone numbers — never real personal data.
+- **Shared class API**: The API is shared with the whole class.
+  - Prefix every test record name your group creates with your group number (e.g., `G1 Aina`). Replace `G1` with your actual group prefix.
+  - **Only edit or delete records created by your own group.** Never modify or delete another group's records.
+- **Git workflow (STRICT)**:
+  - **ONLY use branch `ylerk_dev`.** Always confirm the current branch is `ylerk_dev` before making or committing changes.
+  - **NEVER** switch to, create other branches, commit directly to, or push to `main` or any teammate's branch. Merging into `main` is done only via a teammate-reviewed Pull Request.
 
-- Keep code clean, readable, and straightforward — every team member must be able to explain their own code.
-- Do **not** add comments for every line or function. Only comment when logic is intricate, non-obvious, or documents an API quirk.
-- Build bonus features (marked `*`) only after all required features work end-to-end.
+---
+
+## Code Style, Simplicity & Documentation Rules (Mandatory)
+- **Keep every piece of code simple and easy to understand**: Write clean, straightforward, beginner-friendly JavaScript/TypeScript and C# code that the student can easily understand and explain line-by-line during the assignment demo.
+- **Prefer plain `async / await` + `try / catch / finally`**: In `mobile/` (Angular/TypeScript), use simple `async / await` (with `firstValueFrom` / `lastValueFrom` around `HttpClient`) instead of complex RxJS operator chains (`.pipe(switchMap, catchError, tap, ...)`) or nested `.subscribe()` callbacks. In `web/admin_portal/` (C#), use simple step-by-step `async / await` and clear loops instead of overly clever LINQ chains.
+- **Avoid unnecessary complexity**: Do NOT over-engineer, introduce unnecessary design patterns/abstractions, or write tricky one-liners. Prefer clear variable names, simple step-by-step logic, and small focused functions.
+- **Add clear explanatory comments everywhere needed (mandatory)**:
+  - Directly above **every function and method** (TypeScript, C#, JavaScript), write a short, clear comment explaining what it does (purpose, and key inputs/outputs).
+  - Add brief inline explanatory comments above key logic blocks (e.g., validation rules, API payload mapping, token retry logic, sorting/filtering) so every step of the code is easy to read and explain.
+
+---
 
 ## Required End-to-End Demo Flow
-
-1. Admin adds a voucher in Admin Portal.
-2. New customer registers in Mobile App, logs in, and opens their QR code.
-3. Cashier scans the customer's QR code in POS.
-4. Cashier keys in the bill and customer receives points.
-5. Cashier gives the customer a voucher.
-6. Cashier checks the customer's transactions and sees the new records.
-7. Customer refreshes Mobile App and User Web Portal and sees the updated points and history.
-8. Admin views the point record in Admin Portal.
+1. **Admin Portal**: Admin adds a new voucher.
+2. **Mobile App**: New customer registers, logs in, and opens the Home screen QR code.
+3. *(POS)*: Cashier scans the customer's QR code in POS.
+4. *(POS)*: Cashier keys in the bill and customer receives points.
+5. *(POS)*: Cashier gives the customer a voucher.
+6. *(POS)*: Cashier checks the customer's transactions and sees the new records.
+7. **Mobile App** *(and User Web Portal)*: Customer refreshes and verifies updated points, transaction history, and voucher.
+8. **Admin Portal**: Admin finds the new point record in Point records.

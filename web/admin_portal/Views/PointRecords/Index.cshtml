@@ -1,0 +1,148 @@
+@model AdminPortal.Models.ViewModels.PointRecordListViewModel
+@using System.Globalization
+@using AdminPortal.Models.ViewModels
+@{
+    ViewData["Title"] = "Point records";
+    ViewData["Subtitle"] = "Track points awarded to customers by staff across POS and loyalty transactions.";
+}
+
+<!-- Toolbar Row: Instant real-time search on the left + single solid primary Refresh CTA on the right -->
+<div class="lm-toolbar">
+    <form asp-controller="PointRecords" asp-action="Index" method="get" class="lm-search-group">
+        <div class="lm-search-input-wrap">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input type="text"
+                   id="lmPointRecordsSearchInput"
+                   name="search"
+                   value="@Model.SearchQuery"
+                   class="form-control"
+                   placeholder="Search customer, phone, or staff..."
+                   aria-label="Search customer, phone, or staff"
+                   autocomplete="off"
+                   data-live-search-target="#lmPointRecordsTable"
+                   data-live-count-target="#lmPointRecordsVisibleCount"
+                   data-live-points-target="#lmPointRecordsVisiblePoints"
+                   data-live-empty-target="#lmPointRecordsLiveEmpty"
+                   data-live-clear-target="#lmPointRecordsClearBtn" />
+        </div>
+        <button type="button"
+                id="lmPointRecordsClearBtn"
+                class="btn btn-lm-secondary d-none"
+                data-live-search-input="#lmPointRecordsSearchInput"
+                data-reset-url="@Url.Action("Index", "PointRecords")">
+            Clear
+        </button>
+    </form>
+
+    <a asp-controller="PointRecords"
+       asp-action="Index"
+       class="btn btn-lm-primary">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+        <span>Refresh</span>
+    </a>
+</div>
+
+<!-- Summary Row -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div style="color: var(--lm-text-muted); font-size: 0.9rem;">
+        Showing <strong id="lmPointRecordsVisibleCount" class="lm-num">@Model.Records.Count</strong> of
+        <strong class="lm-num">@Model.TotalCount</strong> point records
+    </div>
+    <span class="lm-badge lm-badge-accent lm-num">
+        <i class="bi bi-coin" aria-hidden="true"></i>
+        Total shown: <span id="lmPointRecordsVisiblePoints">+@Model.TotalPointsShown.ToString("0.##") pts</span>
+    </span>
+</div>
+
+<!-- Point Records Table -->
+<div class="lm-table-wrapper">
+    @if (Model.Records.Count == 0)
+    {
+        <div class="lm-empty-state">
+            <i class="bi bi-coin" aria-hidden="true"></i>
+            <h3>No point records yet.</h3>
+            <p class="mb-0">
+                @if (!string.IsNullOrWhiteSpace(Model.SearchQuery))
+                {
+                    <span>No point records matched your search. Try another customer name, phone, or staff name.</span>
+                }
+                else
+                {
+                    <span>Points assigned from the POS will appear here automatically after refresh.</span>
+                }
+            </p>
+        </div>
+    }
+    else
+    {
+        <!-- Shown automatically by site.js when real-time search matches zero rows -->
+        <div id="lmPointRecordsLiveEmpty" class="lm-empty-state d-none">
+            <i class="bi bi-coin" aria-hidden="true"></i>
+            <h3>No point records found.</h3>
+            <p class="mb-0">Try another customer name, phone, or staff name, or clear the search box to show all records.</p>
+        </div>
+
+        <div class="table-responsive">
+            <table id="lmPointRecordsTable" class="table lm-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Points</th>
+                        <th>Staff Name</th>
+                        <th>Description</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var record in Model.Records)
+                    {
+                        string rowSearchText = $"{record.MemberName} {record.MemberPhone} {record.StaffName} {record.Description}".Trim();
+                        <tr data-search-text="@rowSearchText"
+                            data-points="@record.Point.ToString(CultureInfo.InvariantCulture)">
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="lm-avatar" aria-hidden="true">
+                                        @MemberListViewModel.GetInitials(record.MemberName)
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold">
+                                            @(string.IsNullOrWhiteSpace(record.MemberName) ? "(Unknown Customer)" : record.MemberName)
+                                        </div>
+                                        <div class="lm-num" style="color: var(--lm-text-muted); font-size: 0.85rem;">
+                                            @(string.IsNullOrWhiteSpace(record.MemberPhone) ? "-" : record.MemberPhone)
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="lm-badge lm-badge-success lm-num">
+                                    <i class="bi bi-plus-circle-fill" aria-hidden="true"></i>
+                                    +@record.Point.ToString("0.##") pts
+                                </span>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">
+                                    @(string.IsNullOrWhiteSpace(record.StaffName) ? "-" : record.StaffName)
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(record.MerchantId))
+                                {
+                                    <div class="lm-num" style="color: var(--lm-text-muted); font-size: 0.82rem;">
+                                        @record.MerchantId
+                                    </div>
+                                }
+                            </td>
+                            <td style="max-width: 280px; color: var(--lm-text-muted);">
+                                @(string.IsNullOrWhiteSpace(record.Description) ? "-" : record.Description)
+                            </td>
+                            <td class="lm-num" style="color: var(--lm-text-muted); white-space: nowrap;">
+                                @(record.DateAssign.HasValue && record.DateAssign.Value.Year > 1900
+                                    ? record.DateAssign.Value.ToString("dd MMM yyyy, hh:mm tt")
+                                    : "-")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

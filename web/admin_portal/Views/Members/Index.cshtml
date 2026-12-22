@@ -1,0 +1,161 @@
+@model AdminPortal.Models.ViewModels.MemberListViewModel
+@using AdminPortal.Models.ViewModels
+@{
+    ViewData["Title"] = "Members";
+    ViewData["Subtitle"] = "Search, add, and update LoyalMan customer accounts.";
+}
+
+<!-- Toolbar Row: Instant real-time search on the left + single solid primary CTA on the right -->
+<div class="lm-toolbar">
+    <form asp-controller="Members" asp-action="Index" method="get" class="lm-search-group">
+        <div class="lm-search-input-wrap">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input type="text"
+                   id="lmMembersSearchInput"
+                   name="search"
+                   value="@Model.SearchQuery"
+                   class="form-control"
+                   placeholder="Search name or phone..."
+                   aria-label="Search name or phone"
+                   autocomplete="off"
+                   data-live-search-target="#lmMembersTable"
+                   data-live-count-target="#lmMembersVisibleCount"
+                   data-live-empty-target="#lmMembersLiveEmpty"
+                   data-live-clear-target="#lmMembersClearBtn" />
+        </div>
+        <button type="button"
+                id="lmMembersClearBtn"
+                class="btn btn-lm-secondary d-none"
+                data-live-search-input="#lmMembersSearchInput"
+                data-reset-url="@Url.Action("Index", "Members")">
+            Clear
+        </button>
+    </form>
+
+    <a asp-controller="Members" asp-action="Create" class="btn btn-lm-primary">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        <span>Add member</span>
+    </a>
+</div>
+
+<!-- Summary & Shared Class API Safety Note -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div style="color: var(--lm-text-muted); font-size: 0.9rem;">
+        Showing <strong id="lmMembersVisibleCount" class="lm-num">@Model.Members.Count</strong> of
+        <strong class="lm-num">@Model.TotalCount</strong> members
+    </div>
+    <span class="lm-badge lm-badge-warning">
+        <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+        Shared API: only edit members created by your own group
+    </span>
+</div>
+
+<!-- Members Table -->
+<div class="lm-table-wrapper">
+    @if (Model.Members.Count == 0)
+    {
+        <div class="lm-empty-state">
+            <i class="bi bi-people" aria-hidden="true"></i>
+            <h3>No members found.</h3>
+            <p class="mb-0">
+                @if (!string.IsNullOrWhiteSpace(Model.SearchQuery))
+                {
+                    <span>Try a different name or phone number, or clear your search filter.</span>
+                }
+                else
+                {
+                    <span>Click "+ Add member" to register the first member.</span>
+                }
+            </p>
+        </div>
+    }
+    else
+    {
+        <!-- Shown automatically by site.js when real-time search matches zero rows -->
+        <div id="lmMembersLiveEmpty" class="lm-empty-state d-none">
+            <i class="bi bi-people" aria-hidden="true"></i>
+            <h3>No members found.</h3>
+            <p class="mb-0">Try a different name or phone number, or clear the search box to show all members.</p>
+        </div>
+
+        <div class="table-responsive">
+            <table id="lmMembersTable" class="table lm-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Phone</th>
+                        <th>Tier</th>
+                        <th>Registered</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var member in Model.Members)
+                    {
+                        bool isActive = MemberListViewModel.IsActiveStatus(member.AccountStatus);
+                        string rowSearchText = $"{member.Name} {member.PhoneNumber}".Trim();
+                        <tr data-search-text="@rowSearchText">
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="lm-avatar" aria-hidden="true">
+                                        @MemberListViewModel.GetInitials(member.Name)
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold">@(string.IsNullOrWhiteSpace(member.Name) ? "(No Name)" : member.Name)</div>
+                                        <div style="color: var(--lm-text-muted); font-size: 0.85rem;">
+                                            @(string.IsNullOrWhiteSpace(member.Email) ? "-" : member.Email)
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="lm-num">
+                                @(string.IsNullOrWhiteSpace(member.PhoneNumber) ? "-" : member.PhoneNumber)
+                            </td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(member.Tier))
+                                {
+                                    <span class="lm-badge lm-badge-accent">@member.Tier</span>
+                                }
+                                else
+                                {
+                                    <span style="color: var(--lm-text-muted);">-</span>
+                                }
+                            </td>
+                            <td class="lm-num" style="color: var(--lm-text-muted);">
+                                @(member.RegisterTime.HasValue && member.RegisterTime.Value.Year > 1900
+                                    ? member.RegisterTime.Value.ToString("dd MMM yyyy")
+                                    : "-")
+                            </td>
+                            <td>
+                                @if (isActive)
+                                {
+                                    <span class="lm-badge lm-badge-success">
+                                        <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                                        Active
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="lm-badge lm-badge-muted">
+                                        <i class="bi bi-dash-circle-fill" aria-hidden="true"></i>
+                                        Inactive
+                                    </span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-controller="Members"
+                                   asp-action="Edit"
+                                   asp-route-id="@member.Id"
+                                   class="btn btn-lm-secondary">
+                                    <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                                    <span>Edit</span>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
