@@ -28,7 +28,7 @@ Read the root [`AGENTS.md`](../../AGENTS.md) first for shared API, UI/UX, securi
 | ID | Feature | Priority | Requirements | API Endpoints |
 | --- | --- | --- | --- | --- |
 | **A1** | Manage members | Must have | List all members in a table, search/filter by **name or phone**, add member, and edit member. | `GET /api/ManageMember/GetAllMember`<br>`POST /api/ManageMember/CreateMember`<br>`POST /api/ManageMember/EditMember` |
-| **A2** | Check points | Must have | Show all point assignment records with **customer**, **points**, **staff name**, and **date** (with search/filter). | `POST /api/ManagePoint/GetAllPointAssignRecord` |
+| **A2** | Check points | Must have | Show all point assignment records with **customer**, **points**, **staff name**, and **date** (with search/filter). | `POST /api/ManagePoint/GetAllPointAssignRecord` (manual points)<br>`GET /api/MerchantTransactionHistories/GetAllSpendRecords` (POS sale points) |
 | **A3** | Manage vouchers | Must have | List, add, and edit vouchers with **name**, **description**, **discount**, and **expiry date**. | `GET /api/MemberVoucher/GetAllVoucher`<br>`POST /api/ManageRewards/CreateVoucher`<br>`POST /api/ManageRewards/EditVoucher` |
 | **A4** | Manage rewards | **Bonus (`*`)** | Only after A1–A3 work: List, add, edit, and **delete** rewards with **points needed**. **Require confirmation before deleting.** | `GET /api/ManageRewards/GetAllRewards`<br>`POST /api/ManageRewards/CreateReward`<br>`POST /api/ManageRewards/EditReward`<br>`POST /api/ManageRewards/DeleteReward` |
 

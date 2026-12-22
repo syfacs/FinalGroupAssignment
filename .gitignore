@@ -10,6 +10,8 @@ node_modules/
 
 # Build outputs
 dist/
+# Keep the Bootstrap / jQuery files that the web portals serve from wwwroot/lib
+!web/*/wwwroot/lib/*/dist/
 dist-ssr/
 build/
 out/

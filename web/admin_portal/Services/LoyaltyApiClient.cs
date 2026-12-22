@@ -133,6 +133,29 @@ public class LoyaltyApiClient
         return records ?? new List<PointAssignRecordDto>();
     }
 
+    // Fetches all POS sales (CashSpend) from GET /api/MerchantTransactionHistories/GetAllSpendRecords.
+    public async Task<List<SpendRecordDto>> GetAllSpendRecordsAsync()
+    {
+        HttpResponseMessage response = await _httpClient.GetAsync(
+            "/api/MerchantTransactionHistories/GetAllSpendRecords");
+        string responseBody = await response.Content.ReadAsStringAsync();
+
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException(
+                $"Failed to load sales records (HTTP {(int)response.StatusCode}).");
+        }
+
+        if (string.IsNullOrWhiteSpace(responseBody))
+        {
+            return new List<SpendRecordDto>();
+        }
+
+        List<SpendRecordDto>? records =
+            JsonSerializer.Deserialize<List<SpendRecordDto>>(responseBody, JsonOptions);
+        return records ?? new List<SpendRecordDto>();
+    }
+
     // =========================================================================
     // A3: Manage Vouchers (and shared Reward lookup)
     // =========================================================================
