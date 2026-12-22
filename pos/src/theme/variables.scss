@@ -1,0 +1,107 @@
+// LoyalMan ("Magenta & Ink") design tokens mapped to Ionic theme variables.
+
+:root {
+  color-scheme: light;
+
+  /* Brand & surface tokens */
+  --lm-primary: #B81D6B;
+  --lm-primary-hover: #961556;
+  --lm-primary-lip: #750F43;
+  --lm-ink: #1E171C;
+  --lm-accent: #D98A1F;
+  --lm-accent-wash: #FDF3E3;
+  --lm-bg: #FAF6F8;
+  --lm-surface: #FFFFFF;
+  --lm-border: #E8DCE3;
+  --lm-surface-muted: #F3EBF0;
+  --lm-text-muted: #6B5D66;
+  --lm-success: #2D6A4F;
+  --lm-success-wash: #E8F3ED;
+  --lm-warning: #B45309;
+  --lm-warning-wash: #FEF3C7;
+  --lm-danger: #B91C1C;
+  --lm-danger-wash: #FEE2E2;
+
+  /* Typography & base Ionic surfaces */
+  --ion-font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ion-background-color: var(--lm-bg);
+  --ion-background-color-rgb: 250, 246, 248;
+  --ion-text-color: var(--lm-ink);
+  --ion-text-color-rgb: 30, 23, 28;
+  --ion-border-color: var(--lm-border);
+  --ion-toolbar-background: var(--lm-ink);
+  --ion-toolbar-color: #FFFFFF;
+  --ion-toolbar-border-color: var(--lm-ink);
+  --ion-card-background: var(--lm-surface);
+  --ion-card-color: var(--lm-ink);
+  --ion-item-background: var(--lm-surface);
+  --ion-item-color: var(--lm-ink);
+  --ion-item-border-color: var(--lm-border);
+
+  /* Primary: Magenta */
+  --ion-color-primary: #B81D6B;
+  --ion-color-primary-rgb: 184, 29, 107;
+  --ion-color-primary-contrast: #FFFFFF;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #961556;
+  --ion-color-primary-tint: #C4347A;
+
+  /* Secondary: Ink */
+  --ion-color-secondary: #1E171C;
+  --ion-color-secondary-rgb: 30, 23, 28;
+  --ion-color-secondary-contrast: #FFFFFF;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #161015;
+  --ion-color-secondary-tint: #352C32;
+
+  /* Tertiary: Marigold Gold */
+  --ion-color-tertiary: #D98A1F;
+  --ion-color-tertiary-rgb: 217, 138, 31;
+  --ion-color-tertiary-contrast: #1E171C;
+  --ion-color-tertiary-contrast-rgb: 30, 23, 28;
+  --ion-color-tertiary-shade: #B87318;
+  --ion-color-tertiary-tint: #E09A3A;
+
+  /* Semantic colors */
+  --ion-color-success: #2D6A4F;
+  --ion-color-success-rgb: 45, 106, 79;
+  --ion-color-success-contrast: #FFFFFF;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #255841;
+  --ion-color-success-tint: #427961;
+
+  --ion-color-warning: #B45309;
+  --ion-color-warning-rgb: 180, 83, 9;
+  --ion-color-warning-contrast: #FFFFFF;
+  --ion-color-warning-contrast-rgb: 255, 255, 255;
+  --ion-color-warning-shade: #974608;
+  --ion-color-warning-tint: #BE6622;
+
+  --ion-color-danger: #B91C1C;
+  --ion-color-danger-rgb: 185, 28, 28;
+  --ion-color-danger-contrast: #FFFFFF;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #9B1717;
+  --ion-color-danger-tint: #C23535;
+
+  --ion-color-medium: #6B5D66;
+  --ion-color-medium-rgb: 107, 93, 102;
+  --ion-color-medium-contrast: #FFFFFF;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #5E525A;
+  --ion-color-medium-tint: #7A6D75;
+
+  --ion-color-light: #F3EBF0;
+  --ion-color-light-rgb: 243, 235, 240;
+  --ion-color-light-contrast: #1E171C;
+  --ion-color-light-contrast-rgb: 30, 23, 28;
+  --ion-color-light-shade: #E8DCE3;
+  --ion-color-light-tint: #FAF6F8;
+
+  --ion-color-dark: #1E171C;
+  --ion-color-dark-rgb: 30, 23, 28;
+  --ion-color-dark-contrast: #FFFFFF;
+  --ion-color-dark-contrast-rgb: 255, 255, 255;
+  --ion-color-dark-shade: #161015;
+  --ion-color-dark-tint: #352C32;
+}

@@ -55,3 +55,20 @@ coverage/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Local group / member info (never merge to main)
+docs/member_info.md
+docs/test_accounts.md
+
+# .NET / ASP.NET Core
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+appsettings.Local.json
+
+# Ionic / Angular local outputs & secrets
+www/
+android/
+ios/
+environment.local.ts

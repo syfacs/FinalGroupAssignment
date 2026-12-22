@@ -57,6 +57,7 @@ See `../../docs/api.md` for full schemas and quirks.
 | W4* Edit profile | `POST /api/MemberAccount/MemberEditProfile` |
 
 Implementation notes:
+- **OTP not required**: Do not implement OTP flows (`RequestOTP`, `RegisterOtp`, `GenerateMailOTP`, etc.) — OTP credits have run out.
 - Most endpoints declare untyped `200 Success` in Swagger — verify live response payloads in Swagger UI before finalizing DTO property names.
 - `CheckEmailPassword` takes `{ Email, Password }`, whereas `GetMemberDetails` and `GetAllRecordByPhoneNumber` require `PhoneNumber`. Extract `PhoneNumber` from the login response (or fall back to `POST /api/ManageMember/FindMemberByEmail` if login does not return it).
 - `MemberEditProfile` uses `UserName` and `Birthday`, whereas `MemberDetails` uses `Name` and `BirthDate`.
