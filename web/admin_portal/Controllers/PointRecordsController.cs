@@ -7,8 +7,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace AdminPortal.Controllers;
 
 /// <summary>
-/// A2 — Point Records: displays all point assignment records (customer, points, staff name, date)
-/// with search/filter support.
+/// A2 — Point Records: displays all points given to customers (customer, points, staff name, date)
+/// with search/filter support. Includes manual point assignments and points earned from POS sales.
 /// </summary>
 [Authorize]
 public class PointRecordsController : Controller
@@ -21,7 +21,7 @@ public class PointRecordsController : Controller
         _apiClient = apiClient;
     }
 
-    // Loads all point assignment records, sorts newest first, and filters by search keyword if provided.
+    // Loads manual point records and POS sale points, sorts newest first, and filters by search keyword if provided.
     [HttpGet]
     public async Task<IActionResult> Index(string? search)
     {
@@ -33,6 +33,13 @@ public class PointRecordsController : Controller
         try
         {
             List<PointAssignRecordDto> allRecords = await _apiClient.GetAllPointAssignRecordsAsync();
+
+            // POS sales (CashSpend) credit points without creating a point assignment record,
+            // so load the sales too and add them to the same list.
+            List<SpendRecordDto> spendRecords = await _apiClient.GetAllSpendRecordsAsync();
+            List<MemberDto> members = await _apiClient.GetAllMembersAsync();
+            allRecords.AddRange(ConvertSpendsToPointRecords(spendRecords, members));
+
             viewModel.TotalCount = allRecords.Count;
 
             // Sort newest records first (DateAssign descending, then Id descending).
@@ -97,5 +104,52 @@ public class PointRecordsController : Controller
         }
 
         return View(viewModel);
+    }
+
+    // Converts POS sales into point records, using the member list to look up each customer's name.
+    private static List<PointAssignRecordDto> ConvertSpendsToPointRecords(
+        List<SpendRecordDto> spendRecords,
+        List<MemberDto> members)
+    {
+        // Sales only contain a phone number, so build a phone -> name lookup first.
+        Dictionary<string, string?> namesByPhone = new Dictionary<string, string?>();
+        foreach (MemberDto member in members)
+        {
+            if (!string.IsNullOrWhiteSpace(member.PhoneNumber))
+            {
+                namesByPhone[member.PhoneNumber.Trim()] = member.Name;
+            }
+        }
+
+        List<PointAssignRecordDto> pointRecords = new List<PointAssignRecordDto>();
+        foreach (SpendRecordDto spend in spendRecords)
+        {
+            // Skip voided sales (their points were taken back) and sales that earned no points.
+            bool isVoided = string.Equals(spend.Status, "Void", StringComparison.OrdinalIgnoreCase);
+            decimal points = spend.RewardPoint ?? 0;
+            if (isVoided || points <= 0)
+            {
+                continue;
+            }
+
+            string phone = spend.PhoneNumber?.Trim() ?? string.Empty;
+            namesByPhone.TryGetValue(phone, out string? memberName);
+
+            decimal amount = spend.GrandAmount ?? 0;
+            pointRecords.Add(new PointAssignRecordDto
+            {
+                Id = spend.Id,
+                PointRecordId = spend.SpendId,
+                Point = points,
+                MemberName = memberName,
+                MemberPhone = phone,
+                DateAssign = spend.SpendTime,
+                MerchantId = spend.MerchantId,
+                Description = $"POS sale RM{amount:0.00} (Ref: {spend.ReferenceNumber})",
+                StaffName = spend.StaffName
+            });
+        }
+
+        return pointRecords;
     }
 }

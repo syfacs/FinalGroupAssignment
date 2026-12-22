@@ -89,7 +89,8 @@ The JWT token authorizes the **app** to call the API. Customer and merchant logi
 | A1 | Member list | `GET /api/ManageMember/GetAllMember` | None -> `Member[]` |
 | A1 | Add member | `POST /api/ManageMember/CreateMember` | JSON (`NewMember`) -> `Member` |
 | A1 | Edit member | `POST /api/ManageMember/EditMember` | JSON (`MemberParam`) -> `Member` |
-| A2 | All point records | `POST /api/ManagePoint/GetAllPointAssignRecord` | None |
+| A2 | Manual point records | `POST /api/ManagePoint/GetAllPointAssignRecord` | None |
+| A2 | Points from POS sales | `GET /api/MerchantTransactionHistories/GetAllSpendRecords` | None -> `Spend[]` (`CashSpend` points are only here; use `RewardPoint`, skip `Status = "Void"`) |
 | A3 | Voucher list | `GET /api/MemberVoucher/GetAllVoucher` | None |
 | A3 | Add voucher | `POST /api/ManageRewards/CreateVoucher` | JSON (`createReward`) |
 | A3 | Edit voucher | `POST /api/ManageRewards/EditVoucher` | JSON (`Rewards`) -> `Rewards` |
