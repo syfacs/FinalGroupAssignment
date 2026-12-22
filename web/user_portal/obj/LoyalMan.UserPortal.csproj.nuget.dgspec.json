@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "D:\\VSCODE\\FinalGroupAssignment\\web\\user_portal\\LoyalMan.UserPortal.csproj": {}
+    "d:\\VSCODE\\FinalGroupAssignment\\web\\user_portal\\LoyalMan.UserPortal.csproj": {}
   },
   "projects": {
-    "D:\\VSCODE\\FinalGroupAssignment\\web\\user_portal\\LoyalMan.UserPortal.csproj": {
+    "d:\\VSCODE\\FinalGroupAssignment\\web\\user_portal\\LoyalMan.UserPortal.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\VSCODE\\FinalGroupAssignment\\web\\user_portal\\LoyalMan.UserPortal.csproj",
+        "projectUniqueName": "d:\\VSCODE\\FinalGroupAssignment\\web\\user_portal\\LoyalMan.UserPortal.csproj",
         "projectName": "LoyalMan.UserPortal",
-        "projectPath": "D:\\VSCODE\\FinalGroupAssignment\\web\\user_portal\\LoyalMan.UserPortal.csproj",
+        "projectPath": "d:\\VSCODE\\FinalGroupAssignment\\web\\user_portal\\LoyalMan.UserPortal.csproj",
         "packagesPath": "C:\\Users\\USER\\.nuget\\packages\\",
-        "outputPath": "D:\\VSCODE\\FinalGroupAssignment\\web\\user_portal\\obj\\",
+        "outputPath": "d:\\VSCODE\\FinalGroupAssignment\\web\\user_portal\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("LoyalMan.UserPortal")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b2fc0be4e93794c92c5bab94d19428f56a94449d")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+bb006976748af8e03ab5ce5086f043467a0338cb")]
 [assembly: System.Reflection.AssemblyProductAttribute("LoyalMan.UserPortal")]
 [assembly: System.Reflection.AssemblyTitleAttribute("LoyalMan.UserPortal")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
