@@ -1,0 +1,51 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button
+        fill="clear"
+        color="light"
+        class="lm-back-btn"
+        aria-label="Back to Find customer"
+        (click)="onBack()"
+      >
+        <ion-icon slot="start" name="arrow-back-outline" aria-hidden="true"></ion-icon>
+        <span>Back</span>
+      </ion-button>
+    </ion-buttons>
+
+    <ion-title>
+      @if (selectedCustomer$ | async; as customer) {
+        <div class="lm-member-title">
+          <strong class="lm-display">{{ customer.name || 'Customer' }}</strong>
+          <small class="lm-tabular">
+            {{ customer.phoneNumber }}
+            @if (customer.tier) {
+              <span>&middot; {{ customer.tier }}</span>
+            }
+          </small>
+        </div>
+      } @else {
+        <span>Customer</span>
+      }
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-tabs class="member-tabs">
+  <ion-tab-bar slot="bottom" class="lm-tab-bar">
+    <ion-tab-button tab="sale">
+      <ion-icon name="card-outline" aria-hidden="true"></ion-icon>
+      <ion-label>Sale &amp; Points</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="vouchers">
+      <ion-icon name="pricetag-outline" aria-hidden="true"></ion-icon>
+      <ion-label>Vouchers</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="transactions">
+      <ion-icon name="receipt-outline" aria-hidden="true"></ion-icon>
+      <ion-label>History</ion-label>
+    </ion-tab-button>
+  </ion-tab-bar>
+</ion-tabs>

@@ -1,0 +1,87 @@
+<ion-content [fullscreen]="true" class="login-content">
+  <!-- Brand Hero Banner (Magenta & Ink) -->
+  <div class="brand-hero">
+    <div class="brand-badge">
+      <ion-icon name="star"></ion-icon>
+    </div>
+    <h1 class="brand-title lm-heading">LoyalMan</h1>
+    <p class="brand-subtitle">Eat, scan &amp; collect rewards</p>
+  </div>
+
+  <!-- Login Form Card -->
+  <div class="form-wrapper">
+    <form class="lm-card login-card" (ngSubmit)="onSubmit()">
+      <h2 class="card-title lm-heading">Customer Log in</h2>
+      <p class="card-hint">Sign in to view your points, QR code &amp; vouchers.</p>
+
+      <!-- Email Field -->
+      <div class="field-group">
+        <label class="field-label" for="login-email">Email</label>
+        <div class="lm-input-box">
+          <ion-icon name="mail-outline" class="field-icon"></ion-icon>
+          <ion-input
+            id="login-email"
+            name="email"
+            type="email"
+            placeholder="you@example.com"
+            [(ngModel)]="email"
+            [disabled]="isLoading"
+            autocomplete="email"
+          ></ion-input>
+        </div>
+        <div class="lm-error-text" *ngIf="emailError">{{ emailError }}</div>
+      </div>
+
+      <!-- Password Field -->
+      <div class="field-group">
+        <label class="field-label" for="login-password">Password</label>
+        <div class="lm-input-box">
+          <ion-icon name="lock-closed-outline" class="field-icon"></ion-icon>
+          <ion-input
+            id="login-password"
+            name="password"
+            [type]="showPassword ? 'text' : 'password'"
+            placeholder="Enter your password"
+            [(ngModel)]="password"
+            [disabled]="isLoading"
+            autocomplete="current-password"
+          ></ion-input>
+          <ion-button
+            fill="clear"
+            size="small"
+            type="button"
+            class="toggle-pw-btn"
+            (click)="togglePasswordVisibility()"
+            aria-label="Toggle password visibility"
+          >
+            <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+          </ion-button>
+        </div>
+        <div class="lm-error-text" *ngIf="passwordError">{{ passwordError }}</div>
+      </div>
+
+      <!-- Form-Level API Error Banner -->
+      <div class="lm-alert-error" *ngIf="formError" role="alert">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        <span>{{ formError }}</span>
+      </div>
+
+      <!-- Primary CTA Button -->
+      <ion-button
+        type="submit"
+        expand="block"
+        class="lm-primary-btn submit-btn"
+        [disabled]="isLoading"
+      >
+        <ion-spinner *ngIf="isLoading" name="crescent" class="btn-spinner"></ion-spinner>
+        <span *ngIf="!isLoading">Log in</span>
+      </ion-button>
+
+      <!-- Link to Register -->
+      <div class="switch-link">
+        <span>New here?</span>
+        <a routerLink="/register">Register</a>
+      </div>
+    </form>
+  </div>
+</ion-content>

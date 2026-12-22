@@ -1,0 +1,63 @@
+@model AdminPortal.Models.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Admin Sign In";
+    ViewData["HideSidebar"] = true;
+}
+
+<div class="lm-card w-100" style="max-width: 420px;">
+    <div class="text-center mb-4">
+        <div class="lm-brand-icon mx-auto mb-3" style="width: 52px; height: 52px; font-size: 1.5rem;">
+            <i class="bi bi-award-fill" aria-hidden="true"></i>
+        </div>
+        <h1 class="h3 fw-bold mb-1">LoyalMan Admin</h1>
+        <p class="mb-0" style="color: var(--lm-text-muted);">
+            Sign in to manage members, point records, and rewards.
+        </p>
+    </div>
+
+    <!-- Show login errors (e.g., Invalid username or password) -->
+    @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+    {
+        <div class="alert lm-alert lm-alert-danger mb-3" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+            <div>
+                @foreach (var error in ViewData.ModelState[string.Empty]!.Errors)
+                {
+                    <div>@error.ErrorMessage</div>
+                }
+            </div>
+        </div>
+    }
+
+    <form asp-controller="Account" asp-action="Login" method="post" data-loading-form="true">
+        @Html.AntiForgeryToken()
+        <input asp-for="ReturnUrl" type="hidden" />
+
+        <div class="mb-3">
+            <label asp-for="UserName" class="form-label"></label>
+            <input asp-for="UserName"
+                   class="form-control"
+                   autocomplete="username"
+                   placeholder="Enter admin username" />
+            <span asp-validation-for="UserName" class="text-danger"></span>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password"
+                   class="form-control"
+                   autocomplete="current-password"
+                   placeholder="Enter password" />
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-lm-primary w-100" data-loading-text="Signing in...">
+            <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+            <span>Sign in</span>
+        </button>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

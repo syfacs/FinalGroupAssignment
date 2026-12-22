@@ -1,0 +1,78 @@
+<ion-content [fullscreen]="true">
+  <div class="lm-auth-shell">
+    <div class="lm-auth-card">
+      <div class="lm-auth-banner">
+        <div class="lm-login-brand">
+          <span class="lm-brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M12 2.4l2.75 5.57 6.15.89-4.45 4.34 1.05 6.12L12 16.43l-5.5 2.89 1.05-6.12L3.1 8.86l6.15-.89L12 2.4z"
+              />
+            </svg>
+          </span>
+          <span class="lm-login-brand-name">LoyalMan</span>
+        </div>
+        <h1 class="lm-login-title">Cashier POS</h1>
+        <p class="lm-login-subtitle">Sign in with your merchant account to serve customers.</p>
+      </div>
+
+      <div class="lm-auth-body">
+        @if (errorMessage) {
+          <div class="lm-alert-danger lm-login-alert" role="alert">
+            <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+            <span>{{ errorMessage }}</span>
+          </div>
+        }
+
+        <form (ngSubmit)="onSubmit()" novalidate>
+          <div class="lm-field">
+            <label class="lm-label" for="merchant-id">Merchant ID</label>
+            <ion-input
+              id="merchant-id"
+              name="merchantId"
+              class="lm-input"
+              type="text"
+              aria-label="Merchant ID"
+              autocomplete="username"
+              autocapitalize="off"
+              enterkeyhint="next"
+              placeholder="Enter Merchant ID"
+              [(ngModel)]="merchantId"
+              [disabled]="isSubmitting"
+            ></ion-input>
+          </div>
+
+          <div class="lm-field">
+            <label class="lm-label" for="merchant-password">Password</label>
+            <ion-input
+              id="merchant-password"
+              name="password"
+              class="lm-input"
+              type="password"
+              aria-label="Password"
+              autocomplete="current-password"
+              enterkeyhint="go"
+              placeholder="Enter password"
+              [(ngModel)]="password"
+              [disabled]="isSubmitting"
+            ></ion-input>
+          </div>
+
+          <ion-button
+            type="submit"
+            expand="block"
+            class="lm-btn-primary lm-login-submit"
+            [disabled]="isSubmitting"
+          >
+            @if (isSubmitting) {
+              <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
+              <span>Logging in...</span>
+            } @else {
+              <span>Log in</span>
+            }
+          </ion-button>
+        </form>
+      </div>
+    </div>
+  </div>
+</ion-content>

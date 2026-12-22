@@ -1,0 +1,51 @@
+.lm-login-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+}
+
+.lm-login-brand-name {
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+  font-weight: 800;
+  font-size: 1.3rem;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+}
+
+.lm-login-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.lm-login-subtitle {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.lm-login-alert {
+  margin-bottom: 1rem;
+  align-items: center;
+
+  ion-icon {
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+}
+
+.lm-field {
+  margin-bottom: 1rem;
+}
+
+.lm-login-submit {
+  margin-top: 1.25rem;
+
+  ion-spinner {
+    width: 18px;
+    height: 18px;
+    margin-inline-end: 0.5rem;
+  }
+}

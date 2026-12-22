@@ -1,0 +1,97 @@
+@model AdminPortal.Models.ViewModels.MemberFormViewModel
+@{
+    ViewData["Title"] = "Edit Member";
+    ViewData["Subtitle"] = "Update member profile details.";
+}
+
+<div class="lm-card" style="max-width: 720px;">
+    <div class="lm-card-header-bar">
+        <div>
+            <h2 class="h5 fw-bold mb-0">Edit Member #@Model.Id</h2>
+            <small style="color: var(--lm-text-muted);">
+                Only edit members created by your own group. Leave Password blank to keep the current password.
+            </small>
+        </div>
+        <a asp-controller="Members" asp-action="Index" class="btn btn-lm-secondary">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            <span>Back</span>
+        </a>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+    {
+        <div class="alert lm-alert lm-alert-danger mb-3" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+            <div>
+                @foreach (var error in ViewData.ModelState[string.Empty]!.Errors)
+                {
+                    <div>@error.ErrorMessage</div>
+                }
+            </div>
+        </div>
+    }
+
+    <form asp-controller="Members" asp-action="Edit" method="post" data-loading-form="true">
+        @Html.AntiForgeryToken()
+        <input asp-for="Id" type="hidden" />
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="PhoneNumber" class="form-label"></label>
+                <input asp-for="PhoneNumber" class="form-control lm-num" />
+                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" type="email" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Password" class="form-label">New Password (Optional)</label>
+                <input asp-for="Password" class="form-control" placeholder="Leave blank to keep existing" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="BirthDate" class="form-label"></label>
+                <input asp-for="BirthDate" class="form-control lm-num" type="date" />
+                <span asp-validation-for="BirthDate" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="Tier" class="form-label"></label>
+                <input asp-for="Tier" class="form-control" />
+                <span asp-validation-for="Tier" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="AccountStatus" class="form-label"></label>
+                <select asp-for="AccountStatus" class="form-select">
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+                <span asp-validation-for="AccountStatus" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-end gap-2 mt-4 pt-3 border-top">
+            <a asp-controller="Members" asp-action="Index" class="btn btn-lm-secondary">Cancel</a>
+            <button type="submit" class="btn btn-lm-primary" data-loading-text="Saving changes...">
+                <i class="bi bi-check-lg" aria-hidden="true"></i>
+                <span>Save changes</span>
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

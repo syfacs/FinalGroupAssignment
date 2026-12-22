@@ -15,6 +15,7 @@ The JWT token authorizes the **app** to call the API. Customer and merchant logi
 1. Obtain token:
    - `POST /api/JWTToken/Post`
    - Query params: `UserName` (string), `Password` (string)
+   - Live response (`200 application/json`): `{ "SuccessToken": "<jwt>", "TokenMinutes": "365DAY", "TokenRoles": "user" }`
 2. Attach to every request header:
    - `Authorization: Bearer <YOUR_TOKEN>`
 3. Implement via a single HTTP interceptor (Angular) or `DelegatingHandler` (ASP.NET Core).
@@ -101,6 +102,11 @@ The JWT token authorizes the **app** to call the API. Customer and merchant logi
 
 ## Notable API / Swagger Quirks
 
+- **PascalCase JSON**: Live API responses use PascalCase (`SuccessToken`, `PhoneNumber`, `Point`, `DateTime`, `Description`, `RewardId`, `Image`, `Status`). Deserialize case-insensitively and send PascalCase JSON bodies.
+- **`CheckEmailPassword` errors**: Returns HTTP `400` (`text/plain`) when email is not found (e.g. `No Member Found with Email: ...`).
+- **`GetAllRecordByPhoneNumber` ordering & shape**: Returns an **oldest-first** JSON array of `{ Id, HistoryId, Type, PhoneNumber, Status, DateTime, ReferenceNumber, MerchantId, Amount, Stamp, Description, Point }`. Clients must sort by `DateTime` descending (newest first). `Point` may be positive (`+10`) or negative (`-10`).
+- **Reward images (`GetRewards`)**: Non-empty `Image` filenames are served at the API root: `https://xcodeappapi.xcode.com.my/{Image}` (e.g. `/{guid}.jpg`). Empty `Image`/`ImageByte` values need a fallback SVG icon.
+- **OTP endpoints**: Do not use OTP flows (`RequestOTP`, `RegisterOtp`, `GenerateMailOTP`, etc.) — OTP credits have run out.
 - **Inconsistent field names**:
   - `ScanGetMemberDetails` uses `Phone`, while other member endpoints use `PhoneNumber`.
   - `MemberEditProfile` uses `UserName` and `Birthday`, while `MemberDetails` uses `Name` and `BirthDate`.

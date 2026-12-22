@@ -1,0 +1,169 @@
+.home-toolbar {
+  --background: var(--lm-ink);
+  --color: #ffffff;
+}
+
+.greeting-title {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.home-content {
+  --background: var(--lm-bg);
+}
+
+.home-wrapper {
+  padding: 18px 20px 32px;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+/* Tactile Loyalty Ticket Hero Card */
+.points-ticket {
+  background: var(--lm-ink);
+  color: #ffffff;
+  border-radius: 16px;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 4px solid var(--lm-primary);
+  margin-bottom: 10px;
+}
+
+.refresh-cue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--lm-text-muted);
+  margin-bottom: 14px;
+
+  ion-icon {
+    font-size: 14px;
+    color: var(--lm-primary);
+  }
+}
+
+.ticket-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ticket-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.points-value {
+  font-size: 46px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--lm-accent);
+  margin-top: 4px;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+}
+
+.points-spinner {
+  width: 28px;
+  height: 28px;
+  color: var(--lm-accent);
+}
+
+.points-badge {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: rgba(217, 138, 31, 0.16);
+  border: 1px solid rgba(217, 138, 31, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  ion-icon {
+    font-size: 26px;
+    color: var(--lm-accent);
+  }
+}
+
+.ticket-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.brand-tag {
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.rate-hint {
+  background: rgba(184, 29, 107, 0.28);
+  color: #ffffff;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* QR Code Card */
+.qr-card {
+  text-align: center;
+  padding: 22px 20px;
+}
+
+.qr-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--lm-ink);
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 16px;
+
+  ion-icon {
+    font-size: 20px;
+    color: var(--lm-primary);
+  }
+}
+
+.qr-frame {
+  width: 220px;
+  height: 220px;
+  margin: 0 auto 14px;
+  padding: 10px;
+  background: #ffffff;
+  border: 2px dashed var(--lm-border);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.qr-phone {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--lm-ink);
+  letter-spacing: 0.04em;
+}
+
+.qr-instruction {
+  margin: 0;
+  font-size: 14px;
+  color: var(--lm-text-muted);
+}
