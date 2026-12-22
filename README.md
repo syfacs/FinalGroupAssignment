@@ -3,4 +3,5 @@
 ## Project Structure
 
 - `mobile/` — Mobile application
-- `user_web/` — User web application
+- `web/` — User and admin web application
+- `pos/` - POS application
