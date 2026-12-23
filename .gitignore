@@ -56,18 +56,25 @@ coverage/
 Thumbs.db
 Desktop.ini
 
-# Ionic / Angular
-.angular/
-www/
-mobile/src/environments/environment.local.ts
+# Local group / member info (never merge to main)
+docs/member_info.md
+docs/test_accounts.md
 
-# ASP.NET Core / .NET
-bin/
-obj/
+# .NET / ASP.NET Core
+[Bb]in/
+[Oo]bj/
 .vs/
 *.user
 *.userosscache
 *.sln.docstates
+appsettings.Local.json
 web/admin_portal/appsettings.Development.json
 web/admin_portal/appsettings.Local.json
 
+# Ionic / Angular local outputs & secrets
+.angular/
+www/
+android/
+ios/
+environment.local.ts
+mobile/src/environments/environment.local.ts
