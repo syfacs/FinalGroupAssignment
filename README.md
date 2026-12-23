@@ -13,10 +13,25 @@ A restaurant loyalty system made of four apps that share one Loyalty Web API. Wh
 
 ### Features
 
-- **Mobile App**: register, log in, see points, show a QR code to the cashier, view history and vouchers.
+- **Mobile App**: register, log in, see points and member tier, show a QR code to the cashier, view vouchers and history, redeem rewards with points.
 - **User Web Portal**: log in, see points and history, browse rewards, edit profile.
-- **POS**: merchant login, find a customer by QR code or phone number, record a sale and add points, give vouchers, check transactions.
-- **Admin Portal**: manage members, check point records, manage vouchers and rewards.
+- **POS**: merchant login, find a customer by QR code or phone number, record a sale and add points, give vouchers, approve reward redemptions, check transactions.
+- **Admin Portal**: manage members and their tiers, check point records, manage vouchers and rewards.
+
+### Redeeming a reward
+
+A redemption needs both the customer and the cashier, because the API asks for a staff password.
+
+1. **Mobile App**: the customer picks a reward in the Rewards tab and taps **Redeem**. A QR code appears.
+2. **POS**: the cashier scans the code on the Find customer page, then confirms with a staff name and password.
+3. **POS**: the points are deducted and the new balance is shown.
+4. **Mobile App**: the open ticket changes to "Reward redeemed!" within a few seconds.
+
+> This flow has only been tested against a fake API so far. Try it with your own group's test member before a demo. See the [API reference](docs/api.md) for what is still unconfirmed.
+
+### Look and feel
+
+All four apps share the "Midnight Makan Circus" theme. The chilli button sets how lively the animations are, and the lowest level turns them off. See the [theme guide](docs/midnight-makan.md).
 
 ## Requirements
 
@@ -74,6 +89,17 @@ dotnet run
 
 Fill in `LoyaltyApi` (the API login) and `AdminAuth` (a username and password you choose for the admin login page) in `appsettings.Local.json`, then open <http://localhost:5006>.
 
+## Checks
+
+Run these inside `mobile/` or `pos/`:
+
+```bash
+npm run build
+npm test -- --watch=false
+```
+
+For a web portal, run `dotnet build` inside its folder.
+
 ## Demo flow
 
 1. **Admin Portal**: add a new voucher.
@@ -81,16 +107,21 @@ Fill in `LoyaltyApi` (the API login) and `AdminAuth` (a username and password yo
 3. **POS**: scan the QR code, enter the bill and add points.
 4. **POS**: give the customer a voucher, then check their transactions.
 5. **Mobile App** and **User Web Portal**: refresh to see the new points and history.
-6. **Admin Portal**: find the new entry in Point records.
+6. **Mobile App** and **POS**: redeem a reward, if the customer has enough points.
+7. **Admin Portal**: find the new entry in Point records.
 
 ## Good to know
 
 - **Points**: the basic rule is RM1 = 1 point, rounded down. The API may credit more for some customers.
+- **Tiers**: Bronze, Silver, Gold and Platinum are set for each member in the Admin Portal. They do not change automatically with points.
+- **Vouchers and rewards**: the cashier gives vouchers for free, while rewards cost points.
+- **Saved data**: points, tiers, vouchers, rewards and history come from the API. The Mobile App only stores the customer's phone number on the device, to stay logged in.
 - **Shared API**: the whole class uses the same API. Start test record names with your group number, and only edit or delete your own group's records.
 - **Test data**: use made-up names, emails and phone numbers.
 
 ## Documentation
 
 - [API reference](docs/api.md)
-- [Project rules and design guide](AGENTS.md)
+- [Theme guide](docs/midnight-makan.md)
+- [Project rules](AGENTS.md)
 - [Loyalty API Swagger](https://xcodeappapi.xcode.com.my/swagger/v1/swagger.json)
