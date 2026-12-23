@@ -44,12 +44,22 @@
     <div class="points-ticket" [class.is-loading]="isLoading">
       <span class="ticket-label">My points</span>
       <div class="points-value lm-heading">
-        <app-reels [value]="points"></app-reels>
+        @if (hasLoaded) {
+          <app-reels [value]="points"></app-reels>
+        } @else {
+          <span>...</span>
+        }
         <ion-spinner *ngIf="isLoading" name="crescent" aria-label="Loading points"></ion-spinner>
       </div>
       <div class="ticket-footer">
-        <span>LoyalMan Member</span>
-        <span class="rate-hint lm-num">RM1 = 1 pt</span>
+        @if (tier) {
+          <a class="tier-link" routerLink="/tabs/profile" [attr.aria-label]="tier + ' member, see your tier'">
+            <span class="lm-tag" [ngClass]="tierTag(tier)">{{ tier }}</span>
+          </a>
+        } @else {
+          <span>LoyalMan Member</span>
+        }
+        <span class="lm-tag lm-tag-price">RM1 = 1 pt</span>
       </div>
     </div>
 

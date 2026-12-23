@@ -21,6 +21,23 @@ All four apps share one theme: a kopitiam run by a small horned imp.
 - **Cards and buttons:** cream surface, 3px ink border, solid ink edge underneath. No blurry shadows.
 - **Imp moods:** set `data-mood` to `idle`, `happy`, `laugh`, `sad`, `shy` or `peek`.
 
+## Status objects
+
+Statuses are little drawings, not pills: `<span class="lm-tag lm-tag-active">Active</span>`. They live in `whimsy.css`.
+
+| Class | Drawing | Used for |
+| --- | --- | --- |
+| `lm-tag-active` | Toothpick flag | Active |
+| `lm-tag-soon` | Lit firecracker | Expiring soon |
+| `lm-tag-claimed` | Bitten biscuit | Claimed, used, points spent |
+| `lm-tag-expired` | Tombstone and ghost | Expired |
+| `lm-tag-inactive` | Sleeping pillow | Inactive |
+| `lm-tag-other` | Purple flag | Any other status |
+| `lm-tag-price`, `lm-tag-gain` | Yellow or green price tag | Points and discounts |
+| `lm-tag-tier` | Prize ribbon | Tiers; add `lm-tag-bronze`, `-silver` or `-platinum` for the colour |
+
+In Angular, `statusTag()` and `tierTag()` in `whimsy/status-tag.ts` pick the class.
+
 ## Spice dial
 
 The chilli button changes how lively the app is, and the choice is remembered on that device.

@@ -3,6 +3,8 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { CustomerVoucher } from '../models/voucher.model';
+import { formatExpiryDate } from '../utils/expiry';
+import { getItemType } from '../utils/item-type';
 
 @Injectable({
   providedIn: 'root',
@@ -22,12 +24,17 @@ export class VoucherService {
     const rawList = this.extractVoucherList(response);
     const vouchers: CustomerVoucher[] = [];
 
+    // Rewards have their own tab, so only vouchers are kept here
     for (const item of rawList) {
-      vouchers.push(this.mapToVoucher(item));
+      if (getItemType(item) !== 'reward') {
+        vouchers.push(this.mapToVoucher(item));
+      }
     }
 
-    // Put active vouchers at the top and expired vouchers at the bottom
-    vouchers.sort((a, b) => Number(a.isExpired) - Number(b.isExpired));
+    // Put active vouchers at the top and used or expired vouchers at the bottom
+    vouchers.sort(
+      (a, b) => Number(a.isExpired || a.isUsed) - Number(b.isExpired || b.isUsed)
+    );
     return vouchers;
   }
 
@@ -92,12 +99,15 @@ export class VoucherService {
       '';
 
     const { text: expiryDateText, isExpired, isExpiringSoon } =
-      this.formatExpiryDate(rawExpiry);
+      formatExpiryDate(rawExpiry);
 
     // Derive status label from expiry state or API Status field
     const rawStatus = String(item?.Status || item?.status || '').trim();
+    const isUsed = ['claimed', 'redeemed', 'used'].includes(rawStatus.toLowerCase());
     let statusText = rawStatus || 'Active';
-    if (isExpired) {
+    if (isUsed) {
+      statusText = rawStatus; // A used voucher stays "used" even after its expiry date
+    } else if (isExpired) {
       statusText = 'Expired';
     } else if (isExpiringSoon) {
       statusText = 'Expiring soon';
@@ -111,6 +121,7 @@ export class VoucherService {
       expiryDateText,
       isExpired,
       isExpiringSoon,
+      isUsed,
       statusText,
     };
   }
@@ -125,7 +136,7 @@ export class VoucherService {
       item?.discount;
 
     if (rawDiscount === undefined || rawDiscount === null || rawDiscount === '') {
-      return 'Special Reward';
+      return 'Special voucher';
     }
 
     const text = String(rawDiscount).trim();
@@ -139,38 +150,5 @@ export class VoucherService {
     }
 
     return text;
-  }
-
-  // Formats an API expiry date into "31 Dec 2026" and flags expired or expiring-within-7-days vouchers
-  private formatExpiryDate(rawDate: any): {
-    text: string;
-    isExpired: boolean;
-    isExpiringSoon: boolean;
-  } {
-    if (!rawDate) {
-      return { text: 'No expiry date', isExpired: false, isExpiringSoon: false };
-    }
-
-    const parsed = new Date(rawDate);
-    if (Number.isNaN(parsed.getTime())) {
-      return { text: String(rawDate), isExpired: false, isExpiringSoon: false };
-    }
-
-    const formatted = parsed.toLocaleDateString('en-GB', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    });
-
-    // Compare expiry date against start of today to classify expired vs expiring within 7 days
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const diffMs = parsed.getTime() - today.getTime();
-    const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
-
-    const isExpired = diffMs < 0;
-    const isExpiringSoon = !isExpired && diffMs <= sevenDaysMs;
-
-    return { text: formatted, isExpired, isExpiringSoon };
   }
 }

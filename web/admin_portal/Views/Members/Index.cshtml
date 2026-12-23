@@ -44,10 +44,10 @@
         Showing <strong id="lmMembersVisibleCount" class="lm-num">@Model.Members.Count</strong> of
         <strong class="lm-num">@Model.TotalCount</strong> members
     </div>
-    <span class="lm-badge lm-badge-warning">
+    <p class="lm-note">
         <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
         Shared API: only edit members created by your own group
-    </span>
+    </p>
 </div>
 
 <!-- Members Table -->
@@ -115,7 +115,7 @@
                             <td>
                                 @if (!string.IsNullOrWhiteSpace(member.Tier))
                                 {
-                                    <span class="lm-badge lm-badge-accent">@member.Tier</span>
+                                    <span class="lm-tag lm-tag-tier lm-tag-@member.Tier.Trim().ToLowerInvariant()">@member.Tier</span>
                                 }
                                 else
                                 {
@@ -130,15 +130,13 @@
                             <td>
                                 @if (isActive)
                                 {
-                                    <span class="lm-badge lm-badge-success">
-                                        <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                                    <span class="lm-tag lm-tag-active">
                                         Active
                                     </span>
                                 }
                                 else
                                 {
-                                    <span class="lm-badge lm-badge-muted">
-                                        <i class="bi bi-dash-circle-fill" aria-hidden="true"></i>
+                                    <span class="lm-tag lm-tag-inactive">
                                         Inactive
                                     </span>
                                 }

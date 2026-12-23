@@ -14,6 +14,7 @@ import { calculatePoints } from '../../core/pos-utils';
 import { ChaosService } from '../../whimsy/chaos.service';
 import { ImpMood } from '../../whimsy/imp.component';
 import { RecordSaleAndPointsResult, SelectedCustomer } from '../../models/pos.models';
+import { tierTag } from '../../whimsy/status-tag';
 
 @Component({
   selector: 'app-sale',
@@ -22,6 +23,7 @@ import { RecordSaleAndPointsResult, SelectedCustomer } from '../../models/pos.mo
   standalone: false,
 })
 export class SalePage implements OnDestroy {
+  readonly tierTag = tierTag; // Chooses the ribbon colour for the tier
   private readonly posState = inject(PosStateService);
   private readonly loyaltyApi = inject(LoyaltyApiService);
   private readonly router = inject(Router);

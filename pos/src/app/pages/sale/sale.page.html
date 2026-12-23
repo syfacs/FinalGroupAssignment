@@ -29,7 +29,7 @@
         </div>
         <div class="lm-ticket-bottom">
           <span>{{ activeCustomer.name || 'Customer' }}</span>
-          <span class="tier-pill">{{ activeCustomer.tier || 'Member' }}</span>
+          <span class="lm-tag" [ngClass]="tierTag(activeCustomer.tier)">{{ activeCustomer.tier || 'Member' }}</span>
         </div>
       </section>
 

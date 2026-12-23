@@ -61,7 +61,7 @@
         {{
           vouchers.length === 0
             ? 'Ask the cashier about available vouchers on your next visit.'
-            : 'Tap All above to view past expired vouchers.'
+            : 'Tap All above to view used and expired vouchers.'
         }}
       </p>
     </div>
@@ -85,9 +85,7 @@
             <span class="voucher-name">{{ voucher.name }}</span>
             <span class="voucher-expiry lm-num">Expires: {{ voucher.expiryDateText }}</span>
             <span
-              class="status-pill"
-              [class.is-expired]="voucher.isExpired"
-              [class.is-warning]="voucher.isExpiringSoon"
+              class="lm-tag" [ngClass]="statusTag(voucher.statusText)"
             >
               {{ voucher.statusText }}
             </span>
@@ -113,9 +111,7 @@
             <div class="stub-top-row">
               <span class="stub-brand">LoyalMan voucher</span>
               <span
-                class="status-pill"
-                [class.is-expired]="selectedVoucher.isExpired"
-                [class.is-warning]="selectedVoucher.isExpiringSoon"
+                class="lm-tag" [ngClass]="statusTag(selectedVoucher.statusText)"
               >
                 {{ selectedVoucher.statusText }}
               </span>

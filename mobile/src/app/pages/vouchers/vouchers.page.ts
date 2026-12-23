@@ -4,6 +4,7 @@ import { CustomerVoucher } from '../../core/models/voucher.model';
 import { AuthService } from '../../core/services/auth.service';
 import { VoucherService } from '../../core/services/voucher.service';
 import { ticketDropAnimation, ticketTearAnimation } from '../../core/utils/modal-animations';
+import { statusTag } from '../../whimsy/status-tag';
 
 @Component({
   selector: 'app-vouchers',
@@ -21,6 +22,9 @@ export class VouchersPage {
   isDetailOpen = false;
   enterAnimation = ticketDropAnimation;
   leaveAnimation = ticketTearAnimation;
+
+  // Chooses the status object drawn for each voucher (flag, firecracker, biscuit, tombstone...)
+  statusTag = statusTag;
 
   // Injects AuthService, VoucherService, ToastController, and ChangeDetectorRef
   constructor(
@@ -54,18 +58,18 @@ export class VouchersPage {
 
     const activeList: CustomerVoucher[] = [];
     for (const voucher of this.vouchers) {
-      if (!voucher.isExpired) {
+      if (!voucher.isExpired && !voucher.isUsed) {
         activeList.push(voucher);
       }
     }
     return activeList;
   }
 
-  // Counts how many vouchers are currently active (not expired)
+  // Counts how many vouchers are currently active (not used or expired)
   getActiveCount(): number {
     let count = 0;
     for (const voucher of this.vouchers) {
-      if (!voucher.isExpired) {
+      if (!voucher.isExpired && !voucher.isUsed) {
         count++;
       }
     }
@@ -74,8 +78,8 @@ export class VouchersPage {
 
   // Loads the customer's vouchers from the API using plain async/await
   async loadVouchers(refresherEvent?: any): Promise<void> {
-    const session = this.authService.getSession();
-    if (!session || !session.phoneNumber) {
+    const phoneNumber = this.authService.getPhoneNumber();
+    if (!phoneNumber) {
       if (refresherEvent) {
         refresherEvent.target.complete();
       }
@@ -88,7 +92,7 @@ export class VouchersPage {
     }
 
     try {
-      this.vouchers = await this.voucherService.getVouchersByPhone(session.phoneNumber);
+      this.vouchers = await this.voucherService.getVouchersByPhone(phoneNumber);
     } catch (err) {
       console.error('Failed to load vouchers:', err);
       await this.showToast('Could not load your vouchers right now.', 'danger');

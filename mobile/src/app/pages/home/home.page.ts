@@ -1,9 +1,11 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { ToastController } from '@ionic/angular/lazy';
 import * as QRCode from 'qrcode';
+import { CustomerSession } from '../../core/models/member.model';
 import { AuthService } from '../../core/services/auth.service';
 import { ChaosService } from '../../whimsy/chaos.service';
 import { ImpMood } from '../../whimsy/imp.component';
+import { tierTag } from '../../whimsy/status-tag';
 
 // Snacks the imp can be fed, and what it says while chewing
 const SNACKS = ['egg', 'chilli', 'puff', 'kuih', 'satay', 'nasi'];
@@ -26,8 +28,11 @@ export class HomePage {
   customerName = 'Customer';
   phoneNumber = '';
   points = 0;
+  tier = '';
+  hasLoaded = false; // True once the API has given us real points
   qrCodeDataUrl = '';
   isLoading = false;
+  tierTag = tierTag; // Chooses the ribbon colour for the tier
 
   // The imp on the ticket: its face, its speech bubble, and the snacks flying towards it
   impMood: ImpMood = 'idle';
@@ -44,20 +49,22 @@ export class HomePage {
     private chaos: ChaosService
   ) {}
 
-  // Runs every time the Home tab opens: loads saved info, builds QR code, and fetches latest points
+  // Runs every time the Home tab opens: shows the QR code, and fetches latest points
   ionViewWillEnter(): void {
-    const session = this.authService.getSession();
-    if (!session) {
-      return;
-    }
-
-    this.customerName = session.name;
-    this.phoneNumber = session.phoneNumber;
-    this.points = session.point;
+    this.phoneNumber = this.authService.getPhoneNumber();
+    this.showMember(this.authService.getMember());
     this.cdr.detectChanges();
 
-    this.generateQrCode(session.phoneNumber);
+    this.generateQrCode(this.phoneNumber);
     this.loadLatestPoints();
+  }
+
+  // Copies the API details onto the page; without details the page keeps its loading look
+  private showMember(member: CustomerSession | null): void {
+    this.hasLoaded = member !== null;
+    this.customerName = member?.name ?? 'Customer';
+    this.points = member?.point ?? 0;
+    this.tier = member?.tier ?? '';
   }
 
   // Throws the imp a snack: it chews, says something new, then calms down again
@@ -101,9 +108,8 @@ export class HomePage {
 
     try {
       const updated = await this.authService.fetchMemberDetails(this.phoneNumber);
-      const extraPoints = updated.point - this.points;
-      this.customerName = updated.name;
-      this.points = updated.point;
+      const extraPoints = this.hasLoaded ? updated.point - this.points : 0;
+      this.showMember(updated);
 
       // New points since last time: celebrate
       if (extraPoints > 0) {

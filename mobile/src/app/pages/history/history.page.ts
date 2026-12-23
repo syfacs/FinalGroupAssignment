@@ -98,8 +98,8 @@ export class HistoryPage {
 
   // Loads transaction history from the API using plain async/await and updates the screen
   async loadHistory(refresherEvent?: any): Promise<void> {
-    const session = this.authService.getSession();
-    if (!session || !session.phoneNumber) {
+    const phoneNumber = this.authService.getPhoneNumber();
+    if (!phoneNumber) {
       if (refresherEvent) {
         refresherEvent.target.complete();
       }
@@ -113,7 +113,7 @@ export class HistoryPage {
     }
 
     try {
-      this.transactions = await this.historyService.getHistoryByPhone(session.phoneNumber);
+      this.transactions = await this.historyService.getHistoryByPhone(phoneNumber);
     } catch (err) {
       console.error('Failed to load transaction history:', err);
       await this.showToast('Could not load transaction history.', 'danger');

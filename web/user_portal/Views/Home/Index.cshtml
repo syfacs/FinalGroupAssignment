@@ -24,7 +24,7 @@
             <div class="lm-imp is-peeking" data-mood="idle" data-lm-host><partial name="_ImpArt" model="true" /></div>
         </div>
         <section class="lm-ticket-card" aria-label="Points summary" data-lm-points="@Model.Points">
-            <span class="lm-ticket-tier">@(string.IsNullOrWhiteSpace(Model.Tier) ? "Loyalty Member" : Model.Tier)</span>
+            <span class="lm-tag lm-tag-tier lm-tag-@Model.Tier?.Trim().ToLowerInvariant()">@(string.IsNullOrWhiteSpace(Model.Tier) ? "Loyalty Member" : Model.Tier)</span>
             <h1 class="lm-ticket-caption">My points</h1>
             <div class="lm-points-value" data-lm-reels>@Model.Points.ToString("N0")</div>
 
@@ -136,9 +136,15 @@
     @foreach (var group in Model.RewardGroups)
     {
         var statusLower = group.Status.ToLowerInvariant();
-        var badgeClass = statusLower == "active"
-            ? "lm-status-active"
-            : (statusLower == "expired" ? "lm-status-expired" : "lm-status-other");
+        // Each status is drawn as its own little object (see .lm-tag in whimsy.css)
+        var tagClass = statusLower switch
+        {
+            "active" => "lm-tag-active",
+            "claimed" or "redeemed" or "used" => "lm-tag-claimed",
+            "expired" => "lm-tag-expired",
+            "inactive" => "lm-tag-inactive",
+            _ => "lm-tag-other"
+        };
 
         <div data-reward-group="@group.Status">
             <div class="lm-status-separator" data-reward-separator>
@@ -170,7 +176,7 @@
                         }
 
                         <div class="lm-reward-foot">
-                            <span class="lm-status-pill @badgeClass">@reward.Status</span>
+                            <span class="lm-tag @tagClass">@reward.Status</span>
                             @if (reward.ExpireDate.HasValue)
                             {
                                 <span class="lm-muted lm-tabular">

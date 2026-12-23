@@ -48,9 +48,8 @@
         Showing <strong id="lmPointRecordsVisibleCount" class="lm-num">@Model.Records.Count</strong> of
         <strong class="lm-num">@Model.TotalCount</strong> point records
     </div>
-    <span class="lm-badge lm-badge-accent lm-num">
-        <i class="bi bi-coin" aria-hidden="true"></i>
-        Total shown: <span id="lmPointRecordsVisiblePoints">+@Model.TotalPointsShown.ToString("0.##") pts</span>
+    <span class="lm-tag lm-tag-price">
+        Total shown:&nbsp;<span id="lmPointRecordsVisiblePoints">@Model.TotalPointsShown.ToString("+0.##;-0.##;0") pts</span>
     </span>
 </div>
 
@@ -115,9 +114,8 @@
                                 </div>
                             </td>
                             <td>
-                                <span class="lm-badge lm-badge-success lm-num">
-                                    <i class="bi bi-plus-circle-fill" aria-hidden="true"></i>
-                                    +@record.Point.ToString("0.##") pts
+                                <span class="lm-tag @(record.Point < 0 ? "lm-tag-claimed" : "lm-tag-gain")">
+                                    @record.Point.ToString("+0.##;-0.##;0") pts
                                 </span>
                             </td>
                             <td>

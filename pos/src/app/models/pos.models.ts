@@ -252,6 +252,24 @@ export interface RedeemVoucherResult {
   response: unknown;
 }
 
+export interface RedeemRewardInput {
+  reward: VoucherItem;
+  phoneNumber: string;
+  staffName: string;
+  staffPassword: string;
+}
+
+export interface RedeemRewardResult {
+  referenceNumber: string;
+  newTotalPoints: number;
+}
+
+// What a customer's reward QR code contains
+export interface RewardQr {
+  phoneNumber: string;
+  rewardId: string;
+}
+
 export interface SpendRecordApiResponse {
   Id?: number;
   SpendId?: string | null;

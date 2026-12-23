@@ -1,10 +1,3 @@
-.tier-pill {
-  padding: 5px 14px;
-  border-radius: 999px;
-  background: var(--lm-accent);
-  color: var(--lm-ink);
-}
-
 .form-card { padding: 20px 18px; display: flex; flex-direction: column; gap: 18px; }
 .lm-input.is-invalid { border-color: var(--lm-danger); }
 .field-error { margin: 6px 0 0; color: var(--lm-danger); font-weight: 700; }

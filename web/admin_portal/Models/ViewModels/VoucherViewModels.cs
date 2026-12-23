@@ -42,6 +42,24 @@ public class RewardsPageViewModel
         return "-";
     }
 
+    // Picks the status object (see .lm-tag in whimsy.css) for statuses other than Active and Expired.
+    public static string GetStatusTag(string? status)
+    {
+        string text = (status ?? string.Empty).Trim().ToLowerInvariant();
+
+        if (text == "claimed" || text == "redeemed" || text == "used")
+        {
+            return "lm-tag-claimed";
+        }
+
+        if (text == "" || text == "inactive")
+        {
+            return "lm-tag-inactive";
+        }
+
+        return "lm-tag-other";
+    }
+
     // Strips HTML tags from shared-API rich-text descriptions so table previews stay clean.
     public static string GetPlainDescription(string? rawDescription)
     {

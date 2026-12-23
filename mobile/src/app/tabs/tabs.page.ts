@@ -8,7 +8,7 @@ import { bloomTab } from '../whimsy/flower-wipe';
   standalone: false,
 })
 export class TabsPage {
-  // Hosts the 4 main customer bottom tabs: Home, Vouchers, History, and Profile
+  // Hosts the 5 main customer bottom tabs: Home, Vouchers, Rewards, History, and Profile
   constructor(private host: ElementRef<HTMLElement>) {}
 
   // Opens the newly chosen tab with the flower wipe

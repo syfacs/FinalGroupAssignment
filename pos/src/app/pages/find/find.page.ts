@@ -15,8 +15,10 @@ import {
 import { catchError, finalize, map, of, switchMap } from 'rxjs';
 import { LoyaltyApiService } from '../../core/loyalty-api.service';
 import { PosStateService } from '../../core/pos-state.service';
+import { parseRewardQr } from '../../core/pos-utils';
 import { QrScannerService } from '../../core/qr-scanner.service';
 import { ImpMood } from '../../whimsy/imp.component';
+import { tierTag } from '../../whimsy/status-tag';
 import { QrScanResult, SelectedCustomer } from '../../models/pos.models';
 
 @Component({
@@ -35,6 +37,8 @@ export class FindPage implements OnDestroy {
 
   readonly merchant$ = this.posState.merchant$;
   readonly selectedCustomer$ = this.posState.selectedCustomer$;
+
+  readonly tierTag = tierTag; // Chooses the ribbon colour for the tier
 
   phoneNumber = '';
   foundCustomer: SelectedCustomer | null = null;
@@ -111,7 +115,7 @@ export class FindPage implements OnDestroy {
           this.cdr.markForCheck();
           return;
         }
-        this.lookupScannedCustomer(result.phoneNumber);
+        this.lookupScannedCustomer(result);
       } catch (error: unknown) {
         this.isScanning = false;
         this.errorMessage =
@@ -240,6 +244,7 @@ export class FindPage implements OnDestroy {
   }
 
   selectCustomer(customer: SelectedCustomer): void {
+    this.posState.scannedRewardId = '';
     this.posState.setSelectedCustomer(customer);
     void this.router.navigateByUrl('/member/sale');
   }
@@ -289,10 +294,12 @@ export class FindPage implements OnDestroy {
     }
 
     this.phoneNumber = result.phoneNumber;
-    this.lookupScannedCustomer(result.phoneNumber);
+    this.lookupScannedCustomer(result);
   }
 
-  private lookupScannedCustomer(phone: string): void {
+  // Finds the scanned customer. A reward QR code goes straight to that reward for approval.
+  private lookupScannedCustomer(result: QrScanResult): void {
+    const rewardQr = parseRewardQr(result.rawValue);
     this.errorMessage = '';
     this.foundCustomer = null;
     this.isLookingUp = true;
@@ -300,7 +307,7 @@ export class FindPage implements OnDestroy {
     this.cdr.markForCheck();
 
     this.loyaltyApi
-      .scanMemberByPhone(phone)
+      .scanMemberByPhone(result.phoneNumber)
       .pipe(
         finalize(() => {
           this.isLookingUp = false;
@@ -312,6 +319,11 @@ export class FindPage implements OnDestroy {
         next: (customer) => {
           this.foundCustomer = customer;
           this.phoneNumber = customer.phoneNumber;
+          if (rewardQr) {
+            this.posState.setSelectedCustomer(customer);
+            this.posState.scannedRewardId = rewardQr.rewardId;
+            void this.router.navigateByUrl('/member/vouchers');
+          }
           this.cdr.markForCheck();
         },
         error: (error: unknown) => {

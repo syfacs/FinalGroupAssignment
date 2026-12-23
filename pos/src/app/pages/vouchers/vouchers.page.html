@@ -18,6 +18,23 @@
         <button type="button" class="lm-btn-primary" (click)="goToFind()">Find customer</button>
       </section>
     } @else {
+      <!-- Vouchers are given for free, rewards cost points -->
+      <div class="section-bar" role="group" aria-label="Choose a list">
+        <button type="button" [class.is-selected]="section() === 'vouchers'" [attr.aria-pressed]="section() === 'vouchers'" (click)="showSection('vouchers')">
+          <ion-icon name="ticket-outline" aria-hidden="true"></ion-icon> Vouchers
+        </button>
+        <button type="button" [class.is-selected]="section() === 'rewards'" [attr.aria-pressed]="section() === 'rewards'" (click)="showSection('rewards')">
+          <ion-icon name="gift-outline" aria-hidden="true"></ion-icon> Rewards
+        </button>
+      </div>
+
+      @if (section() === 'rewards' && isScannedRewardMissing() && !loadError()) {
+        <div class="lm-alert-danger" role="alert">
+          <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+          <span>The scanned reward is no longer available.</span>
+        </div>
+      }
+
       @if (successMessage()) {
         <div class="lm-alert-success" role="status" aria-live="polite">
           <span class="given-stamp lm-flower lm-slam" aria-hidden="true">Given!</span>
@@ -44,19 +61,20 @@
           <p class="lm-empty-copy">{{ loadError() }}</p>
           <button type="button" class="lm-btn-secondary" (click)="retryLoad()">Retry</button>
         </section>
-      } @else if (vouchers().length === 0) {
+      } @else if (visibleItems().length === 0) {
         <section class="lm-card lm-empty-state">
           <app-imp mood="sad" hat="visor"></app-imp>
-          <h2 class="lm-empty-title">No vouchers yet</h2>
-          <p class="lm-empty-copy">This customer has no vouchers or rewards available right now.</p>
+          <h2 class="lm-empty-title">No {{ section() }} yet</h2>
+          <p class="lm-empty-copy">There are no {{ section() }} for this customer right now.</p>
         </section>
       } @else {
         <div class="voucher-list">
-          @for (voucher of vouchers(); track voucherKey(voucher); let i = $index) {
+          @for (voucher of visibleItems(); track voucherKey(voucher); let i = $index) {
             @let expired = isExpired(voucher);
+            @let missing = missingPoints(voucher);
             @let busy = redeemingKey() === voucherKey(voucher);
 
-            <article class="lm-card voucher-card lm-deal" [class.is-expired]="expired" [style.--i]="i < 12 ? i : 12">
+            <article class="lm-card voucher-card lm-deal" [class.is-expired]="expired" [class.is-scanned]="voucher.rewardId === scannedRewardId()" [style.--i]="i < 12 ? i : 12">
               <div class="voucher-main">
                 <div class="lm-flower voucher-thumb" [class.is-reward]="isReward(voucher)">
                   @if (hasThumbnail(voucher)) {
@@ -75,10 +93,13 @@
                 </div>
 
                 <div class="voucher-body">
+                  @if (voucher.rewardId === scannedRewardId()) {
+                    <p class="scanned-note">The customer wants this one</p>
+                  }
                   <h3 class="voucher-name">{{ voucher.name }}</h3>
                   <div class="pill-row">
-                    <span class="type-pill">{{ voucher.type || 'Voucher' }}</span>
-                    <span class="lm-status-pill" [ngClass]="statusClass(voucher)">
+                    <span class="lm-tag lm-tag-price">{{ isReward(voucher) ? voucher.point + ' pts' : 'Voucher' }}</span>
+                    <span class="lm-tag" [ngClass]="statusTag(statusLabel(voucher))">
                       {{ statusLabel(voucher) }}
                     </span>
                   </div>
@@ -86,12 +107,12 @@
                     <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>
                     <span>Expires {{ formatExpiry(voucher.expireDate) }}</span>
                   </p>
-                  @if (voucher.point > 0 || voucher.shortTitle || voucher.description) {
+                  @if ((!isReward(voucher) && voucher.point > 0) || voucher.shortTitle || voucher.description) {
                     <p class="voucher-desc">
-                      @if (voucher.point > 0) {
+                      @if (!isReward(voucher) && voucher.point > 0) {
                         <span class="lm-reward-points lm-tabular">{{ voucher.point }} pts</span>
                       }
-                      @if (voucher.point > 0 && (voucher.shortTitle || voucher.description)) {
+                      @if (!isReward(voucher) && voucher.point > 0 && (voucher.shortTitle || voucher.description)) {
                         <span> · </span>
                       }
                       <span>{{ voucher.shortTitle || voucher.description }}</span>
@@ -104,7 +125,7 @@
                 <button
                   type="button"
                   class="lm-btn-secondary action-btn"
-                  [disabled]="expired || redeemingKey() !== null"
+                  [disabled]="expired || missing > 0 || redeemingKey() !== null"
                   [attr.aria-disabled]="expired ? 'true' : null"
                   (click)="confirmGiveVoucher(voucher)"
                 >
@@ -113,6 +134,10 @@
                     <span>Recording...</span>
                   } @else if (expired) {
                     <span>Expired</span>
+                  } @else if (missing > 0) {
+                    <span>Needs {{ missing }} more points</span>
+                  } @else if (isReward(voucher)) {
+                    <span>Redeem for {{ voucher.point }} points</span>
                   } @else {
                     <span>Give voucher</span>
                   }

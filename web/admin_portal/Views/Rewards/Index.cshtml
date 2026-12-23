@@ -72,10 +72,10 @@
             Showing <strong id="lmRewardsVisibleCount" class="lm-num">@Model.Rewards.Count</strong> of
             <strong class="lm-num">@Model.TotalRewardCount</strong> rewards
         </div>
-        <span class="lm-badge lm-badge-warning">
+        <p class="lm-note">
             <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
             Shared API: only edit or delete rewards created by your own group
-        </span>
+        </p>
     </div>
 
     <!-- Rewards Table -->
@@ -135,8 +135,7 @@
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="lm-badge lm-badge-accent lm-num">
-                                        <i class="bi bi-coin" aria-hidden="true"></i>
+                                    <span class="lm-tag lm-tag-price">
                                         @(reward.Point ?? 0) pts
                                     </span>
                                 </td>
@@ -148,22 +147,19 @@
                                 <td>
                                     @if (isExpired)
                                     {
-                                        <span class="lm-badge lm-badge-danger">
-                                            <i class="bi bi-clock-history" aria-hidden="true"></i>
+                                        <span class="lm-tag lm-tag-expired">
                                             Expired
                                         </span>
                                     }
                                     else if (isActive)
                                     {
-                                        <span class="lm-badge lm-badge-success">
-                                            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                                        <span class="lm-tag lm-tag-active">
                                             Active
                                         </span>
                                     }
                                     else
                                     {
-                                        <span class="lm-badge lm-badge-muted">
-                                            <i class="bi bi-dash-circle-fill" aria-hidden="true"></i>
+                                        <span class="lm-tag @RewardsPageViewModel.GetStatusTag(reward.Status)">
                                             @(string.IsNullOrWhiteSpace(reward.Status) ? "Inactive" : reward.Status)
                                         </span>
                                     }
@@ -243,10 +239,10 @@ else
             Showing <strong id="lmVouchersVisibleCount" class="lm-num">@Model.Vouchers.Count</strong> of
             <strong class="lm-num">@Model.TotalVoucherCount</strong> vouchers
         </div>
-        <span class="lm-badge lm-badge-warning">
+        <p class="lm-note">
             <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
             Shared API: only edit vouchers created by your own group
-        </span>
+        </p>
     </div>
 
     <!-- Vouchers Table -->
@@ -307,8 +303,7 @@ else
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="lm-badge lm-badge-accent lm-num">
-                                        <i class="bi bi-tag-fill" aria-hidden="true"></i>
+                                    <span class="lm-tag lm-tag-price">
                                         @discountText
                                     </span>
                                 </td>
@@ -320,22 +315,19 @@ else
                                 <td>
                                     @if (isExpired)
                                     {
-                                        <span class="lm-badge lm-badge-danger">
-                                            <i class="bi bi-clock-history" aria-hidden="true"></i>
+                                        <span class="lm-tag lm-tag-expired">
                                             Expired
                                         </span>
                                     }
                                     else if (isActive)
                                     {
-                                        <span class="lm-badge lm-badge-success">
-                                            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                                        <span class="lm-tag lm-tag-active">
                                             Active
                                         </span>
                                     }
                                     else
                                     {
-                                        <span class="lm-badge lm-badge-muted">
-                                            <i class="bi bi-dash-circle-fill" aria-hidden="true"></i>
+                                        <span class="lm-tag @RewardsPageViewModel.GetStatusTag(voucher.Status)">
                                             @(string.IsNullOrWhiteSpace(voucher.Status) ? "Inactive" : voucher.Status)
                                         </span>
                                     }

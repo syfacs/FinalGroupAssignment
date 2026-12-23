@@ -1,0 +1,198 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Rewards</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="loadRewards()" [disabled]="isLoading" aria-label="Refresh rewards">
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="lm-room-orange">
+  <app-backdrop slot="fixed" [rays]="true"></app-backdrop>
+
+  <!-- Pull-to-refresh to reload rewards and points -->
+  <ion-refresher slot="fixed" (ionRefresh)="loadRewards($event)">
+    <ion-refresher-content
+      pullingText="Pull to refresh rewards"
+      refreshingSpinner="crescent"
+    ></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="lm-page">
+    <!-- The imp runs the prize stall and guards the points -->
+    <div class="stall-top">
+      <app-imp [peeking]="true" hat="top" [mood]="points === null ? 'peek' : 'happy'"></app-imp>
+      <p class="lm-bubble" aria-live="polite">{{ getImpLine() }}</p>
+    </div>
+    <div class="stall-sign">
+      <span>Points to spend</span>
+      <strong class="lm-heading lm-num">
+        @if (points === null) {
+          <ion-spinner name="crescent" aria-label="Loading points"></ion-spinner>
+        } @else {
+          {{ points | number }}
+        }
+      </strong>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-box" *ngIf="isLoading && rewards.length === 0">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading rewards...</p>
+    </div>
+
+    <!-- Reward categories, only when there is more than one to choose from -->
+    <div class="category-bar" *ngIf="getCategories().length > 2">
+      <button
+        type="button"
+        class="filter-pill"
+        *ngFor="let name of getCategories()"
+        [class.is-selected]="category === name"
+        (click)="setCategory(name)"
+      >
+        {{ name }}
+      </button>
+    </div>
+
+    <!-- Empty State -->
+    <div class="lm-empty-state" *ngIf="!isLoading && rewards.length === 0">
+      <app-imp mood="sad"></app-imp>
+      <h3 class="empty-title">No rewards yet.</h3>
+      <p class="empty-subtitle">The shelf is empty. Check back after your next visit.</p>
+    </div>
+
+    <!-- The prize shelf: every reward stands on a plank with its price tag -->
+    <div class="prize-shelf">
+      <button
+        type="button"
+        class="prize lm-deal"
+        *ngFor="let reward of getDisplayedRewards(); let i = index"
+        [class.is-locked]="getMissingPoints(reward) > 0"
+        [style.--i]="i"
+        (click)="openReward(reward)"
+      >
+        <span class="prize-window">
+          @if (reward.imageUrl && !brokenImages[reward.id]) {
+            <img [src]="reward.imageUrl" alt="" (error)="brokenImages[reward.id] = true" />
+          } @else {
+            <svg class="prize-food" aria-hidden="true">
+              <use [attr.href]="'assets/whimsy/foods.svg#' + getFood(reward)"></use>
+            </svg>
+          }
+        </span>
+        <span class="prize-plank"></span>
+        <span class="prize-name">{{ reward.name }}</span>
+        <span
+          class="lm-tag"
+          [ngClass]="getMissingPoints(reward) > 0 ? 'lm-tag-price' : 'lm-tag-gain'"
+        >
+          {{ reward.points | number }} pts
+        </span>
+        @if (getMissingPoints(reward) > 0) {
+          <span class="prize-bar"><span [style.width.%]="getSavedPercent(reward)"></span></span>
+          <span class="prize-hint lm-num">{{ getMissingPoints(reward) | number }} to go</span>
+        } @else {
+          <span class="prize-hint">Yours if you want it</span>
+        }
+      </button>
+    </div>
+  </div>
+
+  <!-- Redeem ticket: details, then the cashier's QR code, then the receipt -->
+  <ion-modal
+    [isOpen]="isTicketOpen"
+    [backdropDismiss]="true"
+    [enterAnimation]="enterAnimation"
+    [leaveAnimation]="leaveAnimation"
+    (didDismiss)="forgetReward()"
+    class="lm-top-sheet-modal"
+  >
+    <ng-template>
+      <ion-content *ngIf="selectedReward as reward">
+        <div class="ticket-shell">
+          <div class="ticket-stub is-used">
+            <div class="stub-top-row">
+              <span class="stub-brand">LoyalMan reward</span>
+              <span class="lm-tag lm-tag-price">{{ reward.points | number }} pts</span>
+            </div>
+            <h2 class="stub-reward lm-heading">{{ reward.name }}</h2>
+          </div>
+
+          <div class="ticket-body" aria-live="polite">
+            @switch (step) {
+              @case ('details') {
+                <p class="detail-text">{{ reward.description }}</p>
+
+                <!-- The sum the customer agrees to -->
+                <div class="points-sum lm-num">
+                  <span>You have <strong>{{ points ?? 0 | number }}</strong></span>
+                  <span>This costs <strong>- {{ reward.points | number }}</strong></span>
+                  @if (getMissingPoints(reward) === 0) {
+                    <span class="sum-total">
+                      You keep <strong>{{ (points ?? 0) - reward.points | number }}</strong>
+                    </span>
+                  } @else {
+                    <span class="sum-total">
+                      Still missing <strong>{{ getMissingPoints(reward) | number }}</strong>
+                    </span>
+                  }
+                </div>
+
+                <p class="ticket-note">
+                  <ion-icon name="calendar-outline"></ion-icon>
+                  <span>Redeem before: {{ reward.expiryDateText }}</span>
+                </p>
+
+                <ion-button
+                  expand="block"
+                  class="lm-primary-btn"
+                  [disabled]="isPreparing || points === null || getMissingPoints(reward) > 0"
+                  (click)="startRedeem(reward)"
+                >
+                  @if (isPreparing) {
+                    <ion-spinner name="crescent" aria-label="Checking your points"></ion-spinner>
+                  } @else if (getMissingPoints(reward) > 0) {
+                    Not enough points yet
+                  } @else {
+                    Redeem for {{ reward.points | number }} points
+                  }
+                </ion-button>
+              }
+
+              @case ('code') {
+                <div class="redeem-qr">
+                  <img [src]="qrCodeDataUrl" alt="Reward QR code for the cashier" />
+                </div>
+                <h3 class="redeem-title">Show this to the cashier</h3>
+                <p class="redeem-text">Your points are spent only when the cashier approves it.</p>
+
+                @if (isWaiting) {
+                  <p class="redeem-wait">
+                    <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
+                    Waiting for the cashier...
+                  </p>
+                }
+                <button type="button" class="text-btn" (click)="closeTicket()">Close</button>
+              }
+
+              @case ('done') {
+                <div class="redeem-done">
+                  <app-imp mood="laugh" hat="top"></app-imp>
+                  <h3 class="redeem-title">Reward redeemed!</h3>
+                  <p class="redeem-text lm-num">
+                    {{ reward.points | number }} points spent. You have {{ points | number }} left.
+                  </p>
+                </div>
+                <ion-button expand="block" class="lm-primary-btn" (click)="closeTicket()">
+                  Enjoy it
+                </ion-button>
+              }
+            }
+          </div>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

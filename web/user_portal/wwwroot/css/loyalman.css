@@ -157,15 +157,6 @@ main.container {
 .lm-ticket-card::before { left: -4px; border-left: 0; border-radius: 0 32px 32px 0; }
 .lm-ticket-card::after { right: -4px; border-right: 0; border-radius: 32px 0 0 32px; }
 
-.lm-ticket-tier {
-    display: inline-block;
-    padding: 5px 16px;
-    border-radius: 999px;
-    background: var(--lm-accent);
-    color: var(--lm-ink);
-    font-weight: 800;
-}
-
 .lm-ticket-caption {
     margin: 12px 0 0;
     font: 800 1.1rem var(--lm-font-body);
@@ -437,10 +428,6 @@ main.container {
 .lm-reward-card.is-expired .lm-plate { filter: grayscale(1); }
 .lm-reward-card.is-expired .lm-reward-points { color: var(--lm-text-muted); }
 
-.lm-status-pill { padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 800; }
-.lm-status-active { background: var(--lm-success-wash); color: var(--lm-success); }
-.lm-status-expired { background: var(--lm-danger-wash); color: var(--lm-danger); }
-.lm-status-other { background: var(--lm-warning-wash); color: var(--lm-warning); }
 
 /* ------------------------------------------------- Alerts and empty states */
 .lm-alert-success,

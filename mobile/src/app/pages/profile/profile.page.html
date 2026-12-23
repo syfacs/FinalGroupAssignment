@@ -7,6 +7,17 @@
 <ion-content [fullscreen]="true" class="lm-room-purple">
   <app-backdrop slot="fixed" [rays]="true"></app-backdrop>
 
+  <div class="loading-box profile-loading" *ngIf="!member">
+    @if (hasFailed) {
+      <p>Could not load your profile right now.</p>
+      <ion-button class="lm-primary-btn" (click)="ionViewWillEnter()">Try again</ion-button>
+      <button type="button" class="logout-link" (click)="confirmLogout()">Log out</button>
+    } @else {
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading your profile...</p>
+    }
+  </div>
+
   <div class="lm-page" *ngIf="member">
     <!-- Customer initials in the middle of a slowly turning flower -->
     <div class="avatar lm-pop">
@@ -14,10 +25,33 @@
       <span class="avatar-initials lm-heading">{{ initials }}</span>
     </div>
     <h2 class="member-name">{{ member.name }}</h2>
-    <p class="points-pill lm-num">{{ member.point }} points</p>
+    <p class="profile-points">
+      <span class="lm-tag" [ngClass]="tierTag(member.tier)">{{ member.tier }}</span>
+      <span class="lm-tag lm-tag-price">{{ member.point | number }} points</span>
+    </p>
+
+    <!-- Tier stairs: the imp stands on the customer's tier, snacks wait on the higher ones -->
+    <section class="tier-card" *ngIf="getStep() >= 0" [attr.aria-label]="'Your tier: ' + member.tier">
+      <h3 class="tier-title">{{ getStep() === tiers.length - 1 ? 'Top of the stairs!' : 'Climb the stairs' }}</h3>
+      <ol class="tier-stairs">
+        @for (tier of tiers; track tier; let i = $index) {
+          <li [class]="'tier-step is-' + tier.toLowerCase()" [class.is-ahead]="i > getStep()" [style.--step]="i">
+            @if (i === getStep()) {
+              <app-imp [mood]="impMood === 'sad' ? 'sad' : 'happy'" [hat]="i === tiers.length - 1 ? 'top' : 'none'"></app-imp>
+            } @else if (i > getStep()) {
+              <svg class="tier-snack" aria-hidden="true">
+                <use [attr.href]="'assets/whimsy/foods.svg#' + ['egg', 'puff', 'ketupat', 'coin'][i]"></use>
+              </svg>
+            }
+            <span class="tier-block">{{ tier }}</span>
+          </li>
+        }
+      </ol>
+      <p class="tier-note">The restaurant decides who climbs. Bribing the imp does not help.</p>
+    </section>
 
     <!-- Member Details Card -->
-    <div class="imp-perch"><app-imp [peeking]="true" [mood]="impMood"></app-imp></div>
+    <div class="imp-perch" *ngIf="getStep() < 0"><app-imp [peeking]="true" [mood]="impMood"></app-imp></div>
     <div class="lm-card details-card">
       <div class="info-row">
         <ion-icon name="mail-outline"></ion-icon>

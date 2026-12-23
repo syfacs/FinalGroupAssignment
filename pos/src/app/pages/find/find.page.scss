@@ -98,23 +98,6 @@ button.lm-card,
   font-size: 1.6rem;
 }
 
-.lm-tier,
-.lm-pts {
-  border-radius: 999px;
-  padding: 5px 12px;
-  font-weight: 800;
-  font-size: 0.9rem;
-}
-
-.lm-tier {
-  background: var(--lm-plum);
-  color: var(--lm-accent);
-}
-
-.lm-pts {
-  background: var(--lm-accent);
-}
-
 .lm-cust-bot {
   padding-top: 14px;
   border-top: 4px dashed var(--lm-ink);

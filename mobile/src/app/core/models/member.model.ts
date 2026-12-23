@@ -39,11 +39,12 @@ export interface MemberDetails {
   Status?: string;
 }
 
-// Clean logged-in customer object saved in localStorage
+// Clean logged-in customer object, always loaded from the API
 export interface CustomerSession {
   phoneNumber: string;
   name: string;
   email: string;
   birthDate: string;
+  tier: string;
   point: number;
 }

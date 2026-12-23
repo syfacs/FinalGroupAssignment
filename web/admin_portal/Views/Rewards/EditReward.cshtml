@@ -72,11 +72,11 @@
                 <div class="form-control d-flex align-items-center" style="background-color: var(--lm-surface-muted);">
                     @if (Model.ExpireDate.Date < DateTime.Today || string.Equals(Model.Status, "Expired", StringComparison.OrdinalIgnoreCase))
                     {
-                        <span class="lm-badge lm-badge-danger">Expired</span>
+                        <span class="lm-tag lm-tag-expired">Expired</span>
                     }
                     else
                     {
-                        <span class="lm-badge lm-badge-success">Active</span>
+                        <span class="lm-tag lm-tag-active">Active</span>
                     }
                 </div>
                 <small style="color: var(--lm-text-muted);">

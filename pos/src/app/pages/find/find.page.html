@@ -140,12 +140,12 @@
             <div class="lm-muted lm-tabular">{{ customer.phoneNumber }}</div>
           </div>
           @if (customer.tier) {
-            <span class="lm-tier">{{ customer.tier }}</span>
+            <span class="lm-tag" [ngClass]="tierTag(customer.tier)">{{ customer.tier }}</span>
           }
         </div>
 
         <div class="lm-row ion-justify-content-between lm-cust-bot">
-          <span class="lm-pts lm-tabular">
+          <span class="lm-tag lm-tag-price">
             @if (customer.point !== null) {
               {{ customer.point | number: '1.0-0' }} pts
             } @else {

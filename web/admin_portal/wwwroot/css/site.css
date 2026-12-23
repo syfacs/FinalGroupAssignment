@@ -215,16 +215,6 @@ h4,
   gap: 10px;
 }
 
-.lm-admin-pill {
-  font-family: var(--lm-font-body);
-  font-size: 0.8rem;
-  font-weight: 800;
-  background-color: var(--lm-accent);
-  color: var(--lm-ink);
-  padding: 3px 10px;
-  border-radius: 999px;
-}
-
 /* Right Main Panel */
 .lm-main {
   flex: 1;
@@ -548,45 +538,29 @@ tr:nth-child(5n + 5) .lm-avatar { --petal: #ff9a4a; }
 tr:hover .lm-avatar::before,
 tr:hover .lm-avatar::after { animation: lm-spin 2.4s linear infinite; }
 
-/* Status & Points Badges */
-.lm-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  font-weight: 800;
+/* Yellow sticky note for the shared API warning (status objects live in whimsy.css) */
+.lm-note {
+  position: relative;
+  margin: 8px 0 0;
+  padding: 12px 18px 10px;
+  background: #ffe27a;
+  border: 3px solid var(--lm-ink);
+  border-radius: 4px 4px 26px 4px;
+  font-weight: 700;
+  rotate: -1deg;
 }
 
-/* Points and prices never break onto two lines */
-.lm-badge.lm-num {
-  white-space: nowrap;
-}
-
-.lm-badge-success {
-  background-color: var(--lm-success-wash);
-  color: var(--lm-success);
-}
-
-.lm-badge-muted {
-  background-color: var(--lm-surface-muted);
-  color: var(--lm-text-muted);
-}
-
-.lm-badge-accent {
-  background-color: var(--lm-accent-wash);
-  color: var(--lm-ink);
-}
-
-.lm-badge-warning {
-  background-color: var(--lm-warning-wash);
-  color: var(--lm-warning);
-}
-
-.lm-badge-danger {
-  background-color: var(--lm-danger-wash);
-  color: var(--lm-danger);
+/* The strip of tape holding the note up */
+.lm-note::before {
+  content: '';
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 62px;
+  height: 18px;
+  background: #ffb3d6;
+  border: 2.5px solid var(--lm-ink);
+  rotate: 3deg;
 }
 
 /* Empty state box */

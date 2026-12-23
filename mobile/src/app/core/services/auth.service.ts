@@ -8,16 +8,21 @@ import {
   RegisterFormInput,
   RegisterMemberRequest,
 } from '../models/member.model';
+import { getTierName } from '../utils/tiers';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
-  // Key used to save the logged-in customer in browser localStorage
-  private readonly sessionStorageKey = 'loyalman_customer_session';
+  // Only the phone number is kept on the device, so the app remembers who is logged in.
+  // Name, points and tier always come from the API and only live in memory.
+  private readonly phoneStorageKey = 'loyalman_customer_phone';
+  private member: CustomerSession | null = null;
 
   // Injects HttpClient (JwtInterceptor automatically attaches the Bearer token)
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) {
+    localStorage.removeItem('loyalman_customer_session'); // Older versions saved the whole profile here
+  }
 
   // Registers a new customer via POST /api/MemberLogin/RegisterMember
   async register(input: RegisterFormInput): Promise<any> {
@@ -37,7 +42,7 @@ export class AuthService {
     return await firstValueFrom(this.http.post<any>(url, body));
   }
 
-  // Logs in a customer with email & password and saves their session to localStorage
+  // Logs in a customer with email & password and remembers their phone number
   async login(email: string, password: string): Promise<CustomerSession> {
     const url = `${environment.apiBaseUrl}/api/MemberLogin/CheckEmailPassword`;
     const body: EmailLoginRequest = {
@@ -52,56 +57,46 @@ export class AuthService {
       throw new Error('Invalid email or password');
     }
 
-    this.saveSession(session);
+    localStorage.setItem(this.phoneStorageKey, session.phoneNumber);
     return session;
   }
 
-  // Gets the latest customer name & points from the API and updates localStorage
+  // Gets the latest customer name, tier & points from the API
   async fetchMemberDetails(phoneNumber: string): Promise<CustomerSession> {
     const url = `${environment.apiBaseUrl}/api/MemberDetails/GetMemberDetails`;
     const response = await firstValueFrom(
       this.http.post<any>(url, { PhoneNumber: phoneNumber })
     );
 
-    const current = this.getSession();
-    const updated = this.parseMemberResponse(response, current?.email || '');
+    const updated = this.parseMemberResponse(response, '');
 
     if (!updated) {
       throw new Error('Could not load member details');
     }
 
-    this.saveSession(updated);
+    this.member = updated;
     return updated;
   }
 
-  // Saves the customer session as JSON in browser localStorage
-  saveSession(session: CustomerSession): void {
-    localStorage.setItem(this.sessionStorageKey, JSON.stringify(session));
+  // Returns the last details loaded from the API, or null if nothing was loaded yet
+  getMember(): CustomerSession | null {
+    return this.member;
   }
 
-  // Reads the saved customer session from localStorage, or returns null if logged out
-  getSession(): CustomerSession | null {
-    const saved = localStorage.getItem(this.sessionStorageKey);
-    if (!saved) {
-      return null;
-    }
-
-    try {
-      return JSON.parse(saved) as CustomerSession;
-    } catch {
-      return null;
-    }
+  // Returns the phone number of the logged-in customer, or '' if logged out
+  getPhoneNumber(): string {
+    return localStorage.getItem(this.phoneStorageKey) || '';
   }
 
-  // Returns true if a logged-in customer session with a phone number exists
+  // Returns true if a customer is logged in on this device
   isLoggedIn(): boolean {
-    const session = this.getSession();
-    return Boolean(session && session.phoneNumber);
+    return this.getPhoneNumber() !== '';
   }
 
-  // Removes the customer session from localStorage on log out
+  // Forgets the customer on log out
   logout(): void {
-    localStorage.removeItem(this.sessionStorageKey);
+    this.member = null;
+    localStorage.removeItem(this.phoneStorageKey);
   }
 
   // Converts the API member response into a clean CustomerSession object
@@ -125,6 +120,7 @@ export class AuthService {
       name: String(record.Name || record.name || 'Customer'),
       email: String(record.Email || record.email || fallbackEmail),
       birthDate: String(record.BirthDate || record.birthDate || record.Birthday || ''),
+      tier: getTierName(record.Tier || record.tier),
       point: Number(record.Point ?? record.point ?? 0) || 0,
     };
   }

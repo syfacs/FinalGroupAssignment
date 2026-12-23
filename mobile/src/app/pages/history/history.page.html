@@ -109,7 +109,7 @@
           <div class="ticket-stub" [class.is-used]="selectedTransaction.points < 0">
             <div class="stub-top-row">
               <span class="stub-brand">LoyalMan receipt</span>
-              <span class="status-pill" [class.is-expired]="selectedTransaction.points < 0">
+              <span class="lm-tag" [ngClass]="selectedTransaction.points < 0 ? 'lm-tag-claimed' : 'lm-tag-gain'">
                 {{ selectedTransaction.typeText }}
               </span>
             </div>

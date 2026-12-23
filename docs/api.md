@@ -79,6 +79,19 @@ The JWT token authorizes the **app** to call the API. Customer and merchant logi
 | M3 | Profile & points | `POST /api/MemberDetails/GetMemberDetails` | JSON `{ PhoneNumber }` |
 | M5 | Transaction history | `POST /api/History/GetAllRecordByPhoneNumber` | JSON `{ PhoneNumber }` |
 | M6 | Customer's vouchers | `POST /api/MemberVoucher/GetVoucherByPhone` | JSON `{ PhoneNumber }` |
+| M7 | Member tier | `POST /api/MemberDetails/GetMemberDetails` | `Tier` in the response (set in the Admin Portal; the API has no tier rules or thresholds) |
+| M8 | Rewards list | `GET /api/MemberReward/GetRewards` | None |
+
+### Redeeming a reward with points (Mobile App + POS)
+
+The API has no redeem endpoint for customers. The only one, `ScanReward`, needs the merchant ID and a staff password, which must never be inside the customer's app. So both apps work together:
+
+1. **Mobile App**: the customer taps `Redeem`. The app checks the balance and shows a QR code with `LOYALMAN-REWARD|<phone>|<RewardId>`.
+2. **POS**: the cashier scans it, and staff approve it with their name and password.
+3. **POS**: calls `ScanReward`, then reads the balance again. If the points were not taken, it takes the difference with a negative `AssignPoint`.
+4. **Mobile App**: reads the balance every 4 seconds while the QR code is open, and shows `Reward redeemed!` once the points are gone.
+
+> Not confirmed on the live API yet: whether `ScanReward` takes the points itself, and whether `AssignPoint` accepts a negative `Point`. Try it once with your own group's test member.
 
 ---
 
@@ -113,5 +126,6 @@ The JWT token authorizes the **app** to call the API. Customer and merchant logi
   - `MemberEditProfile` uses `UserName` and `Birthday`, while `MemberDetails` uses `Name` and `BirthDate`.
   - `ScanReward` uses underscored keys: `Reward_Id`, `Merchant_Id`.
   - `RegisterMember` / `Member` has typo `EmailSubcribe` (missing `s`).
+- **`Type` on vouchers and rewards**: Both share one table. `Type` is a plain string, `"Voucher"` or `"Reward"`. `CreateVoucher` leaves it empty, so fall back to `Category`. `GetAllRewards` returns both kinds.
 - **`DeleteReward`** accepts `id` as a **query parameter**, not a JSON body.
 - **Duplicate case-insensitive schema names**: Swagger contains both `Phonenumberparam` and `PhoneNumberParam` — case-insensitive JSON parsers (like PowerShell 5.1 `ConvertFrom-Json`) fail on the raw spec.

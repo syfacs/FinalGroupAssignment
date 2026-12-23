@@ -20,6 +20,13 @@ const routes: Routes = [
           ),
       },
       {
+        path: 'rewards',
+        loadChildren: () =>
+          import('../pages/rewards/rewards.module').then(
+            (m) => m.RewardsPageModule
+          ),
+      },
+      {
         path: 'history',
         loadChildren: () =>
           import('../pages/history/history.module').then(

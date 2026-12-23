@@ -112,12 +112,11 @@
   text-align: left;
 }
 
-.rate-hint {
-  white-space: nowrap;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: var(--lm-accent);
-  color: var(--lm-ink);
+.tier-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
 }
 
 .refresh-cue {

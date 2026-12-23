@@ -253,26 +253,6 @@ h3,
   font-size: 13px;
 }
 
-.status-pill {
-  display: inline-block;
-  font-size: 12px;
-  font-weight: 800;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--lm-success-wash);
-  color: var(--lm-success);
-}
-
-.status-pill.is-warning {
-  background: var(--lm-warning-wash);
-  color: var(--lm-warning);
-}
-
-.status-pill.is-expired {
-  background: var(--lm-danger-wash);
-  color: var(--lm-danger);
-}
-
 /* ----------------- Ticket that drops in on two strings (voucher and receipt) */
 ion-modal.lm-top-sheet-modal {
   --width: 100%;

@@ -18,6 +18,9 @@ export class PosStateService {
     this.readStorage('local', STAFF_NAME_STORAGE_KEY) ?? ''
   );
 
+  // Reward from the last scanned reward QR code, waiting for staff to approve it
+  scannedRewardId = '';
+
   readonly merchant$ = this.merchantSubject.asObservable();
   readonly selectedCustomer$ = this.customerSubject.asObservable();
   readonly staffName$ = this.staffNameSubject.asObservable();
@@ -73,6 +76,7 @@ export class PosStateService {
   }
 
   clearSelectedCustomer(): void {
+    this.scannedRewardId = '';
     this.customerSubject.next(null);
     this.removeStorage('session', CUSTOMER_STORAGE_KEY);
   }
@@ -83,6 +87,7 @@ export class PosStateService {
   }
 
   logout(): void {
+    this.scannedRewardId = '';
     this.merchantSubject.next(null);
     this.customerSubject.next(null);
     this.staffNameSubject.next('');

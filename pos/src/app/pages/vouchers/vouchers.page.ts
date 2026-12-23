@@ -8,11 +8,12 @@ import {
   giftOutline,
   ticketOutline,
 } from 'ionicons/icons';
-import { Subscription, finalize } from 'rxjs';
+import { Subscription, finalize, firstValueFrom, forkJoin } from 'rxjs';
 import { LoyaltyApiService } from '../../core/loyalty-api.service';
 import { PosStateService } from '../../core/pos-state.service';
 import { isVoucherExpired, parseApiDate } from '../../core/pos-utils';
 import { ChaosService } from '../../whimsy/chaos.service';
+import { statusTag } from '../../whimsy/status-tag';
 import { SelectedCustomer, VoucherItem } from '../../models/pos.models';
 
 const DATE_FORMAT = new Intl.DateTimeFormat('en-MY', {
@@ -41,6 +42,9 @@ export class VouchersPage implements OnDestroy {
 
   readonly customer = signal<SelectedCustomer | null>(this.posState.selectedCustomer);
   readonly vouchers = signal<VoucherItem[]>([]);
+  readonly rewards = signal<VoucherItem[]>([]);
+  readonly section = signal<'vouchers' | 'rewards'>('vouchers');
+  readonly scannedRewardId = signal('');
   readonly loading = signal(false);
   readonly loadError = signal('');
   readonly actionError = signal('');
@@ -69,9 +73,52 @@ export class VouchersPage implements OnDestroy {
 
   ionViewWillEnter(): void {
     const active = this.customer();
-    if (active) {
-      this.loadVouchers(active.phoneNumber, this.vouchers().length === 0);
+    if (!active) {
+      return;
     }
+
+    // A reward QR code was scanned: open the Rewards list with that reward on top
+    if (this.posState.scannedRewardId) {
+      this.successMessage.set('');
+      this.actionError.set('');
+      this.scannedRewardId.set(this.posState.scannedRewardId);
+      this.posState.scannedRewardId = '';
+      this.section.set('rewards');
+    }
+
+    this.loadVouchers(active.phoneNumber, this.vouchers().length === 0);
+    void this.refreshPoints(active.phoneNumber);
+  }
+
+  // Switches between the customer's vouchers and the rewards that cost points
+  showSection(section: 'vouchers' | 'rewards'): void {
+    this.section.set(section);
+    this.actionError.set('');
+    this.successMessage.set('');
+  }
+
+  // Returns the list of the chosen section; a scanned reward always comes first
+  visibleItems(): VoucherItem[] {
+    if (this.section() === 'vouchers') {
+      return this.vouchers();
+    }
+    const scanned = this.rewards().filter((item) => item.rewardId === this.scannedRewardId());
+    const others = this.rewards().filter((item) => item.rewardId !== this.scannedRewardId());
+    return [...scanned, ...others];
+  }
+
+  // Returns true when a reward QR code was scanned but that reward is not on the list
+  isScannedRewardMissing(): boolean {
+    const id = this.scannedRewardId();
+    return id !== '' && !this.loading() && !this.rewards().some((item) => item.rewardId === id);
+  }
+
+  // Returns how many points the customer still needs for a reward (vouchers cost nothing here)
+  missingPoints(item: VoucherItem): number {
+    if (!this.isReward(item)) {
+      return 0;
+    }
+    return Math.max(0, item.point - (this.customer()?.point ?? 0));
   }
 
   ngOnDestroy(): void {
@@ -113,16 +160,8 @@ export class VouchersPage implements OnDestroy {
     return voucher.status.trim() || 'Active';
   }
 
-  statusClass(voucher: VoucherItem): string {
-    if (this.isExpired(voucher)) {
-      return 'lm-status-expired';
-    }
-    const normalized = voucher.status.trim().toLowerCase();
-    if (!normalized || normalized === 'active' || normalized === 'available' || normalized === 'valid') {
-      return 'lm-status-active';
-    }
-    return 'lm-status-other';
-  }
+  // Chooses the status object drawn for each voucher (flag, biscuit, tombstone...)
+  readonly statusTag = statusTag;
 
   formatExpiry(expireDate: string): string {
     const parsed = parseApiDate(expireDate);
@@ -162,11 +201,14 @@ export class VouchersPage implements OnDestroy {
 
     this.actionError.set('');
     const customerLabel = active.name || active.phoneNumber;
-    const baseMessage = `Record "${voucher.name}" for ${customerLabel}?`;
+    const isReward = this.isReward(voucher);
+    const baseMessage = isReward
+      ? `Spend ${voucher.point} points of ${customerLabel} on "${voucher.name}"?`
+      : `Record "${voucher.name}" for ${customerLabel}?`;
     let alertEl: HTMLIonAlertElement | undefined;
 
     alertEl = await this.alertCtrl.create({
-      header: 'Give voucher',
+      header: isReward ? 'Redeem reward' : 'Give voucher',
       message: baseMessage,
       inputs: [
         {
@@ -196,7 +238,11 @@ export class VouchersPage implements OnDestroy {
               }
               return false;
             }
-            this.submitRedemption(active.phoneNumber, voucher, staffName, staffPassword);
+            if (isReward) {
+              void this.submitReward(active.phoneNumber, voucher, staffName, staffPassword);
+            } else {
+              this.submitRedemption(active.phoneNumber, voucher, staffName, staffPassword);
+            }
             return true;
           },
         },
@@ -208,6 +254,54 @@ export class VouchersPage implements OnDestroy {
 
   goToFind(): void {
     void this.router.navigateByUrl('/find');
+  }
+
+  // Spends the customer's points on a reward and shows the balance the API returns
+  private async submitReward(
+    phoneNumber: string,
+    reward: VoucherItem,
+    staffName: string,
+    staffPassword: string
+  ): Promise<void> {
+    this.redeemingKey.set(this.voucherKey(reward));
+    this.actionError.set('');
+    this.successMessage.set('');
+
+    try {
+      const result = await this.loyaltyApi.redeemReward({
+        reward,
+        phoneNumber,
+        staffName,
+        staffPassword,
+      });
+      this.posState.setStaffName(staffName);
+      this.posState.updateSelectedCustomerPoints(result.newTotalPoints);
+      this.scannedRewardId.set('');
+      this.successMessage.set(
+        `${reward.name} redeemed. ${reward.point} points spent, ${result.newTotalPoints} left (Ref: ${result.referenceNumber}).`
+      );
+      this.chaos.party();
+      void this.presentToast(`${reward.point} points spent`, 'success');
+    } catch (err) {
+      this.actionError.set(
+        err instanceof Error && err.message ? err.message : 'Unable to redeem reward.'
+      );
+      void this.refreshPoints(phoneNumber);
+    } finally {
+      this.redeemingKey.set(null);
+    }
+  }
+
+  // Reads the latest balance from the API so "not enough points" is always right
+  private async refreshPoints(phoneNumber: string): Promise<void> {
+    try {
+      const details = await firstValueFrom(this.loyaltyApi.getMemberDetails(phoneNumber));
+      if (details.point !== null && this.customer()?.phoneNumber === phoneNumber) {
+        this.posState.updateSelectedCustomerPoints(details.point);
+      }
+    } catch (err) {
+      console.error('Could not refresh the customer points:', err);
+    }
   }
 
   private submitRedemption(
@@ -259,8 +353,7 @@ export class VouchersPage implements OnDestroy {
     }
     this.loadError.set('');
 
-    this.loyaltyApi
-      .getVouchersByPhone(phoneNumber)
+    forkJoin([this.loyaltyApi.getVouchersByPhone(phoneNumber), this.loyaltyApi.getRewards()])
       .pipe(
         finalize(() => {
           if (requestId === this.loadRequestId) {
@@ -270,9 +363,10 @@ export class VouchersPage implements OnDestroy {
         })
       )
       .subscribe({
-        next: (items) => {
+        next: ([vouchers, rewards]) => {
           if (requestId === this.loadRequestId) {
-            this.vouchers.set(items);
+            this.vouchers.set(vouchers.filter((item) => !this.isReward(item)));
+            this.rewards.set(rewards);
           }
         },
         error: (err: unknown) => {
@@ -288,6 +382,9 @@ export class VouchersPage implements OnDestroy {
   private resetState(): void {
     this.loadRequestId++;
     this.vouchers.set([]);
+    this.rewards.set([]);
+    this.section.set('vouchers');
+    this.scannedRewardId.set('');
     this.loading.set(false);
     this.loadError.set('');
     this.actionError.set('');

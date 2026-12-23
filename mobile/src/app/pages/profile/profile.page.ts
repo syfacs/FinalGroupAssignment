@@ -3,7 +3,9 @@ import { Router } from '@angular/router';
 import { AlertController, ToastController } from '@ionic/angular/lazy';
 import { CustomerSession } from '../../core/models/member.model';
 import { AuthService } from '../../core/services/auth.service';
+import { TIERS, getTierStep } from '../../core/utils/tiers';
 import { ImpMood } from '../../whimsy/imp.component';
+import { tierTag } from '../../whimsy/status-tag';
 
 @Component({
   selector: 'app-profile',
@@ -15,6 +17,9 @@ export class ProfilePage {
   member: CustomerSession | null = null;
   initials = 'LM';
   impMood: ImpMood = 'idle';
+  hasFailed = false; // True when no profile could be loaded at all
+  tiers = TIERS;
+  tierTag = tierTag; // Chooses the ribbon colour for each tier
 
   // Injects AuthService, Router, AlertController, ToastController, and ChangeDetectorRef
   constructor(
@@ -25,24 +30,31 @@ export class ProfilePage {
     private cdr: ChangeDetectorRef
   ) {}
 
-  // Loads saved customer profile immediately and refreshes latest points from the API
+  // Shows the last loaded profile at once, then gets the latest one from the API
   async ionViewWillEnter(): Promise<void> {
-    this.member = this.authService.getSession();
+    this.member = this.authService.getMember();
     this.initials = this.getInitials(this.member?.name || 'Customer');
     this.cdr.detectChanges();
 
-    if (!this.member?.phoneNumber) {
+    const phoneNumber = this.authService.getPhoneNumber();
+    if (!phoneNumber) {
       return;
     }
 
-    // Silently refresh latest profile details so points stay accurate even if Profile opens first
     try {
-      this.member = await this.authService.fetchMemberDetails(this.member.phoneNumber);
+      this.member = await this.authService.fetchMemberDetails(phoneNumber);
       this.initials = this.getInitials(this.member.name);
       this.cdr.detectChanges();
     } catch (err) {
       console.error('Could not refresh profile details:', err);
+      this.hasFailed = this.member === null;
+      this.cdr.detectChanges();
     }
+  }
+
+  // Returns the stair the customer stands on (0 = Bronze), or -1 if the tier is not on the stairs
+  getStep(): number {
+    return getTierStep(this.member?.tier ?? '');
   }
 
   // Returns 1 to 2 uppercase initials from the customer's name for the avatar badge
@@ -87,7 +99,7 @@ export class ProfilePage {
     this.cdr.detectChanges();
   }
 
-  // Clears the customer session from localStorage and returns to the Login screen
+  // Forgets the customer on this device and returns to the Login screen
   private async performLogout(): Promise<void> {
     this.authService.logout();
 
