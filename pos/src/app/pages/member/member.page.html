@@ -1,4 +1,4 @@
-<ion-header>
+<ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-buttons slot="start">
       <ion-button
@@ -31,8 +31,8 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-tabs class="member-tabs">
-  <ion-tab-bar slot="bottom" class="lm-tab-bar">
+<ion-tabs class="member-tabs" (ionTabsDidChange)="onTabChange()">
+  <ion-tab-bar slot="bottom">
     <ion-tab-button tab="sale">
       <ion-icon name="card-outline" aria-hidden="true"></ion-icon>
       <ion-label>Sale &amp; Points</ion-label>

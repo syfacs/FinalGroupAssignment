@@ -14,12 +14,14 @@
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
 
-/* LoyalMan light theme defaults (dark.system.css intentionally omitted) */
+/* ============================================================================
+ * LoyalMan styles used by more than one POS page. The circus basics (colours, imp,
+ * backdrop, awnings, Ionic parts) live in theme/whimsy.css and theme/ionic-whimsy.css.
+ * ============================================================================ */
 html,
 body {
-  background-color: var(--lm-bg);
   color: var(--lm-ink);
-  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--lm-font-body);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -28,8 +30,8 @@ h2,
 h3,
 h4,
 .lm-display {
-  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
-  letter-spacing: -0.02em;
+  font-family: var(--lm-font-display);
+  font-weight: 400;
 }
 
 .lm-tabular {
@@ -40,442 +42,382 @@ h4,
   color: var(--lm-text-muted);
 }
 
-/* Header / Toolbar */
-ion-toolbar {
-  --background: var(--lm-ink);
-  --color: #FFFFFF;
-  --border-color: var(--lm-ink);
-  --min-height: 56px;
-}
-
-ion-toolbar ion-title {
-  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-ion-content {
-  --background: var(--lm-bg);
-  --color: var(--lm-ink);
-}
-
-.lm-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  color: var(--lm-ink);
-  font-family: "Bricolage Grotesque", sans-serif;
-  font-weight: 800;
-  font-size: 1.25rem;
-  text-decoration: none;
-}
-
-.lm-brand-mark {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background-color: var(--lm-primary);
-  color: #FFFFFF;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 0 var(--lm-primary-lip);
-  flex-shrink: 0;
-}
-
-/* Surfaces & Cards */
-.lm-card {
-  background-color: var(--lm-surface);
-  border: 1px solid var(--lm-border);
-  border-radius: 14px;
-}
-
-.lm-card-header {
-  padding: 1rem 1.15rem;
-  border-bottom: 1px solid var(--lm-border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-/* Points Hero Ticket Card */
-.lm-ticket-card {
-  background-color: var(--lm-ink);
-  color: #FFFFFF;
-  border-radius: 14px;
-  border: 1px solid var(--lm-ink);
-  overflow: hidden;
+/* Page column: leaves room under the awning at the top */
+.lm-page {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 48px 16px 40px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  gap: 20px;
 }
 
-.lm-ticket-top {
-  padding: 1.25rem 1.25rem 1rem;
+/* Cream paper card with a thick ink edge */
+.lm-card {
+  background: var(--lm-surface);
+  border: 3px solid var(--lm-ink);
+  border-radius: 24px;
+  box-shadow: 0 6px 0 var(--lm-ink);
 }
 
-.lm-ticket-accent-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  background-color: rgba(217, 138, 31, 0.18);
-  color: #F6C36E;
-  border: 1px solid rgba(217, 138, 31, 0.35);
-  padding: 0.28rem 0.65rem;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+/* The imp hangs over the top edge of the card right after it */
+.lm-perch {
+  position: relative;
+  z-index: 2;
+  height: 112px;
+  margin-bottom: -20px;
+  text-align: center;
+}
+
+.lm-perch .lm-imp {
+  width: 152px;
+}
+
+/* ------------------------------------------------------ Points ticket */
+.lm-ticket-card {
+  position: relative;
+  padding: 20px 26px 16px;
+  color: #fff;
+  background: var(--lm-primary);
+  border: 4px solid var(--lm-ink);
+  border-radius: 28px;
+  box-shadow: 0 7px 0 var(--lm-ink);
+  text-align: center;
+}
+
+.lm-ticket-caption {
+  margin: 0;
+  font-weight: 800;
 }
 
 .lm-points-value {
-  font-family: "Bricolage Grotesque", sans-serif;
-  font-weight: 800;
-  font-size: clamp(2.4rem, 9vw, 3.25rem);
-  line-height: 1.05;
-  color: #FFFFFF;
-  margin: 0.45rem 0 0.2rem;
-}
-
-.lm-points-unit {
-  color: var(--lm-accent);
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-
-.lm-ticket-divider {
-  border-top: 1px dashed rgba(255, 255, 255, 0.28);
-  margin: 0 1.25rem;
+  font-family: var(--lm-font-display);
+  font-size: clamp(3rem, 17vw, 4.6rem);
+  line-height: 1.1;
+  color: #ffe27a;
+  -webkit-text-stroke: 8px var(--lm-ink);
+  paint-order: stroke fill;
+  white-space: nowrap;
 }
 
 .lm-ticket-bottom {
-  padding: 1rem 1.25rem 1.2rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 12px;
   flex-wrap: wrap;
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 4px dashed var(--lm-ink);
+  font-weight: 800;
 }
 
-/* Tactile Buttons (>= 44px tap targets) */
-ion-button {
-  min-height: 44px;
-  --border-radius: 10px;
-  font-weight: 600;
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-.lm-btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding: 0.6rem 1.25rem;
-  border-radius: 10px;
-  background-color: var(--lm-primary);
-  color: #FFFFFF;
-  border: 1px solid var(--lm-primary);
-  font-weight: 600;
-  font-size: 0.95rem;
-  box-shadow: 0 2px 0 var(--lm-primary-lip);
-  transition: background-color 0.12s ease, transform 0.08s ease, box-shadow 0.08s ease;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.lm-btn-primary:hover {
-  background-color: var(--lm-primary-hover);
-  border-color: var(--lm-primary-hover);
-}
-
-.lm-btn-primary:active {
-  transform: translateY(2px);
-  box-shadow: 0 0 0 var(--lm-primary-lip);
-}
-
-.lm-btn-primary:disabled {
-  opacity: 0.72;
-  cursor: not-allowed;
-  transform: none;
-}
-
-ion-button.lm-btn-primary {
-  padding: 0;
-  border: none;
-  background: transparent;
-  box-shadow: none;
-  --background: var(--lm-primary);
-  --background-hover: var(--lm-primary-hover);
-  --background-activated: var(--lm-primary-hover);
-  --background-focused: var(--lm-primary-hover);
-  --color: #FFFFFF;
-  --border-radius: 10px;
-  --box-shadow: 0 2px 0 var(--lm-primary-lip);
-  --padding-start: 1.25rem;
-  --padding-end: 1.25rem;
-  --padding-top: 0.6rem;
-  --padding-bottom: 0.6rem;
-}
-
-ion-button.lm-btn-primary:active,
-ion-button.lm-btn-primary.ion-activated {
-  transform: translateY(2px);
-  --box-shadow: 0 0 0 var(--lm-primary-lip);
-}
-
-ion-button.lm-btn-primary[disabled] {
-  opacity: 0.72;
-  transform: none;
-}
-
+/* ------------------------------------------------------------- Buttons */
+.lm-btn-primary,
 .lm-btn-secondary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  min-height: 44px;
-  padding: 0.55rem 1rem;
-  border-radius: 10px;
-  background-color: var(--lm-surface);
-  color: var(--lm-ink);
-  border: 1px solid var(--lm-border);
-  font-weight: 600;
-  font-size: 0.9rem;
-  text-decoration: none;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 20px;
+  border: 3px solid var(--lm-ink);
+  border-radius: 18px;
+  font: 800 1rem var(--lm-font-body);
+  box-shadow: 0 5px 0 var(--lm-ink);
   cursor: pointer;
-  transition: background-color 0.12s ease, border-color 0.12s ease;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
 }
 
-.lm-btn-secondary:hover {
-  background-color: var(--lm-surface-muted);
+.lm-btn-primary {
+  min-height: 56px;
+  background: var(--lm-primary);
+  color: #fff;
+  font-size: 1.1rem;
+}
+
+.lm-btn-secondary {
+  background: var(--lm-accent);
+  color: var(--lm-ink);
+}
+
+.lm-btn-primary:hover {
+  background: var(--lm-primary-hover);
+  animation: lm-jelly 0.55s ease;
+}
+
+.lm-btn-primary:active,
+.lm-btn-secondary:active {
+  transform: translateY(5px);
+  box-shadow: 0 0 0 var(--lm-ink);
+}
+
+.lm-btn-primary:disabled,
+.lm-btn-secondary:disabled {
+  opacity: 0.6;
+  animation: none;
+  cursor: not-allowed;
+}
+
+/* ion-button draws its own box inside, so the outer one is cleared */
+ion-button.lm-btn-primary,
+ion-button.lm-btn-secondary {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+ion-button.lm-btn-primary.button-block {
+  display: block;
 }
 
 ion-button.lm-btn-secondary {
-  padding: 0;
-  border: none;
-  background: transparent;
-  --background: var(--lm-surface);
-  --background-hover: var(--lm-surface-muted);
-  --background-activated: var(--lm-surface-muted);
+  --background: var(--lm-accent);
+  --background-hover: #ffd55c;
+  --background-hover-opacity: 1;
+  --background-activated: #ffd55c;
+  --background-activated-opacity: 1;
   --color: var(--lm-ink);
-  --border-color: var(--lm-border);
+  --border-color: var(--lm-ink);
   --border-style: solid;
-  --border-width: 1px;
-  --border-radius: 10px;
-  --box-shadow: none;
+  --border-width: 3px;
+  --border-radius: 18px;
+  --box-shadow: 0 5px 0 var(--lm-ink);
+  margin: 0 0 5px;
+  overflow: visible;
 }
 
-/* Form Inputs (>= 44px tap targets) */
+ion-spinner {
+  width: 22px;
+  height: 22px;
+}
+
+/* --------------------------------------------------------------- Forms */
 .lm-label {
   display: block;
-  font-weight: 600;
-  font-size: 0.9rem;
-  color: var(--lm-ink);
-  margin-bottom: 0.4rem;
+  font-weight: 800;
+  font-size: 0.92rem;
+  margin-bottom: 6px;
 }
 
 .lm-input {
   width: 100%;
-  min-height: 44px;
-  background-color: var(--lm-surface-muted);
-  border: 1px solid var(--lm-border);
-  border-radius: 10px;
+  min-height: 52px;
+  background: var(--lm-surface-muted);
+  border: 3px solid var(--lm-ink);
+  border-radius: 16px;
   color: var(--lm-ink);
-  padding: 0.55rem 0.9rem;
-  font-size: 0.95rem;
+  padding: 8px 14px;
+  font: 700 1.05rem var(--lm-font-body);
   outline: none;
-  transition: background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+  transition: transform 0.35s var(--lm-boing), background-color 0.15s ease;
 }
 
-.lm-input:focus {
-  background-color: var(--lm-surface);
-  border-color: var(--lm-primary);
-  box-shadow: 0 0 0 3px rgba(184, 29, 107, 0.14);
+.lm-input:focus,
+ion-input.lm-input.has-focus {
+  background: #fff;
+  outline: 3px solid var(--lm-primary);
+  outline-offset: 2px;
+  transform: rotate(-0.8deg) scale(1.015);
+}
+
+/* No tiny up/down arrows inside the big amount box */
+.lm-input::-webkit-inner-spin-button {
+  display: none;
+}
+
+.lm-input::placeholder {
+  color: var(--lm-text-muted);
+  opacity: 0.6;
 }
 
 ion-input.lm-input {
-  min-height: 44px;
   padding: 0;
-  border: none;
-  background: transparent;
-  box-shadow: none;
-  --background: var(--lm-surface-muted);
-  --color: var(--lm-ink);
+  --padding-start: 14px;
+  --padding-end: 14px;
   --placeholder-color: var(--lm-text-muted);
-  --padding-start: 0.9rem;
-  --padding-end: 0.9rem;
-  --padding-top: 0.55rem;
-  --padding-bottom: 0.55rem;
-  --border-radius: 10px;
-  --highlight-color-focused: var(--lm-primary);
 }
 
 .lm-or-divider {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  margin: 1.15rem 0;
+  gap: 12px;
+  margin: 18px 0;
+  font-size: 0.9rem;
+  font-weight: 700;
   color: var(--lm-text-muted);
-  font-size: 0.85rem;
-  font-weight: 600;
 }
 
 .lm-or-divider::before,
 .lm-or-divider::after {
-  content: "";
+  content: '';
   flex: 1;
-  height: 1px;
-  background-color: var(--lm-border);
+  border-top: 4px dotted var(--lm-ink);
 }
 
-/* Points & Status Pills */
+/* ------------------------------------------------- Points and status pills */
 .lm-points-plus,
 .lm-points-minus,
 .lm-points-zero {
-  padding: 0.22rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  display: inline-block;
-  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  font-family: var(--lm-font-display);
+  font-size: 1.05rem;
+  white-space: nowrap;
 }
 
 .lm-points-plus {
   color: var(--lm-success);
-  background-color: var(--lm-success-wash);
-  font-weight: 700;
 }
 
 .lm-points-minus {
   color: var(--lm-danger);
-  background-color: var(--lm-danger-wash);
-  font-weight: 700;
 }
 
 .lm-points-zero {
   color: var(--lm-text-muted);
-  background-color: var(--lm-surface-muted);
-  font-weight: 600;
 }
 
 .lm-status-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.18rem 0.55rem;
+  padding: 4px 10px;
   border-radius: 999px;
-  font-size: 0.74rem;
-  font-weight: 700;
+  font-size: 0.78rem;
+  font-weight: 800;
 }
 
 .lm-status-active {
-  background-color: var(--lm-success-wash);
+  background: var(--lm-success-wash);
   color: var(--lm-success);
 }
 
 .lm-status-expired {
-  background-color: var(--lm-danger-wash);
+  background: var(--lm-danger-wash);
   color: var(--lm-danger);
 }
 
 .lm-status-other {
-  background-color: var(--lm-warning-wash);
+  background: var(--lm-warning-wash);
   color: var(--lm-warning);
 }
 
-.lm-reward-points {
-  color: var(--lm-accent);
-  font-weight: 700;
-  font-size: 0.9rem;
-}
-
-/* Alerts & Empty States */
+/* ------------------------------------------------- Alerts and empty states */
 .lm-alert-success,
 .lm-alert-warning,
 .lm-alert-danger {
-  border-radius: 12px;
-  padding: 0.85rem 1.05rem;
-  font-weight: 500;
-  font-size: 0.92rem;
   display: flex;
   align-items: flex-start;
-  gap: 0.6rem;
-}
-
-.lm-alert-success {
-  background-color: var(--lm-success-wash);
-  color: var(--lm-success);
-  border: 1px solid #C3DFCF;
-}
-
-.lm-alert-warning {
-  background-color: var(--lm-warning-wash);
-  color: var(--lm-warning);
-  border: 1px solid #F6D88A;
-}
-
-.lm-alert-danger {
-  background-color: var(--lm-danger-wash);
-  color: var(--lm-danger);
-  border: 1px solid #F7C2C2;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 3px solid currentColor;
+  border-radius: 18px;
+  font-weight: 700;
+  animation: lm-pop 0.45s var(--lm-boing) backwards;
 }
 
 .lm-alert-success ion-icon,
 .lm-alert-warning ion-icon,
-.lm-alert-danger ion-icon,
-.lm-alert-success svg,
-.lm-alert-warning svg,
-.lm-alert-danger svg {
+.lm-alert-danger ion-icon {
   flex-shrink: 0;
+  font-size: 1.4rem;
+}
+
+.lm-alert-success {
+  background: var(--lm-success-wash);
+  color: var(--lm-success);
+}
+
+.lm-alert-warning {
+  background: var(--lm-warning-wash);
+  color: var(--lm-warning);
+}
+
+.lm-alert-danger {
+  background: var(--lm-danger-wash);
+  color: var(--lm-danger);
 }
 
 .lm-empty-state {
-  padding: 2.25rem 1.25rem;
+  padding: 20px 20px 26px;
   text-align: center;
+}
+
+.lm-empty-title {
+  margin: 10px 0 6px;
+  font-size: 1.35rem;
+}
+
+.lm-empty-copy {
+  margin: 0 auto 18px;
+  max-width: 320px;
+  font-weight: 600;
   color: var(--lm-text-muted);
 }
 
-.lm-empty-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  background-color: var(--lm-surface-muted);
-  color: var(--lm-text-muted);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 0.75rem;
+/* Camera window of the Find page (kept here so the page stays under its style budget) */
+.lm-scan-bg {
+  --room: var(--lm-plum);
+  --room-2: #521a4c;
+  --color: #fff;
 }
 
-/* Auth Shell */
-.lm-auth-shell {
+.lm-stage {
   min-height: 100%;
+  padding: 40px 18px 24px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem 1rem;
+  gap: 18px;
+  font-weight: 700;
+
+  > * {
+    width: 100%;
+    max-width: 380px;
+  }
 }
 
-.lm-auth-card {
-  width: 100%;
-  max-width: 430px;
-  background-color: var(--lm-surface);
-  border: 1px solid var(--lm-border);
-  border-radius: 16px;
+.lm-frame {
+  position: relative;
+  aspect-ratio: 1;
+  border: 5px solid var(--lm-accent);
+  border-radius: 30px;
   overflow: hidden;
+  background: #0d090c;
+
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 }
 
-.lm-auth-banner {
-  background-color: var(--lm-ink);
-  color: #FFFFFF;
-  padding: 1.75rem 1.5rem 1.5rem;
-  text-align: center;
-  border-bottom: 3px solid var(--lm-primary);
+/* Only the corners of the square are drawn: the mask cuts out the middle of each side */
+.lm-reticle {
+  position: absolute;
+  inset: 14%;
+  animation: lm-breathe 0.9s ease-in-out infinite;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 8px solid var(--lm-accent);
+    border-radius: 24px;
+    clip-path: polygon(0 0, 28% 0, 28% 100%, 72% 100%, 72% 0, 100% 0, 100% 28%, 0 28%, 0 72%, 100% 72%, 100% 100%, 0 100%);
+  }
+
+  i {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 4%;
+    height: 6px;
+    border-radius: 3px;
+    background: #ff5a36;
+    animation: lm-sweep 1.4s ease-in-out infinite alternate;
+  }
 }
 
-.lm-auth-body {
-  padding: 1.5rem;
+@keyframes lm-sweep {
+  to { top: 94%; }
 }

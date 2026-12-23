@@ -1,7 +1,9 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { ToastController } from '@ionic/angular/lazy';
 import { AuthService } from '../../core/services/auth.service';
+import { ChaosService } from '../../whimsy/chaos.service';
+import { ImpMood } from '../../whimsy/imp.component';
 
 @Component({
   selector: 'app-register',
@@ -10,6 +12,9 @@ import { AuthService } from '../../core/services/auth.service';
   standalone: false,
 })
 export class RegisterPage {
+  // The form card, so it can shake when a field is wrong
+  @ViewChild('card') card?: ElementRef<HTMLElement>;
+
   name = '';
   email = '';
   phoneNumber = '';
@@ -17,6 +22,7 @@ export class RegisterPage {
   password = '';
   showPassword = false;
   isLoading = false;
+  isTypingPassword = false;
 
   // Validation and API error messages
   nameError = '';
@@ -26,13 +32,36 @@ export class RegisterPage {
   passwordError = '';
   formError = '';
 
-  // Injects AuthService, Router, ToastController, and ChangeDetectorRef
+  // Injects AuthService, Router, ToastController, ChangeDetectorRef, and ChaosService (effects)
   constructor(
     private authService: AuthService,
     private router: Router,
     private toastController: ToastController,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private chaos: ChaosService
   ) { }
+
+  // Counts how many of the 5 fields have something typed in (moves the satay progress)
+  getFilledCount(): number {
+    let count = 0;
+    for (const value of [this.name, this.email, this.phoneNumber, this.birthday, this.password]) {
+      if (value) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  // Picks the imp's face: covers its eyes for passwords, laughs at mistakes, cheers when done
+  getImpMood(): ImpMood {
+    if (this.isTypingPassword) {
+      return this.showPassword ? 'peek' : 'shy';
+    }
+    if (this.nameError || this.emailError || this.phoneError || this.birthdayError || this.passwordError || this.formError) {
+      return 'laugh';
+    }
+    return this.getFilledCount() === 5 ? 'happy' : 'idle';
+  }
 
   // Shows or hides the password input text
   togglePasswordVisibility(): void {
@@ -89,7 +118,11 @@ export class RegisterPage {
 
   // Submits the registration form using async/await and redirects to Login on success
   async onSubmit(): Promise<void> {
-    if (this.isLoading || !this.validateForm()) {
+    if (this.isLoading) {
+      return;
+    }
+    if (!this.validateForm()) {
+      this.chaos.shake(this.card?.nativeElement);
       return;
     }
 
@@ -113,6 +146,7 @@ export class RegisterPage {
         return;
       }
 
+      this.chaos.party();
       await this.showToast('Registration successful! Please log in.', 'success');
       this.router.navigateByUrl('/login', { replaceUrl: true });
     } catch (err: any) {

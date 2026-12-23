@@ -1,15 +1,13 @@
-﻿@{
+@{
     ViewData["Title"] = "Dashboard";
-    ViewData["Subtitle"] = "LoyalMan Admin Portal — Step 2 Auth & JWT Handler Ready";
+    var foods = Url.Content("~/img/foods.svg");
+    ViewData["Subtitle"] = "Pick a tent to manage today.";
 }
 
 <div class="row g-3 mb-4">
     <div class="col-md-4">
-        <div class="lm-card h-100">
-            <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="lm-badge lm-badge-accent">A1 — Step 3</span>
-                <i class="bi bi-people-fill fs-4" style="color: var(--lm-primary);" aria-hidden="true"></i>
-            </div>
+        <div class="lm-card lm-tent lm-room-teal h-100">
+            <svg class="lm-tent-food" aria-hidden="true"><use href="@(foods)#ketupat"></use></svg>
             <h2 class="h5 fw-bold mb-1">Manage Members</h2>
             <p class="mb-3" style="color: var(--lm-text-muted);">
                 List all loyalty members, search by name or phone, add new members, and edit member profiles.
@@ -22,11 +20,8 @@
     </div>
 
     <div class="col-md-4">
-        <div class="lm-card h-100">
-            <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="lm-badge lm-badge-success">A2 — Step 4</span>
-                <i class="bi bi-coin fs-4" style="color: var(--lm-accent);" aria-hidden="true"></i>
-            </div>
+        <div class="lm-card lm-tent lm-room-yellow h-100">
+            <svg class="lm-tent-food" aria-hidden="true"><use href="@(foods)#egg"></use></svg>
             <h2 class="h5 fw-bold mb-1">Point Records</h2>
             <p class="mb-3" style="color: var(--lm-text-muted);">
                 Inspect all point assignment records with customer name, points awarded, staff name, and date.
@@ -39,11 +34,8 @@
     </div>
 
     <div class="col-md-4">
-        <div class="lm-card h-100">
-            <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="lm-badge lm-badge-warning">A3 &amp; A4* — Steps 5–6</span>
-                <i class="bi bi-gift-fill fs-4" style="color: var(--lm-primary);" aria-hidden="true"></i>
-            </div>
+        <div class="lm-card lm-tent lm-room-pink h-100">
+            <svg class="lm-tent-food" aria-hidden="true"><use href="@(foods)#puff"></use></svg>
             <h2 class="h5 fw-bold mb-1">Rewards &amp; Vouchers</h2>
             <p class="mb-3" style="color: var(--lm-text-muted);">
                 Create and edit vouchers, and manage redeemable rewards with explicit delete confirmation.
@@ -59,7 +51,7 @@
 <div class="lm-card">
     <div class="lm-card-header-bar">
         <div>
-            <h2 class="h5 fw-bold mb-0">Step 2 Verification — Live Loyalty API JWT Check</h2>
+            <h2 class="h5 fw-bold mb-0">Loyalty API connection check</h2>
             <small style="color: var(--lm-text-muted);">
                 Tests POST /api/JWTToken/Post using your local appsettings.Local.json credentials (does not modify any class records).
             </small>

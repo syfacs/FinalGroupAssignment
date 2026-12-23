@@ -4,16 +4,19 @@
     ViewData["HideSidebar"] = true;
 }
 
-<div class="lm-card w-100" style="max-width: 420px;">
-    <div class="text-center mb-4">
-        <div class="lm-brand-icon mx-auto mb-3" style="width: 52px; height: 52px; font-size: 1.5rem;">
-            <i class="bi bi-award-fill" aria-hidden="true"></i>
-        </div>
-        <h1 class="h3 fw-bold mb-1">LoyalMan Admin</h1>
-        <p class="mb-0" style="color: var(--lm-text-muted);">
-            Sign in to manage members, point records, and rewards.
-        </p>
-    </div>
+<div class="lm-awning"></div>
+<div class="lm-lights"></div>
+<p class="lm-wordmark" data-lm-dance>LoyalMan</p>
+
+<!-- The ringmaster covers its eyes while a password is typed -->
+<div class="lm-perch">
+    <div class="lm-imp is-peeking" data-mood="idle" data-hat="top" data-lm-host><partial name="_ImpArt" model="true" /></div>
+</div>
+<div class="lm-card lm-login-card">
+    <h1 class="mb-1">Admin sign in</h1>
+    <p class="mb-4" style="color: var(--lm-text-muted);">
+        Manage members, point records, and rewards.
+    </p>
 
     <!-- Show login errors (e.g., Invalid username or password) -->
     @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
@@ -57,6 +60,8 @@
         </button>
     </form>
 </div>
+
+<partial name="_Parade" />
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

@@ -1,7 +1,9 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { ToastController } from '@ionic/angular/lazy';
 import { AuthService } from '../../core/services/auth.service';
+import { ChaosService } from '../../whimsy/chaos.service';
+import { ImpMood } from '../../whimsy/imp.component';
 
 @Component({
   selector: 'app-login',
@@ -10,29 +12,52 @@ import { AuthService } from '../../core/services/auth.service';
   standalone: false,
 })
 export class LoginPage {
+  // The form card, so it can shake when the login fails
+  @ViewChild('card') card?: ElementRef<HTMLElement>;
+
   email = '';
   password = '';
   showPassword = false;
   isLoading = false;
+
+  // Used only to pick the imp's face
+  isTypingPassword = false;
+  isWelcome = false;
 
   // Validation and API error messages
   emailError = '';
   passwordError = '';
   formError = '';
 
-  // Injects AuthService, Router, ToastController, and ChangeDetectorRef
+  // Injects AuthService, Router, ToastController, ChangeDetectorRef, and ChaosService (effects)
   constructor(
     private authService: AuthService,
     private router: Router,
     private toastController: ToastController,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private chaos: ChaosService
   ) {}
 
   // Redirects already logged-in customers straight to the Home tab
   ionViewWillEnter(): void {
+    this.isWelcome = false;
     if (this.authService.isLoggedIn()) {
       this.router.navigateByUrl('/tabs', { replaceUrl: true });
     }
+  }
+
+  // Picks the imp's face: covers its eyes for passwords, peeks if shown, laughs at mistakes
+  getImpMood(): ImpMood {
+    if (this.isWelcome) {
+      return 'happy';
+    }
+    if (this.isTypingPassword) {
+      return this.showPassword ? 'peek' : 'shy';
+    }
+    if (this.emailError || this.passwordError || this.formError) {
+      return 'laugh';
+    }
+    return 'idle';
   }
 
   // Shows or hides the password input text
@@ -64,7 +89,11 @@ export class LoginPage {
 
   // Submits login credentials using async/await and navigates to /tabs on success
   async onSubmit(): Promise<void> {
-    if (this.isLoading || !this.validateForm()) {
+    if (this.isLoading) {
+      return;
+    }
+    if (!this.validateForm()) {
+      this.chaos.shake(this.card?.nativeElement);
       return;
     }
 
@@ -74,6 +103,8 @@ export class LoginPage {
 
     try {
       const session = await this.authService.login(this.email, this.password);
+      this.isWelcome = true;
+      this.chaos.party();
       await this.showToast(`Welcome back, ${session.name}!`, 'success');
       this.router.navigateByUrl('/tabs', { replaceUrl: true });
     } 
@@ -83,6 +114,7 @@ export class LoginPage {
         err?.message && err.message.includes('JWT token')
           ? err.message
           : 'Invalid email or password';
+      this.chaos.shake(this.card?.nativeElement);
       await this.showToast(this.formError, 'danger');
     } 
     finally {

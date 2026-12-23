@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     // Disable submit buttons and reveal spinner to prevent duplicate form submissions.
     document.querySelectorAll("form[data-lm-loading]").forEach(function (form) {
         form.addEventListener("submit", function () {
@@ -53,6 +53,21 @@
             }
         });
     });
+
+    // Celebrate when the points balance is higher than the last time this page was open in this tab.
+    const pointsCard = document.querySelector("[data-lm-points]");
+    if (pointsCard) {
+        const pointsNow = Number(pointsCard.dataset.lmPoints);
+        const pointsBefore = sessionStorage.getItem("loyalman_last_points");
+        if (pointsBefore !== null && pointsNow > Number(pointsBefore)) {
+            window.LoyalFx.setMood(document.querySelector("[data-lm-host]"), "happy", 2600);
+            setTimeout(window.LoyalFx.party, 900);
+        }
+        sessionStorage.setItem("loyalman_last_points", String(pointsNow));
+    } else if (document.querySelector("input[type='password']")) {
+        // Back on the login page: forget the old balance so the next customer starts fresh.
+        sessionStorage.removeItem("loyalman_last_points");
+    }
 
     // Rewards status filter tabs (All with status separators vs single status view).
     const filterButtons = document.querySelectorAll("[data-reward-filter]");

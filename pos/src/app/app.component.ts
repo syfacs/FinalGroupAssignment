@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { ChaosService } from './whimsy/chaos.service';
 
 @Component({
   selector: 'app-root',
@@ -7,5 +8,10 @@ import { Component } from '@angular/core';
   standalone: false,
 })
 export class AppComponent {
-  constructor() {}
+  private readonly chaos = inject(ChaosService);
+
+  // Starts the app-wide whimsy effects (spice level, imp eyes, confetti) once at launch
+  constructor() {
+    this.chaos.start();
+  }
 }

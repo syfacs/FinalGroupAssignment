@@ -1,4 +1,4 @@
-﻿@{
+@{
     // Determine the active controller name so we can highlight the active sidebar link.
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
 
@@ -8,6 +8,13 @@
     // Use a friendly fallback page title if a view does not specify one.
     var pageTitle = ViewData["Title"]?.ToString() ?? "Admin Portal";
     var pageSubtitle = ViewData["Subtitle"]?.ToString();
+
+    // Each section of the portal is a circus "room" with its own colour.
+    var roomClass = "lm-room-orange";
+    if (hideSidebar) { roomClass = "lm-room-purple"; }
+    else if (currentController == "Members") { roomClass = "lm-room-teal"; }
+    else if (currentController == "PointRecords") { roomClass = "lm-room-yellow"; }
+    else if (currentController == "Rewards") { roomClass = "lm-room-pink"; }
 
     // Read feedback messages set via TempData after create/edit/delete/login actions.
     var successMessage = TempData["SuccessMessage"] as string;
@@ -20,19 +27,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@pageTitle - LoyalMan Admin</title>
 
-    <!-- LoyalMan Brand Fonts: Bricolage Grotesque (headings) + Plus Jakarta Sans (body) -->
+    <!-- LoyalMan Brand Fonts: Chango (headings) + Plus Jakarta Sans (body) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Chango&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
     <!-- Bootstrap 5 & Bootstrap Icons -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 
     <!-- LoyalMan Admin Portal Theme Styles -->
+    <link rel="stylesheet" href="~/css/whimsy.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <!-- In <head> on purpose: the page wipe and spice level must be ready before the first paint -->
+    <script src="~/js/whimsy.js" asp-append-version="true"></script>
 </head>
-<body class="lm-body">
+<body class="lm-body @roomClass">
+    <partial name="_Backdrop" />
     @if (hideSidebar)
     {
         <!-- Centered layout used for standalone pages such as Admin Login -->
@@ -69,7 +81,6 @@
                 <i class="bi bi-list fs-4" aria-hidden="true"></i>
             </button>
             <div class="lm-mobile-brand">
-                <span class="lm-brand-dot" aria-hidden="true"></span>
                 <span>LoyalMan</span>
                 <span class="lm-admin-pill">Admin</span>
             </div>
@@ -82,12 +93,9 @@
              aria-labelledby="lmMobileSidebarLabel">
             <div class="offcanvas-header border-bottom border-secondary border-opacity-25">
                 <div class="lm-sidebar-brand" id="lmMobileSidebarLabel">
-                    <div class="lm-brand-icon">
-                        <i class="bi bi-award-fill" aria-hidden="true"></i>
-                    </div>
                     <div>
                         <div class="lm-brand-name">LoyalMan</div>
-                        <div class="lm-brand-sub">Admin Portal</div>
+                        <div class="lm-brand-sub">Admin</div>
                     </div>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
@@ -112,6 +120,7 @@
                 </nav>
 
                 <div class="lm-sidebar-footer">
+                    <partial name="_SpiceDial" />
                     <form asp-controller="Account" asp-action="Logout" method="post" data-loading-form="true">
                         @Html.AntiForgeryToken()
                         <button type="submit" class="lm-logout-btn" data-loading-text="Signing out...">
@@ -128,9 +137,6 @@
             <aside class="lm-sidebar d-none d-lg-flex" aria-label="Admin sidebar">
                 <div class="lm-sidebar-top">
                     <a class="lm-sidebar-brand text-decoration-none" asp-controller="Home" asp-action="Index">
-                        <div class="lm-brand-icon">
-                            <i class="bi bi-award-fill" aria-hidden="true"></i>
-                        </div>
                         <div>
                             <div class="lm-brand-name">LoyalMan</div>
                             <div class="lm-brand-sub">Admin</div>
@@ -158,7 +164,14 @@
                     </nav>
                 </div>
 
+                <!-- The ringmaster imp: poke it for another remark (site.js picks the words) -->
+                <div class="lm-ringmaster" data-room="@currentController">
+                    <div class="lm-bubble" aria-hidden="true" data-lm-quip>Step right up!</div>
+                    <div class="lm-imp" data-mood="idle" data-hat="top" data-lm-host><partial name="_ImpArt" model="false" /></div>
+                </div>
+
                 <div class="lm-sidebar-footer">
+                    <partial name="_SpiceDial" />
                     @if (User?.Identity?.IsAuthenticated == true)
                     {
                         <div class="lm-sidebar-user">
@@ -180,7 +193,7 @@
             <div class="lm-main">
                 <header class="lm-page-header">
                     <div>
-                        <h1 class="lm-page-title">@pageTitle</h1>
+                        <h1 class="lm-page-title" data-lm-dance>@pageTitle</h1>
                         @if (!string.IsNullOrWhiteSpace(pageSubtitle))
                         {
                             <p class="lm-page-subtitle">@pageSubtitle</p>
@@ -209,6 +222,8 @@
 
                     @RenderBody()
                 </main>
+
+                <partial name="_Parade" />
             </div>
         </div>
     }
@@ -217,6 +232,8 @@
     <div class="modal fade" id="lmConfirmDeleteModal" tabindex="-1" aria-labelledby="lmConfirmDeleteTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content lm-modal-content">
+                <!-- The imp really wants you to press Delete -->
+                <div class="lm-imp is-peeking" data-mood="laugh" data-hat="top"><partial name="_ImpArt" model="true" /></div>
                 <div class="modal-header border-0 pb-1">
                     <h2 class="modal-title fs-5 lm-modal-title" id="lmConfirmDeleteTitle">
                         <i class="bi bi-exclamation-octagon-fill text-danger me-2" aria-hidden="true"></i>

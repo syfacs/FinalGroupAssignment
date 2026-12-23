@@ -1,10 +1,12 @@
-﻿// LoyalMan Admin Portal — Client-side UX helpers
+// LoyalMan Admin Portal — Client-side UX helpers
 // Handles anti-double-submit spinners, delete confirmation modals, and real-time table search.
 
 document.addEventListener("DOMContentLoaded", function () {
     initSubmitProtection();
     initDeleteConfirmation();
     initLiveTableSearch();
+    initRingmaster();
+    initTicketPreview();
 });
 
 // Restore locked buttons if the user navigates back using the browser Back button.
@@ -128,9 +130,21 @@ function initDeleteConfirmation() {
             return;
         }
 
-        pendingDeleteForm.dataset.confirmed = "true";
+        // Closing the modal clears pendingDeleteForm, so keep our own copy.
+        var formToSend = pendingDeleteForm;
+        formToSend.dataset.confirmed = "true";
         setButtonLoadingState(confirmButton, "Deleting...");
-        pendingDeleteForm.submit();
+
+        // With animations off, send the form straight away.
+        if (document.documentElement.dataset.spice === "0") {
+            formToSend.submit();
+            return;
+        }
+
+        // Otherwise let the row fall off the table first, then send the form.
+        window.bootstrap.Modal.getOrCreateInstance(modalElement).hide();
+        formToSend.closest("tr").classList.add("is-falling");
+        setTimeout(function () { formToSend.submit(); }, 600);
     });
 
     // Clear the pending form reference if the user cancels or closes the modal.
@@ -278,4 +292,76 @@ function applyTableFilter(input) {
             }
         }
     }
+}
+
+// What the ringmaster imp in the sidebar can say, per section (Home uses the fallback list).
+var RINGMASTER_QUIPS = {
+    Members: ["So many mouths to feed!", "I know what they all ordered.", "Roll call! Who is hungry?"],
+    PointRecords: ["Points? I count them in curry puffs.", "Every ringgit, one point.", "I licked these records. All real."],
+    Rewards: ["Give them free food. Do it.", "More vouchers, more chaos!", "I want the ketupat one."],
+    Home: ["Step right up!", "Who let you run the circus?", "Go on, poke me again."]
+};
+
+// Shows a remark in the sidebar bubble, and a different one each time the imp is poked.
+function initRingmaster() {
+    var ringmaster = document.querySelector(".lm-ringmaster");
+    if (!ringmaster) {
+        return;
+    }
+
+    var bubble = ringmaster.querySelector("[data-lm-quip]");
+    var quips = RINGMASTER_QUIPS[ringmaster.dataset.room] || RINGMASTER_QUIPS.Home;
+    var current = Math.floor(Math.random() * quips.length);
+    bubble.textContent = quips[current];
+
+    ringmaster.querySelector(".lm-imp").addEventListener("click", function () {
+        current = (current + 1) % quips.length;
+        bubble.textContent = quips[current];
+
+        // Restart the pop animation by removing it, forcing a redraw, and putting it back.
+        bubble.style.animation = "none";
+        void bubble.offsetWidth;
+        bubble.style.animation = "";
+    });
+}
+
+// Copies what the admin types in the voucher or reward form onto the swinging preview ticket.
+function initTicketPreview() {
+    var preview = document.querySelector("[data-lm-ticket-preview]");
+    if (!preview) {
+        return;
+    }
+
+    var form = document.querySelector(".lm-form-stage form");
+    var ticket = preview.querySelector(".lm-preview-ticket");
+    var valueBox = preview.querySelector("[data-preview-value]");
+
+    // Vouchers show their discount, and rewards show how many points they cost.
+    var valueField = form.querySelector('[name="DiscountAmount"]') || form.querySelector('[name="Point"]');
+    var valueSuffix = valueField.name === "Point" ? " pts" : "";
+
+    // Redraws the ticket from the current form values.
+    function updatePreview() {
+        var newValue = valueField.value.trim() === "" ? "?" : valueField.value.trim() + valueSuffix;
+
+        if (valueBox.textContent !== newValue) {
+            valueBox.textContent = newValue;
+            valueBox.classList.remove("is-bumped");
+            void valueBox.offsetWidth;
+            valueBox.classList.add("is-bumped");
+        }
+
+        preview.querySelector("[data-preview-name]").textContent = form.querySelector('[name="Name"]').value || "Name your masterpiece";
+        preview.querySelector("[data-preview-text]").textContent = form.querySelector('[name="Description"]').value || "Describe it until they drool.";
+
+        // Date inputs give "yyyy-MM-dd", which can be compared as plain text.
+        var expiry = form.querySelector('[name="ExpireDate"]').value;
+        var now = new Date();
+        var today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+        preview.querySelector("[data-preview-date]").textContent = expiry === "" ? "Pick an expiry date" : "Use by " + expiry.split("-").reverse().join("/");
+        ticket.classList.toggle("is-expired", expiry !== "" && expiry < today);
+    }
+
+    form.addEventListener("input", updatePreview);
+    updatePreview();
 }

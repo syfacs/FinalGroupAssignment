@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, ElementRef } from '@angular/core';
+import { bloomTab } from '../whimsy/flower-wipe';
 
 @Component({
   selector: 'app-tabs',
@@ -8,5 +9,13 @@ import { Component } from '@angular/core';
 })
 export class TabsPage {
   // Hosts the 4 main customer bottom tabs: Home, Vouchers, History, and Profile
-  constructor() {}
+  constructor(private host: ElementRef<HTMLElement>) {}
+
+  // Opens the newly chosen tab with the flower wipe
+  onTabChange(): void {
+    const page = this.host.nativeElement.querySelector<HTMLElement>(
+      'ion-router-outlet > .ion-page:not(.ion-page-hidden)'
+    );
+    bloomTab(page);
+  }
 }

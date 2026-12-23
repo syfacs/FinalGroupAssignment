@@ -4,9 +4,10 @@ import { FormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular/lazy';
 import { LoginPageRoutingModule } from './login-routing.module';
 import { LoginPage } from './login.page';
+import { WhimsyModule } from '../../whimsy/whimsy.module';
 
 @NgModule({
-  imports: [CommonModule, FormsModule, IonicModule, LoginPageRoutingModule],
+  imports: [CommonModule, FormsModule, IonicModule, LoginPageRoutingModule, WhimsyModule],
   declarations: [LoginPage],
 })
 export class LoginPageModule {}

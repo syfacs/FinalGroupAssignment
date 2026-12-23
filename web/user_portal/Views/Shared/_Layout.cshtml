@@ -1,9 +1,12 @@
-﻿@{
+@{
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
     var successMsg = TempData["SuccessMessage"] as string;
     var errorMsg = TempData["ErrorMessage"] as string;
+
+    // Every page is a circus "room" with its own colour
+    var room = !isAuthenticated ? "lm-room-pink" : (currentAction == "Profile" ? "lm-room-purple" : "lm-room-yellow");
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -13,22 +16,21 @@
     <title>@ViewData["Title"] — LoyalMan</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Chango&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/whimsy.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/loyalman.css" asp-append-version="true" />
+    <!-- In <head> on purpose: the page wipe and spice level must be ready before the first paint -->
+    <script src="~/js/whimsy.js" asp-append-version="true"></script>
 </head>
-<body>
+<body class="@room">
+    <partial name="_Backdrop" />
     @if (isAuthenticated)
     {
         <header class="lm-navbar sticky-top">
             <div class="container d-flex align-items-center justify-content-between gap-3 flex-wrap">
                 <a class="lm-brand" asp-controller="Home" asp-action="Index">
-                    <span class="lm-brand-mark" aria-hidden="true">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 2.4l2.75 5.57 6.15.89-4.45 4.34 1.05 6.12L12 16.43l-5.5 2.89 1.05-6.12L3.1 8.86l6.15-.89L12 2.4z" />
-                        </svg>
-                    </span>
-                    <span>LoyalMan</span>
+                    LoyalMan
                 </a>
 
                 <nav class="d-flex align-items-center gap-1" aria-label="Main navigation">
@@ -88,6 +90,11 @@
             }
             @RenderBody()
         </main>
+
+        <footer class="lm-footer">
+            <partial name="_SpiceDial" />
+            <partial name="_Parade" />
+        </footer>
     }
     else
     {

@@ -1,76 +1,66 @@
-.register-content {
-  --background: var(--lm-bg);
-}
-
-.form-wrapper {
-  padding: 20px 20px 36px;
-  max-width: 440px;
-  margin: 0 auto;
-}
-
 .register-card {
-  padding: 24px 20px;
+  padding: 26px 20px 10px;
 }
 
 .card-title {
-  margin: 0 0 4px;
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--lm-ink);
+  margin: 0 0 6px;
+  font-size: 25px;
 }
 
 .card-hint {
-  margin: 0 0 20px;
-  font-size: 13px;
-  color: var(--lm-text-muted);
-}
-
-.field-group {
-  margin-bottom: 14px;
-}
-
-.field-label {
-  display: block;
-  font-size: 13px;
+  margin: 0 0 18px;
+  font-size: 15px;
   font-weight: 600;
-  color: var(--lm-ink);
-  margin-bottom: 6px;
-}
-
-.field-icon {
-  font-size: 18px;
   color: var(--lm-text-muted);
-  margin-right: 10px;
-  flex-shrink: 0;
 }
 
-.toggle-pw-btn {
-  --color: var(--lm-text-muted);
-  --padding-start: 6px;
-  --padding-end: 6px;
-  margin: 0;
-}
+/* Satay stick that fills up from left to right */
+.satay {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  height: 40px;
+  padding: 0 14px 0 52px;
 
-.submit-btn {
-  margin-top: 22px;
-}
-
-.btn-spinner {
-  width: 20px;
-  height: 20px;
-  color: #ffffff;
-}
-
-.switch-link {
-  margin-top: 20px;
-  text-align: center;
-  font-size: 14px;
-  color: var(--lm-text-muted);
-
-  a {
-    margin-left: 6px;
-    color: var(--lm-primary);
-    font-weight: 700;
-    text-decoration: none;
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 15px;
+    height: 10px;
+    border: 3px solid var(--lm-ink);
+    border-radius: 6px 0 0 6px;
+    background: #ffdf9b;
+    clip-path: polygon(0 0, 97% 0, 100% 50%, 97% 100%, 0 100%);
   }
+
+  &.is-done {
+    animation: lm-giggle 0.3s linear infinite;
+  }
+}
+
+.satay-meat {
+  position: relative;
+  flex: 1;
+  border: 3px solid var(--lm-ink);
+  border-radius: 14px 18px 13px 17px;
+  background: linear-gradient(115deg, #d9742b 0 34%, #b5521a 34% 48%, #d9742b 48% 74%, #b5521a 74% 88%, #d9742b 88%);
+  transform: translateY(-34px) scale(0) rotate(80deg);
+  transition: transform 0.55s var(--lm-boing);
+
+  &.is-cooked {
+    transform: none;
+  }
+}
+
+.satay-text {
+  margin: 6px 0 18px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--lm-text-muted);
+}
+
+.lm-primary-btn {
+  margin-top: 22px;
 }

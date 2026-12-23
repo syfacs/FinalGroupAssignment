@@ -1,0 +1,16 @@
+@* Living wallpaper behind the page: circus rays, Peranakan tiles and floating food *@
+@{
+    var foods = Url.Content("~/img/foods.svg");
+}
+<div class="lm-backdrop is-page" aria-hidden="true">
+    <div class="lm-rays"></div>
+    <div class="lm-tiles"></div>
+    <i class="lm-critter" style="--x: 3%; --y: 14%; --s: 70px; --t: 19s; --d: -3s; --r: 300deg"><svg><use href="@(foods)#egg"></use></svg></i>
+    <i class="lm-critter" style="--x: 93%; --y: 10%; --s: 62px; --t: 15s; --d: -9s; --r: -420deg"><svg><use href="@(foods)#chilli"></use></svg></i>
+    <i class="lm-critter" style="--x: 78%; --y: 40%; --s: 78px; --t: 22s; --d: -14s; --r: 360deg"><svg><use href="@(foods)#puff"></use></svg></i>
+    <i class="lm-critter" style="--x: 12%; --y: 55%; --s: 64px; --t: 17s; --d: -6s; --r: -280deg"><svg><use href="@(foods)#teh"></use></svg></i>
+    <i class="lm-critter" style="--x: 60%; --y: 70%; --s: 72px; --t: 24s; --d: -1s; --r: 320deg"><svg><use href="@(foods)#nasi"></use></svg></i>
+    <i class="lm-critter" style="--x: 32%; --y: 82%; --s: 66px; --t: 18s; --d: -11s; --r: -360deg"><svg><use href="@(foods)#ketupat"></use></svg></i>
+    <i class="lm-critter" style="--x: 46%; --y: 28%; --s: 60px; --t: 20s; --d: -17s; --r: 280deg"><svg><use href="@(foods)#kuih"></use></svg></i>
+    <i class="lm-critter" style="--x: 88%; --y: 86%; --s: 70px; --t: 16s; --d: -5s; --r: -300deg"><svg><use href="@(foods)#satay"></use></svg></i>
+</div>

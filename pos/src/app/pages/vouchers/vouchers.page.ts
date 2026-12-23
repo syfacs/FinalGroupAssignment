@@ -5,15 +5,14 @@ import { addIcons } from 'ionicons';
 import {
   alertCircleOutline,
   calendarOutline,
-  checkmarkCircleOutline,
   giftOutline,
-  personOutline,
   ticketOutline,
 } from 'ionicons/icons';
 import { Subscription, finalize } from 'rxjs';
 import { LoyaltyApiService } from '../../core/loyalty-api.service';
 import { PosStateService } from '../../core/pos-state.service';
 import { isVoucherExpired, parseApiDate } from '../../core/pos-utils';
+import { ChaosService } from '../../whimsy/chaos.service';
 import { SelectedCustomer, VoucherItem } from '../../models/pos.models';
 
 const DATE_FORMAT = new Intl.DateTimeFormat('en-MY', {
@@ -34,6 +33,7 @@ export class VouchersPage implements OnDestroy {
   private readonly router = inject(Router);
   private readonly alertCtrl = inject(AlertController);
   private readonly toastCtrl = inject(ToastController);
+  private readonly chaos = inject(ChaosService);
 
   private readonly customerSub: Subscription;
   private lastCustomerPhone = '';
@@ -52,10 +52,8 @@ export class VouchersPage implements OnDestroy {
     addIcons({
       alertCircleOutline,
       calendarOutline,
-      checkmarkCircleOutline,
-      giftOutline,
-      personOutline,
-      ticketOutline,
+          giftOutline,
+          ticketOutline,
     });
 
     this.lastCustomerPhone = this.posState.selectedCustomer?.phoneNumber ?? '';
@@ -242,6 +240,7 @@ export class VouchersPage implements OnDestroy {
           this.posState.setStaffName(staffName);
           const message = `Voucher recorded — ${voucher.name} (Ref: ${result.referenceNumber}).`;
           this.successMessage.set(message);
+          this.chaos.party();
           void this.presentToast(`Voucher recorded (Ref: ${result.referenceNumber})`, 'success');
           this.loadVouchers(phoneNumber, false);
         },

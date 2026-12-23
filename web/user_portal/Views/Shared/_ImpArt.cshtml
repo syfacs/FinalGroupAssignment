@@ -1,0 +1,38 @@
+@model bool
+@* The LoyalMan imp drawing. Model = true cuts it off at the hands so it can hang over the edge of a card.
+   Wrap it in <div class="lm-imp" data-mood="idle" data-hat="top"> (add "is-peeking" when Model is true). *@
+<svg class="imp-svg" viewBox="@(Model ? "0 -8 206 176" : "0 -8 206 206")" aria-hidden="true" focusable="false">
+  <g class="imp-tail">
+    <path d="M150 168C186 176 200 146 182 124" fill="none" stroke="#2a0f26" stroke-width="13" stroke-linecap="round"/>
+    <path d="M150 168C186 176 200 146 182 124" fill="none" stroke="#d4146a" stroke-width="6" stroke-linecap="round"/>
+    <path d="M180 92C168 104 160 112 168 122C174 128 181 124 183 120C187 126 196 126 199 118C203 108 192 102 180 92Z" fill="#ffc21a" stroke="#2a0f26" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+  <g class="imp-body">
+    <path d="M56 66C34 50 32 24 46 8C50 28 64 38 84 46Z" fill="#ffc21a" stroke="#2a0f26" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M144 66C166 50 168 24 154 8C150 28 136 38 116 46Z" fill="#ff9d0a" stroke="#2a0f26" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M41 34C46 38 52 42 60 44M159 34C154 38 148 42 140 44" fill="none" stroke="#2a0f26" stroke-width="3" stroke-linecap="round"/>
+    <path d="M161.5 122.0A16.5 16.5 0 0 1 149.2 151.7A16.5 16.5 0 0 1 123.8 171.3A16.5 16.5 0 0 1 92.0 175.5A16.5 16.5 0 0 1 62.3 163.2A16.5 16.5 0 0 1 42.7 137.8A16.5 16.5 0 0 1 38.5 106.0A16.5 16.5 0 0 1 50.8 76.3A16.5 16.5 0 0 1 76.2 56.7A16.5 16.5 0 0 1 108.0 52.5A16.5 16.5 0 0 1 137.7 64.8A16.5 16.5 0 0 1 157.3 90.2A16.5 16.5 0 0 1 161.5 122.0Z" fill="#a80d52" stroke="#2a0f26" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M150.5 116.1A14.7 14.7 0 0 1 139.7 142.4A14.7 14.7 0 0 1 117.1 159.8A14.7 14.7 0 0 1 88.9 163.5A14.7 14.7 0 0 1 62.6 152.7A14.7 14.7 0 0 1 45.2 130.1A14.7 14.7 0 0 1 41.5 101.9A14.7 14.7 0 0 1 52.3 75.6A14.7 14.7 0 0 1 74.9 58.2A14.7 14.7 0 0 1 103.1 54.5A14.7 14.7 0 0 1 129.4 65.3A14.7 14.7 0 0 1 146.8 87.9A14.7 14.7 0 0 1 150.5 116.1Z" fill="#e8257f"/>
+    <circle cx="98" cy="112" r="55" fill="none" stroke="#ff7db4" stroke-width="3.5" stroke-linecap="round" stroke-dasharray=".1 11.4"/>
+    <path d="M52 84C58 70 70 62 82 59" fill="none" stroke="#ffc4dd" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="58" cy="128" rx="10" ry="6" fill="#ffb01a" opacity=".75"/><ellipse cx="146" cy="124" rx="10" ry="6" fill="#ffb01a" opacity=".75"/>
+    <g class="imp-eyes">
+      <ellipse cx="79" cy="100" rx="19" ry="22" fill="#fffaf0" stroke="#2a0f26" stroke-width="4"/>
+      <ellipse cx="122" cy="97" rx="23" ry="26" fill="#fffaf0" stroke="#2a0f26" stroke-width="4"/>
+      <g class="imp-pupils"><circle cx="82" cy="103" r="9" fill="#2a0f26"/><circle cx="120" cy="101" r="11" fill="#2a0f26"/><circle cx="85" cy="99" r="3" fill="#fff"/><circle cx="124" cy="96" r="4" fill="#fff"/></g>
+      <path class="imp-lid" d="M59 95A20 23 0 0 1 98 91Z" fill="#c2145f" stroke="#2a0f26" stroke-width="4" stroke-linejoin="round"/>
+      <path class="imp-lid" d="M98 88A24 27 0 0 1 146 92Z" fill="#c2145f" stroke="#2a0f26" stroke-width="4" stroke-linejoin="round"/>
+    </g>
+    <path class="imp-shut" d="M60 102Q79 84 97 101M100 99Q122 78 145 97" fill="none" stroke="#2a0f26" stroke-width="6" stroke-linecap="round"/>
+    <path class="imp-brows" d="M56 68L88 78M108 72L146 58" fill="none" stroke="#2a0f26" stroke-width="7" stroke-linecap="round"/>
+    <g class="imp-smirk"><path d="M68 136Q104 162 142 128" fill="none" stroke="#2a0f26" stroke-width="5" stroke-linecap="round"/><path d="M116 147L121 161L130 140Z" fill="#fffaf0" stroke="#2a0f26" stroke-width="3" stroke-linejoin="round"/><path d="M137 124L147 131" stroke="#2a0f26" stroke-width="4" stroke-linecap="round"/></g>
+    <g class="imp-gob"><path d="M66 133Q104 140 142 128Q142 174 103 175Q68 172 66 133Z" fill="#4a0b2f" stroke="#2a0f26" stroke-width="5" stroke-linejoin="round"/><path d="M80 160Q104 144 128 157Q120 171 103 171Q88 171 80 160Z" fill="#ff7a59"/><path d="M76 135L82 149L91 137Z" fill="#fffaf0"/><path d="M117 136L125 150L131 132Z" fill="#fffaf0"/></g>
+    <path class="imp-frown" d="M76 150Q104 126 132 148" fill="none" stroke="#2a0f26" stroke-width="5" stroke-linecap="round"/>
+    <g class="imp-tears"><path d="M70 122C62 134 62 142 70 142C78 142 78 134 70 122Z" fill="#7fdcff" stroke="#2a0f26" stroke-width="3"/><path d="M136 124C128 136 128 144 136 144C144 144 144 136 136 124Z" fill="#7fdcff" stroke="#2a0f26" stroke-width="3"/></g>
+  </g>
+  <g class="imp-hat hat-visor"><path d="M50 52Q100 22 150 52L146 66Q100 44 54 66Z" fill="#12a594" stroke="#2a0f26" stroke-width="4.5" stroke-linejoin="round"/><path d="M42 74Q100 44 158 74Q128 62 100 62Q72 62 42 74Z" fill="#8ff0dc" stroke="#2a0f26" stroke-width="4" stroke-linejoin="round"/></g>
+  <g class="imp-hat hat-top"><path d="M68 48L62 4Q100 -6 138 4L132 48Z" fill="#4b1d6b" stroke="#2a0f26" stroke-width="4.5" stroke-linejoin="round"/><path d="M66 34Q100 46 134 34L132 48Q100 58 68 48Z" fill="#ffc21a" stroke="#2a0f26" stroke-width="3.5" stroke-linejoin="round"/><path d="M44 52Q100 30 156 52Q152 66 100 62Q48 66 44 52Z" fill="#5e2a86" stroke="#2a0f26" stroke-width="4.5" stroke-linejoin="round"/></g>
+  <g class="imp-hat hat-chef"><path d="M70 50L66 30C46 28 50 2 72 8C78 -8 106 -8 112 4C132 -6 152 16 134 30L130 50Q100 40 70 50Z" fill="#fffaf0" stroke="#2a0f26" stroke-width="4.5" stroke-linejoin="round"/><path d="M86 26L88 40M112 26L110 40" stroke="#2a0f26" stroke-width="3" stroke-linecap="round"/></g>
+  <g class="imp-hand imp-hand-l"><path d="M30 158C28 144 40 142 44 150C46 140 60 140 60 150C64 142 76 146 73 158C72 172 34 174 30 158Z" fill="#e8257f" stroke="#2a0f26" stroke-width="4.5" stroke-linejoin="round"/></g>
+  <g class="imp-hand imp-hand-r"><path d="M128 158C126 144 138 142 142 150C144 140 158 140 158 150C162 142 174 146 171 158C170 172 132 174 128 158Z" fill="#e8257f" stroke="#2a0f26" stroke-width="4.5" stroke-linejoin="round"/></g>
+</svg>

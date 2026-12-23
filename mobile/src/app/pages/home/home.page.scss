@@ -1,95 +1,102 @@
-.home-toolbar {
-  --background: var(--lm-ink);
-  --color: #ffffff;
-}
-
-.greeting-title {
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.home-content {
-  --background: var(--lm-bg);
-}
-
-.home-wrapper {
-  padding: 18px 20px 32px;
-  max-width: 440px;
-  margin: 0 auto;
-}
-
-/* Tactile Loyalty Ticket Hero Card */
-.points-ticket {
-  background: var(--lm-ink);
-  color: #ffffff;
-  border-radius: 16px;
-  padding: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-top: 4px solid var(--lm-primary);
-  margin-bottom: 10px;
-}
-
-.refresh-cue {
+/* The imp leans over the ticket edge with its speech bubble beside it */
+.imp-seat {
+  position: relative;
+  z-index: 2;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--lm-text-muted);
-  margin-bottom: 14px;
+  align-items: flex-start;
+  height: 112px;
 
-  ion-icon {
-    font-size: 14px;
-    color: var(--lm-primary);
+  .lm-bubble {
+    margin: 14px 0 0 6px;
   }
 }
 
-.ticket-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.imp-button {
+  position: relative;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+
+  .lm-imp {
+    width: 150px;
+  }
+}
+
+/* A snack flies up from the ticket into the imp's mouth */
+.snack {
+  position: absolute;
+  left: 52px;
+  top: 58px;
+  width: 50px;
+  height: 55px;
+  opacity: 0;
+  animation: snack-fly 0.55s ease-in;
+}
+
+@keyframes snack-fly {
+  from { transform: translate(110px, 260px) rotate(-260deg) scale(1.7); opacity: 1; }
+  80% { opacity: 1; }
+  to { transform: scale(0.35); opacity: 1; }
+}
+
+/* Loyalty ticket with bites taken out of both sides */
+.points-ticket {
+  position: relative;
+  padding: 24px 28px 18px;
+  color: #ffffff;
+  background: var(--lm-primary);
+  border: 4px solid var(--lm-ink);
+  border-radius: 28px;
+  box-shadow: 0 8px 0 var(--lm-ink);
+  text-align: center;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 42px;
+    width: 14px;
+    height: 28px;
+    background: var(--room-2);
+    border: 4px solid var(--lm-ink);
+  }
+
+  &::before {
+    left: -4px;
+    border-left: 0;
+    border-radius: 0 28px 28px 0;
+  }
+
+  &::after {
+    right: -4px;
+    border-right: 0;
+    border-radius: 28px 0 0 28px;
+  }
+
+  &.is-loading {
+    animation: lm-giggle 0.25s linear infinite;
+  }
 }
 
 .ticket-label {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.72);
+  font-size: 16px;
+  font-weight: 800;
 }
 
 .points-value {
-  font-size: 46px;
-  font-weight: 800;
-  line-height: 1.1;
-  color: var(--lm-accent);
-  margin-top: 4px;
-  min-height: 50px;
-  display: flex;
-  align-items: center;
-}
+  position: relative;
+  font-size: clamp(48px, 19vw, 78px);
+  color: #ffe27a;
+  -webkit-text-stroke: 8px var(--lm-ink);
+  paint-order: stroke fill;
+  white-space: nowrap;
 
-.points-spinner {
-  width: 28px;
-  height: 28px;
-  color: var(--lm-accent);
-}
-
-.points-badge {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  background: rgba(217, 138, 31, 0.16);
-  border: 1px solid rgba(217, 138, 31, 0.4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  ion-icon {
-    font-size: 26px;
-    color: var(--lm-accent);
+  ion-spinner {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    color: #ffffff;
   }
 }
 
@@ -97,73 +104,128 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 13px;
-}
-
-.brand-tag {
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.88);
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 4px dashed var(--lm-ink);
+  font-size: 14px;
+  font-weight: 800;
+  text-align: left;
 }
 
 .rate-hint {
-  background: rgba(184, 29, 107, 0.28);
-  color: #ffffff;
-  padding: 3px 10px;
+  white-space: nowrap;
+  padding: 5px 12px;
   border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-/* QR Code Card */
-.qr-card {
-  text-align: center;
-  padding: 22px 20px;
-}
-
-.qr-header {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  background: var(--lm-accent);
   color: var(--lm-ink);
-  font-size: 16px;
+}
+
+.refresh-cue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 22px 0 26px;
+  font-size: 14px;
   font-weight: 700;
-  margin-bottom: 16px;
 
   ion-icon {
-    font-size: 20px;
-    color: var(--lm-primary);
+    font-size: 18px;
+    animation: lm-hop 1.4s ease-in-out infinite;
+  }
+}
+
+/* QR code on a flower plate. The code itself never moves, so scanners can read it. */
+.qr-title {
+  margin: 0 0 14px;
+  text-align: center;
+  font-size: clamp(19px, 6vw, 24px);
+}
+
+.plate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 330px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+
+.plate-petals {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--lm-flower);
+  background: var(--lm-ink);
+  animation: lm-spin 30s linear infinite;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    clip-path: var(--lm-flower);
+    background: var(--lm-teal);
   }
 }
 
 .qr-frame {
-  width: 220px;
-  height: 220px;
-  margin: 0 auto 14px;
-  padding: 10px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 62%;
+  aspect-ratio: 1;
+  padding: 6px;
   background: #ffffff;
-  border: 2px dashed var(--lm-border);
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  border: 4px solid var(--lm-ink);
+  border-radius: 20px;
+
+  img {
+    width: 100%;
+  }
 }
 
-.qr-image {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+/* Resting state is "already lifted away", so the QR is never covered without animation */
+.cloche {
+  position: absolute;
+  left: 2%;
+  top: 6%;
+  width: 96%;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 92% 90%;
+  animation: cloche-lift 1.5s cubic-bezier(0.5, 0, 0.6, 1);
+}
+
+@keyframes cloche-lift {
+  0%, 38% { transform: none; opacity: 1; }
+  10%, 26% { transform: rotate(-3deg); opacity: 1; }
+  18% { transform: rotate(3deg); opacity: 1; }
+  70% { transform: translateY(-70px) rotate(58deg); opacity: 1; }
+  100% { transform: translate(120px, -330px) rotate(150deg); opacity: 0; }
+}
+
+.qr-ribbon {
+  position: relative;
+  width: fit-content;
+  margin: -34px auto 0;
+  padding: 10px 26px 12px;
+  text-align: center;
+  background: var(--lm-surface);
+  border: 4px solid var(--lm-ink);
+  border-radius: 20px;
+  box-shadow: 0 5px 0 var(--lm-ink);
+  transform: rotate(-2deg);
 }
 
 .qr-phone {
-  margin: 0 0 4px;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--lm-ink);
-  letter-spacing: 0.04em;
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
 }
 
 .qr-instruction {
   margin: 0;
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 700;
   color: var(--lm-text-muted);
 }

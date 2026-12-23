@@ -4,16 +4,15 @@ import { ToastController } from '@ionic/angular/lazy';
 import { addIcons } from 'ionicons';
 import {
   alertCircleOutline,
-  checkmarkCircleOutline,
-  personOutline,
   pricetagOutline,
   receiptOutline,
-  starOutline,
 } from 'ionicons/icons';
 import { Subscription, finalize } from 'rxjs';
 import { LoyaltyApiService } from '../../core/loyalty-api.service';
 import { PosStateService } from '../../core/pos-state.service';
 import { calculatePoints } from '../../core/pos-utils';
+import { ChaosService } from '../../whimsy/chaos.service';
+import { ImpMood } from '../../whimsy/imp.component';
 import { RecordSaleAndPointsResult, SelectedCustomer } from '../../models/pos.models';
 
 @Component({
@@ -27,6 +26,7 @@ export class SalePage implements OnDestroy {
   private readonly loyaltyApi = inject(LoyaltyApiService);
   private readonly router = inject(Router);
   private readonly toastCtrl = inject(ToastController);
+  private readonly chaos = inject(ChaosService);
 
   private readonly customerSub: Subscription;
   private lastCustomerPhone = '';
@@ -40,6 +40,22 @@ export class SalePage implements OnDestroy {
   readonly staffError = signal('');
   readonly errorMessage = signal('');
   readonly successResult = signal<RecordSaleAndPointsResult | null>(null);
+
+  readonly isTypingPassword = signal(false);
+
+  // Picks the imp's face from what is happening on the form
+  readonly impMood = computed<ImpMood>(() => {
+    if (this.isTypingPassword()) {
+      return 'shy';
+    }
+    if (this.errorMessage()) {
+      return 'sad';
+    }
+    if (this.amountError() || this.staffError()) {
+      return 'laugh';
+    }
+    return this.successResult() || this.previewPoints() > 0 ? 'happy' : 'idle';
+  });
 
   readonly parsedAmount = computed(() => {
     const raw = this.amountText().trim();
@@ -83,11 +99,8 @@ export class SalePage implements OnDestroy {
   constructor() {
     addIcons({
       alertCircleOutline,
-      checkmarkCircleOutline,
-      personOutline,
       pricetagOutline,
       receiptOutline,
-      starOutline,
     });
 
     this.lastCustomerPhone = this.posState.selectedCustomer?.phoneNumber ?? '';
@@ -183,6 +196,7 @@ export class SalePage implements OnDestroy {
           this.posState.setStaffName(trimmedStaff);
           this.posState.updateSelectedCustomerPoints(result.newTotalPoints);
           this.successResult.set(result);
+          this.chaos.party();
           this.amountText.set('');
           this.staffPassword.set('');
           void this.presentToast(

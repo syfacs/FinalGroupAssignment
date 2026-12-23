@@ -3,10 +3,7 @@ import { ToastController } from '@ionic/angular/lazy';
 import { CustomerVoucher } from '../../core/models/voucher.model';
 import { AuthService } from '../../core/services/auth.service';
 import { VoucherService } from '../../core/services/voucher.service';
-import {
-  topSlideEnterAnimation,
-  topSlideLeaveAnimation,
-} from '../../core/utils/modal-animations';
+import { ticketDropAnimation, ticketTearAnimation } from '../../core/utils/modal-animations';
 
 @Component({
   selector: 'app-vouchers',
@@ -22,8 +19,8 @@ export class VouchersPage {
   // Controls the tactile LoyalMan voucher ticket detail modal
   selectedVoucher: CustomerVoucher | null = null;
   isDetailOpen = false;
-  enterAnimation = topSlideEnterAnimation;
-  leaveAnimation = topSlideLeaveAnimation;
+  enterAnimation = ticketDropAnimation;
+  leaveAnimation = ticketTearAnimation;
 
   // Injects AuthService, VoucherService, ToastController, and ChangeDetectorRef
   constructor(
@@ -111,8 +108,14 @@ export class VouchersPage {
     this.cdr.detectChanges();
   }
 
-  // Closes the ticket detail modal and clears the selected voucher
+  // Closes the ticket detail modal (starts the tear animation)
   closeVoucherDetail(): void {
+    this.isDetailOpen = false;
+    this.cdr.detectChanges();
+  }
+
+  // Runs after the ticket has flown away: clears the voucher so the tear animation could still show it
+  forgetVoucher(): void {
     this.isDetailOpen = false;
     this.selectedVoucher = null;
     this.cdr.detectChanges();

@@ -1,6 +1,6 @@
 <ion-header class="ion-no-border">
-  <ion-toolbar class="home-toolbar">
-    <ion-title class="greeting-title">Hi, {{ customerName }}</ion-title>
+  <ion-toolbar>
+    <ion-title>Hi, {{ customerName }}</ion-title>
     <ion-buttons slot="end">
       <ion-button
         (click)="loadLatestPoints()"
@@ -13,7 +13,9 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" class="home-content">
+<ion-content [fullscreen]="true" class="lm-room-yellow">
+  <app-backdrop slot="fixed" [rays]="true"></app-backdrop>
+
   <!-- Pull-to-refresh to reload latest points balance (M3) -->
   <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
     <ion-refresher-content
@@ -22,53 +24,64 @@
     ></ion-refresher-content>
   </ion-refresher>
 
-  <div class="home-wrapper">
+  <div class="lm-page">
+    <!-- The imp sits on the ticket; every tap throws it a snack -->
+    <div class="imp-seat">
+      <button type="button" class="imp-button" (click)="feedImp()" aria-label="Feed the imp">
+        <app-imp [peeking]="true" [mood]="impMood"></app-imp>
+        @for (snack of snacks; track snack.id) {
+          <svg class="snack" aria-hidden="true">
+            <use [attr.href]="'assets/whimsy/foods.svg#' + snack.food"></use>
+          </svg>
+        }
+      </button>
+      @for (bubble of bubbles; track bubble.id) {
+        <p class="lm-bubble" aria-live="polite">{{ bubble.text }}</p>
+      }
+    </div>
+
     <!-- Loyalty Ticket Points Hero Card (M3) -->
-    <div class="points-ticket">
-      <div class="ticket-top">
-        <div>
-          <span class="ticket-label">My points</span>
-          <div class="points-value lm-heading lm-num">
-            <ion-spinner *ngIf="isLoading" name="crescent" class="points-spinner"></ion-spinner>
-            <span *ngIf="!isLoading">{{ points }}</span>
-          </div>
-        </div>
-        <div class="points-badge">
-          <ion-icon name="star"></ion-icon>
-        </div>
+    <div class="points-ticket" [class.is-loading]="isLoading">
+      <span class="ticket-label">My points</span>
+      <div class="points-value lm-heading">
+        <app-reels [value]="points"></app-reels>
+        <ion-spinner *ngIf="isLoading" name="crescent" aria-label="Loading points"></ion-spinner>
       </div>
-
-      <div class="lm-ticket-divider"></div>
-
       <div class="ticket-footer">
-        <span class="brand-tag">LoyalMan Member</span>
+        <span>LoyalMan Member</span>
         <span class="rate-hint lm-num">RM1 = 1 pt</span>
       </div>
     </div>
 
-    <!-- Subtle pull-to-refresh cue for M3 -->
-    <div class="refresh-cue">
+    <p class="refresh-cue">
       <ion-icon name="arrow-down-outline"></ion-icon>
-      <span>Pull down to refresh points</span>
-    </div>
+      Pull down to refresh points
+    </p>
 
-    <!-- Scannable Phone Number QR Code Card (M4) -->
-    <div class="lm-card qr-card">
-      <div class="qr-header">
-        <ion-icon name="qr-code-outline"></ion-icon>
-        <span class="lm-heading">Member QR Code</span>
-      </div>
-
+    <!-- Scannable Phone Number QR Code (M4), served on a plate under a food cover -->
+    <h2 class="qr-title">Today's special: you</h2>
+    <div class="plate">
+      <div class="plate-petals"></div>
       <div class="qr-frame">
         <img
           *ngIf="qrCodeDataUrl"
           [src]="qrCodeDataUrl"
           alt="Customer phone number QR code"
-          class="qr-image"
         />
         <ion-spinner *ngIf="!qrCodeDataUrl" name="crescent"></ion-spinner>
       </div>
+      <!-- Lifts off by itself as soon as the QR code is ready -->
+      <svg class="cloche" *ngIf="qrCodeDataUrl" viewBox="0 0 300 240" aria-hidden="true">
+        <g stroke="#2a0f26" stroke-width="7" stroke-linejoin="round">
+          <circle cx="150" cy="26" r="17" fill="#ffc21a" />
+          <path d="M22 208C22 104 78 46 150 46s128 58 128 162z" fill="#d4146a" />
+          <path d="M58 172c6-46 30-76 62-88" fill="none" stroke="#ff93c4" stroke-width="13" stroke-linecap="round" />
+          <rect x="6" y="204" width="288" height="26" rx="13" fill="#ffc21a" />
+        </g>
+      </svg>
+    </div>
 
+    <div class="qr-ribbon">
       <p class="qr-phone lm-num">{{ phoneNumber }}</p>
       <p class="qr-instruction">Show this to the cashier</p>
     </div>

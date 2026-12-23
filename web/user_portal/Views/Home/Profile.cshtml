@@ -7,8 +7,8 @@
     <div class="col-12 col-md-8 col-lg-6">
         <div class="d-flex align-items-center justify-content-between mb-3">
             <div>
-                <h1 class="h4 fw-bold mb-0">Edit profile</h1>
-                <div class="small lm-muted">Update your name, email, and birthday.</div>
+                <h1 class="mb-1" data-lm-dance>Edit profile</h1>
+                <div class="fw-bold">Update your name, email, and birthday.</div>
             </div>
             <a asp-controller="Home" asp-action="Index" class="lm-btn-secondary">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -19,16 +19,18 @@
             </a>
         </div>
 
+        <div class="lm-perch">
+            <div class="lm-imp is-peeking" data-mood="idle" data-lm-host><partial name="_ImpArt" model="true" /></div>
+        </div>
         <div class="lm-card overflow-hidden">
-            <div class="p-3 p-md-4 d-flex align-items-center justify-content-between flex-wrap gap-3"
-                 style="background-color: var(--lm-ink); color: #FFFFFF; border-bottom: 3px solid var(--lm-primary);">
+            <div class="lm-profile-strip">
                 <div>
-                    <div class="small" style="color: rgba(255, 255, 255, 0.7);">Phone number (Account ID)</div>
+                    <div class="small">Phone number (Account ID)</div>
                     <div class="fw-bold lm-tabular fs-5">@Model.PhoneNumber</div>
                 </div>
                 <div class="text-md-end">
-                    <div class="small" style="color: rgba(255, 255, 255, 0.7);">Current balance</div>
-                    <div class="fw-bold lm-tabular" style="color: var(--lm-accent);">@Model.Points.ToString("N0") points</div>
+                    <div class="small">Current balance</div>
+                    <div class="fw-bold fs-5" style="color: var(--lm-accent);"><span data-lm-reels>@Model.Points.ToString("N0")</span> points</div>
                 </div>
             </div>
 

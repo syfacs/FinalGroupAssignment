@@ -7,11 +7,24 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" class="register-content">
-  <div class="form-wrapper">
-    <form class="lm-card register-card" (ngSubmit)="onSubmit()">
-      <h2 class="card-title lm-heading">Join LoyalMan</h2>
+<ion-content [fullscreen]="true" class="lm-room-green">
+  <app-backdrop slot="fixed" [rays]="true"></app-backdrop>
+
+  <div class="lm-page">
+    <div class="imp-perch"><app-imp hat="chef" [peeking]="true" [mood]="getImpMood()"></app-imp></div>
+    <form #card class="lm-card register-card" (ngSubmit)="onSubmit()">
+      <h2 class="card-title">Join LoyalMan</h2>
       <p class="card-hint">Fill in your details to start collecting points on every visit.</p>
+
+      <!-- Satay progress: every finished field puts one more piece of meat on the stick -->
+      <div class="satay" [class.is-done]="getFilledCount() === 5">
+        <span
+          class="satay-meat"
+          *ngFor="let piece of [1, 2, 3, 4, 5]"
+          [class.is-cooked]="piece <= getFilledCount()"
+        ></span>
+      </div>
+      <p class="satay-text lm-num" aria-live="polite">{{ getFilledCount() }} of 5 fields skewered</p>
 
       <!-- Name Field -->
       <div class="field-group">
@@ -92,6 +105,8 @@
             name="password"
             [type]="showPassword ? 'text' : 'password'"
             placeholder="At least 6 characters"
+            (ionFocus)="isTypingPassword = true"
+            (ionBlur)="isTypingPassword = false"
             [(ngModel)]="password"
             [disabled]="isLoading"
           ></ion-input>
@@ -119,7 +134,7 @@
       <ion-button
         type="submit"
         expand="block"
-        class="lm-primary-btn submit-btn"
+        class="lm-primary-btn"
         [disabled]="isLoading"
       >
         <ion-spinner *ngIf="isLoading" name="crescent" class="btn-spinner"></ion-spinner>

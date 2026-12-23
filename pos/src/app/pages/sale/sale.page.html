@@ -1,12 +1,12 @@
-<ion-content>
-  <div class="sale-wrap">
+<ion-content class="lm-room-yellow">
+  <app-backdrop slot="fixed" [rays]="true"></app-backdrop>
+
+  <div class="lm-page">
     @if (!customer()) {
       <section class="lm-card lm-empty-state">
-        <div class="lm-empty-icon">
-          <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
-        </div>
-        <h2 class="empty-title">No customer selected</h2>
-        <p class="empty-copy">
+        <app-imp mood="sad" hat="visor"></app-imp>
+        <h2 class="lm-empty-title">No customer selected</h2>
+        <p class="lm-empty-copy">
           Scan a customer QR code or look up a phone number to record a sale and add points.
         </p>
         <button type="button" class="lm-btn-primary" (click)="goToFind()">Find customer</button>
@@ -14,31 +14,31 @@
     } @else {
       @let activeCustomer = customer()!;
 
+      <!-- The imp leans on the points ticket and reacts to the sale -->
+      <div class="lm-perch">
+        <app-imp hat="visor" [peeking]="true" [mood]="impMood()"></app-imp>
+      </div>
       <section class="lm-ticket-card" aria-label="Customer points summary">
-        <div class="lm-ticket-top">
-          <span class="lm-ticket-accent-badge">
-            <ion-icon name="star-outline" aria-hidden="true"></ion-icon>
-            <span>{{ activeCustomer.tier || 'Member' }}</span>
-          </span>
-          <p class="ticket-caption">Current points balance</p>
-          <div class="lm-points-value lm-tabular">
-            {{ activeCustomer.point !== null ? activeCustomer.point : '—' }}
-            <span class="lm-points-unit">pts</span>
-          </div>
+        <p class="lm-ticket-caption">Current points balance</p>
+        <div class="lm-points-value">
+          @if (activeCustomer.point !== null) {
+            <app-reels [value]="activeCustomer.point"></app-reels>
+          } @else {
+            —
+          }
         </div>
-        <div class="lm-ticket-divider"></div>
         <div class="lm-ticket-bottom">
-          <span class="ticket-name">{{ activeCustomer.name || 'Customer' }}</span>
-          <span class="ticket-phone lm-tabular">{{ activeCustomer.phoneNumber }}</span>
+          <span>{{ activeCustomer.name || 'Customer' }}</span>
+          <span class="tier-pill">{{ activeCustomer.tier || 'Member' }}</span>
         </div>
       </section>
 
       @if (successResult()) {
-        <section class="lm-alert-success feedback-box" role="status" aria-live="polite">
-          <ion-icon name="checkmark-circle-outline" class="alert-icon" aria-hidden="true"></ion-icon>
-          <div class="alert-body">
-            <strong class="alert-title lm-tabular">{{ successHeadline() }}</strong>
-            <p class="alert-detail">{{ successDetail() }}</p>
+        <!-- Receipt that prints out of a slot -->
+        <section class="printer" role="status" aria-live="polite">
+          <div class="receipt">
+            <strong class="receipt-title lm-tabular">{{ successHeadline() }}</strong>
+            <p class="receipt-detail">{{ successDetail() }}</p>
             <div class="shortcut-row">
               <button type="button" class="lm-btn-secondary" (click)="goToVouchers()">
                 <ion-icon name="pricetag-outline" aria-hidden="true"></ion-icon>
@@ -55,7 +55,7 @@
 
       @if (errorMessage()) {
         <div class="lm-alert-danger" role="alert">
-          <ion-icon name="alert-circle-outline" class="alert-icon" aria-hidden="true"></ion-icon>
+          <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
           <span>{{ errorMessage() }}</span>
         </div>
       }
@@ -82,12 +82,12 @@
           }
         </div>
 
-        <div class="points-preview" aria-live="polite">
+        <div class="points-preview">
           <div>
             <span class="preview-label">Points to earn</span>
             <span class="preview-hint">RM1 = 1 point (rounded down)</span>
           </div>
-          <span class="preview-value lm-tabular">+{{ previewPoints() }} pts</span>
+          <span class="preview-value lm-display">+<app-reels [value]="previewPoints()"></app-reels></span>
         </div>
 
         <div class="field-group">
@@ -117,6 +117,8 @@
             [disabled]="submitting()"
             [value]="staffPassword()"
             (input)="onStaffPasswordInput($any($event.target).value)"
+            (focus)="isTypingPassword.set(true)"
+            (blur)="isTypingPassword.set(false)"
           />
           @if (staffError()) {
             <p class="field-error" role="alert">{{ staffError() }}</p>

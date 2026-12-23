@@ -32,28 +32,27 @@
  * https://ionicframework.com/docs/theming/dark-mode
  */
 
-/* Dark mode disabled so LoyalMan warm Blush-Cream light theme stays consistent */
+/* Dark mode disabled so the LoyalMan circus colours stay consistent */
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 /* @import "@ionic/angular/css/palettes/dark.system.css"; */
 
 /* ============================================================================
- * LoyalMan Reusable Utility Styles
+ * LoyalMan styles used by more than one page. The circus basics (colours, imp,
+ * backdrop, awnings, Ionic parts) live in theme/whimsy.css and theme/ionic-whimsy.css.
  * ============================================================================ */
 
 body {
   font-family: var(--lm-font-body);
-  background-color: var(--lm-bg);
   color: var(--lm-ink);
 }
 
 h1,
 h2,
 h3,
-ion-title,
 .lm-heading {
   font-family: var(--lm-font-display);
-  letter-spacing: -0.01em;
+  font-weight: 400;
 }
 
 /* Tabular numbers for points, amounts, dates, and phone numbers */
@@ -61,110 +60,227 @@ ion-title,
   font-variant-numeric: tabular-nums;
 }
 
-/* Solid primary CTA button (min 44px high + tactile bottom lip) */
-ion-button.lm-primary-btn {
-  --background: var(--lm-primary);
-  --background-hover: var(--lm-primary-hover);
-  --background-activated: var(--lm-primary-lip);
-  --color: #ffffff;
-  --border-radius: 10px;
-  --box-shadow: 0 2px 0 var(--lm-primary-lip);
-  min-height: 44px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  text-transform: none;
+/* Page column: leaves room under the awning at the top */
+.lm-page {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 50px 18px 44px;
 }
 
-ion-button.lm-primary-btn:active {
-  --box-shadow: 0 0 0 var(--lm-primary-lip);
-  transform: translateY(1px);
-}
-
-/* Crisp bordered card surface */
+/* Cream paper card with a thick ink edge */
 .lm-card {
   background: var(--lm-surface);
-  border: 1px solid var(--lm-border);
-  border-radius: 14px;
-  padding: 16px;
+  border: 3px solid var(--lm-ink);
+  border-radius: 24px;
+  box-shadow: 0 6px 0 var(--lm-ink);
+  padding: 18px;
 }
 
-/* Subtle dashed ticket divider used on hero points & voucher cards */
-.lm-ticket-divider {
-  border-top: 1px dashed rgba(255, 255, 255, 0.28);
-  margin: 14px 0;
+/* ---------------------------------------------------------------- Forms */
+.field-group {
+  margin-bottom: 16px;
 }
 
-/* Tactile form input container (min 44px tall) */
+.field-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.field-icon {
+  font-size: 20px;
+  color: var(--lm-primary);
+  margin-right: 10px;
+  flex-shrink: 0;
+}
+
 .lm-input-box {
   background: var(--lm-surface-muted);
-  border: 1px solid var(--lm-border);
-  border-radius: 10px;
-  min-height: 44px;
+  border: 3px solid var(--lm-ink);
+  border-radius: 16px;
+  min-height: 52px;
   padding: 0 12px;
   display: flex;
   align-items: center;
+  transition: transform 0.35s var(--lm-boing), background-color 0.15s ease;
 }
 
 .lm-input-box:focus-within {
-  border-color: var(--lm-primary);
-  background: var(--lm-surface);
+  background: #ffffff;
+  outline: 3px solid var(--lm-primary);
+  outline-offset: 2px;
+  transform: rotate(-1deg) scale(1.02);
 }
 
-/* Inline field validation error text */
+.toggle-pw-btn {
+  --color: var(--lm-ink);
+  --padding-start: 10px;
+  --padding-end: 10px;
+  min-height: 44px;
+  margin: 0;
+}
+
 .lm-error-text {
   color: var(--lm-danger);
   font-size: 13px;
-  font-weight: 500;
-  margin-top: 4px;
+  font-weight: 700;
+  margin-top: 6px;
 }
 
-/* Visible form-level error alert banner */
 .lm-alert-error {
   display: flex;
   align-items: flex-start;
   gap: 8px;
   background: var(--lm-danger-wash);
-  border: 1px solid rgba(185, 28, 28, 0.25);
-  border-radius: 10px;
+  border: 3px solid var(--lm-danger);
+  border-radius: 16px;
   padding: 12px 14px;
   margin-top: 16px;
   color: var(--lm-danger);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
   line-height: 1.4;
 }
 
 .lm-alert-error ion-icon {
-  font-size: 18px;
+  font-size: 20px;
   flex-shrink: 0;
-  margin-top: 1px;
 }
 
-/* Friendly empty state card for empty lists */
-.lm-empty-state {
+.btn-spinner {
+  width: 24px;
+  height: 24px;
+  color: #ffffff;
+}
+
+.switch-link {
+  margin-top: 14px;
   text-align: center;
-  padding: 36px 20px;
-  background: var(--lm-surface);
-  border: 1px solid var(--lm-border);
-  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 600;
   color: var(--lm-text-muted);
 }
 
-.lm-empty-state ion-icon {
-  font-size: 36px;
+.switch-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
   color: var(--lm-primary);
-  margin-bottom: 8px;
+  font-weight: 800;
 }
 
-/* Top-sliding 70% detail sheet modal with deepened Ink backdrop for clear layering */
+/* The imp hangs over the top edge of the card right after it */
+.imp-perch {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  height: 118px;
+}
+
+.imp-perch .lm-imp {
+  width: 160px;
+}
+
+/* ------------------------------------------------- Lists and empty states */
+.loading-box {
+  text-align: center;
+  padding: 40px 20px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.lm-empty-state {
+  text-align: center;
+  padding: 20px 20px 26px;
+  background: var(--lm-surface);
+  border: 3px solid var(--lm-ink);
+  border-radius: 24px;
+  box-shadow: 0 6px 0 var(--lm-ink);
+}
+
+.empty-title {
+  margin: 10px 0 8px;
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.empty-subtitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lm-text-muted);
+}
+
+.filter-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.filter-pill {
+  flex: 1;
+  min-height: 50px;
+  padding: 0 4px;
+  border-radius: 999px;
+  border: 3px solid var(--lm-ink);
+  background: var(--lm-surface);
+  color: var(--lm-ink);
+  font: 800 14px var(--lm-font-body);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  box-shadow: 0 4px 0 var(--lm-ink);
+  transition: transform 0.35s var(--lm-boing);
+}
+
+.filter-pill.is-selected {
+  background: var(--lm-plum);
+  color: var(--lm-accent);
+  transform: translateY(3px) rotate(-2deg);
+  box-shadow: 0 1px 0 var(--lm-ink);
+}
+
+.pill-count {
+  min-width: 24px;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: var(--lm-accent);
+  color: var(--lm-ink);
+  font-size: 13px;
+}
+
+.status-pill {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--lm-success-wash);
+  color: var(--lm-success);
+}
+
+.status-pill.is-warning {
+  background: var(--lm-warning-wash);
+  color: var(--lm-warning);
+}
+
+.status-pill.is-expired {
+  background: var(--lm-danger-wash);
+  color: var(--lm-danger);
+}
+
+/* ----------------- Ticket that drops in on two strings (voucher and receipt) */
 ion-modal.lm-top-sheet-modal {
   --width: 100%;
-  --max-width: 520px;
-  --height: 70%;
-  --border-radius: 0 0 24px 24px;
-  --backdrop-opacity: 0.65;
-  --box-shadow: 0 18px 42px rgba(30, 23, 28, 0.42);
-  --background: var(--lm-bg);
+  --max-width: 480px;
+  --height: 88%;
+  --backdrop-opacity: 0.72;
+  --box-shadow: none;
+  --background: transparent;
   align-items: flex-start;
 }
 
@@ -172,3 +288,128 @@ ion-modal.lm-top-sheet-modal::part(backdrop) {
   background: var(--lm-ink);
 }
 
+ion-modal.lm-top-sheet-modal ion-content {
+  background: none;
+}
+
+.ticket-shell {
+  position: relative;
+  margin: 0 22px;
+  padding: 76px 0 24px;
+}
+
+/* The two strings */
+.ticket-shell::before {
+  content: '';
+  position: absolute;
+  top: -40px;
+  left: 18%;
+  right: 18%;
+  height: 122px;
+  border: solid var(--lm-accent);
+  border-width: 0 5px;
+}
+
+.ticket-stub {
+  position: relative;
+  background: var(--lm-primary);
+  color: #ffffff;
+  border: 3px solid var(--lm-ink);
+  border-bottom: 0;
+  border-radius: 26px 26px 0 0;
+  padding: 22px 22px 18px;
+  overflow: hidden;
+}
+
+.ticket-stub.is-used {
+  background: #7a3cc0;
+}
+
+.stub-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.stub-brand {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.stub-big {
+  font-size: 42px;
+  line-height: 1.05;
+  color: #ffe27a;
+}
+
+.stub-name {
+  margin: 10px 0 0;
+  font: 800 19px/1.3 var(--lm-font-body);
+  word-break: break-word;
+}
+
+/* Dashed tear line between two bites taken out of the paper */
+.ticket-body {
+  position: relative;
+  background: var(--lm-surface);
+  border: 3px solid var(--lm-ink);
+  border-top: 4px dashed var(--lm-ink);
+  border-radius: 0 0 26px 26px;
+  box-shadow: 0 7px 0 var(--lm-ink);
+  padding: 22px;
+}
+
+.detail-text {
+  margin: 0 0 18px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.detail-stack {
+  background: var(--lm-surface-muted);
+  border-radius: 16px;
+  padding: 4px 16px;
+  margin-bottom: 18px;
+}
+
+.detail-row {
+  padding: 11px 0;
+}
+
+.detail-row + .detail-row {
+  border-top: 2px dashed var(--lm-hairline);
+}
+
+.detail-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--lm-text-muted);
+}
+
+.detail-value {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+  word-break: break-word;
+}
+
+.ticket-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 18px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--lm-text-muted);
+}
+
+.ticket-note ion-icon {
+  font-size: 22px;
+  color: var(--lm-primary);
+  flex-shrink: 0;
+}

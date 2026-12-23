@@ -1,4 +1,4 @@
-<ion-header>
+<ion-header class="ion-no-border">
   <ion-toolbar>
     <div slot="start" class="lm-hdr">
       <strong class="lm-display">Cashier POS</strong>
@@ -19,8 +19,10 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
-  <div class="lm-shell">
+<ion-content class="lm-room-green">
+  <app-backdrop slot="fixed" [rays]="true"></app-backdrop>
+
+  <div class="lm-page">
     @if (errorMessage) {
       <div class="lm-alert-danger lm-row" role="alert">
         <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
@@ -54,6 +56,10 @@
       </div>
     }
 
+    <!-- The imp hides behind the card and watches the cashier -->
+    <div class="lm-perch">
+      <app-imp hat="visor" [peeking]="true" [mood]="impMood"></app-imp>
+    </div>
     <div class="lm-card lm-box">
       <h1 class="ion-no-margin">Find customer</h1>
       <p class="lm-muted">
@@ -124,9 +130,9 @@
     }
 
     @if (foundCustomer; as customer) {
-      <button type="button" class="lm-card lm-box lm-cust" (click)="selectCustomer(customer)">
+      <button type="button" class="lm-card lm-box lm-cust lm-pop" (click)="selectCustomer(customer)">
         <div class="lm-row">
-          <div class="lm-avatar" aria-hidden="true">
+          <div class="lm-flower lm-avatar" aria-hidden="true">
             <ion-icon name="person-outline"></ion-icon>
           </div>
           <div class="lm-grow">
@@ -153,6 +159,9 @@
         </div>
       </button>
     }
+
+    <!-- Animation level for the whole app -->
+    <div class="ion-text-center"><app-spice></app-spice></div>
   </div>
 </ion-content>
 
@@ -162,7 +171,7 @@
   (didDismiss)="onScannerDismissed()"
 >
   <ng-template>
-    <ion-header>
+    <ion-header class="ion-no-border">
       <ion-toolbar>
         <ion-title>Scan Customer QR</ion-title>
         <ion-buttons slot="end">
@@ -179,10 +188,15 @@
     </ion-header>
 
     <ion-content class="lm-scan-bg">
+      <app-backdrop slot="fixed" [rays]="true"></app-backdrop>
       <div class="lm-stage ion-text-center">
+        <div class="lm-perch">
+          <app-imp hat="visor" [peeking]="true" mood="peek"></app-imp>
+        </div>
         <div class="lm-frame">
           <video playsinline muted></video>
-          <div class="lm-reticle" aria-hidden="true"></div>
+          <!-- Four jumping corners and a sweeping scan line -->
+          <div class="lm-reticle" aria-hidden="true"><i></i></div>
         </div>
 
         <p class="ion-no-margin">Align the customer's QR code inside the frame.</p>

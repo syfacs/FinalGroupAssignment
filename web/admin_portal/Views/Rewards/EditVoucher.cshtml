@@ -4,7 +4,8 @@
     ViewData["Subtitle"] = "Update voucher name, description, discount, or expiry date.";
 }
 
-<div class="lm-card" style="max-width: 720px;">
+<div class="lm-form-stage">
+<div class="lm-card">
     <div class="lm-card-header-bar">
         <div>
             <h2 class="h5 fw-bold mb-0">Edit Voucher #@Model.Id</h2>
@@ -98,6 +99,9 @@
             </button>
         </div>
     </form>
+</div>
+
+<partial name="_TicketPreview" />
 </div>
 
 @section Scripts {

@@ -47,6 +47,8 @@ Four frontend applications for **LoyalMan**, sharing one pre-built restaurant Lo
 
 ## Shared Brand & Theme — LoyalMan ("Magenta & Ink")
 
+> **Current look:** all four apps use the "Midnight Makan Circus" theme described in [`docs/midnight-makan.md`](docs/midnight-makan.md). Where it differs from the tokens, fonts, or component styles below, that file wins. The Mandatory UI/UX Rules still apply.
+
 Inspired by tactile bistro menus and stamped paper loyalty cards — bold, appetizing, high-contrast, and editorial. Avoid generic AI-slop aesthetics (no neon magenta/cyan gradients, no glassmorphism, no neon glows, no blurry drop-shadow soup, no emojis as UI icons).
 
 - **Brand / App name**: **LoyalMan** (web & mobile)

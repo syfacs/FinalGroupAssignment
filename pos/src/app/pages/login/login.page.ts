@@ -1,10 +1,12 @@
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, ViewChild, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { addIcons } from 'ionicons';
 import { alertCircleOutline } from 'ionicons/icons';
 import { finalize } from 'rxjs';
 import { LoyaltyApiService } from '../../core/loyalty-api.service';
 import { PosStateService } from '../../core/pos-state.service';
+import { ChaosService } from '../../whimsy/chaos.service';
+import { ImpMood } from '../../whimsy/imp.component';
 
 @Component({
   selector: 'app-login',
@@ -17,11 +19,16 @@ export class LoginPage {
   private readonly posState = inject(PosStateService);
   private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly chaos = inject(ChaosService);
+
+  // The form card, so it can shake when the login fails
+  @ViewChild('card') card?: ElementRef<HTMLElement>;
 
   merchantId = '';
   password = '';
   errorMessage = '';
   isSubmitting = false;
+  isTypingPassword = false;
 
   constructor() {
     addIcons({ alertCircleOutline });
@@ -37,6 +44,14 @@ export class LoginPage {
     this.cdr.markForCheck();
   }
 
+  // Picks the imp's face: hides its eyes for passwords and laughs at mistakes
+  get impMood(): ImpMood {
+    if (this.isTypingPassword) {
+      return 'shy';
+    }
+    return this.errorMessage ? 'laugh' : 'idle';
+  }
+
   onSubmit(): void {
     if (this.isSubmitting) {
       return;
@@ -45,6 +60,7 @@ export class LoginPage {
     const trimmedId = this.merchantId.trim();
     if (!trimmedId || !this.password) {
       this.errorMessage = 'Enter both Merchant ID and password.';
+      this.chaos.shake(this.card?.nativeElement);
       this.cdr.markForCheck();
       return;
     }
@@ -65,6 +81,7 @@ export class LoginPage {
         next: (profile) => {
           this.posState.setMerchant(profile);
           this.password = '';
+          this.chaos.party();
           void this.router.navigateByUrl('/find', { replaceUrl: true });
         },
         error: (error: unknown) => {
@@ -72,6 +89,7 @@ export class LoginPage {
             error instanceof Error && error.message
               ? error.message
               : 'Unable to log in. Please try again.';
+          this.chaos.shake(this.card?.nativeElement);
           this.cdr.markForCheck();
         },
       });

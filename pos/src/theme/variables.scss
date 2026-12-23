@@ -1,35 +1,18 @@
-// LoyalMan ("Magenta & Ink") design tokens mapped to Ionic theme variables.
+// LoyalMan (Midnight Makan Circus) design tokens mapped to Ionic theme variables.
 
 :root {
   color-scheme: light;
 
-  /* Brand & surface tokens */
-  --lm-primary: #B81D6B;
-  --lm-primary-hover: #961556;
-  --lm-primary-lip: #750F43;
-  --lm-ink: #1E171C;
-  --lm-accent: #D98A1F;
-  --lm-accent-wash: #FDF3E3;
-  --lm-bg: #FAF6F8;
-  --lm-surface: #FFFFFF;
-  --lm-border: #E8DCE3;
-  --lm-surface-muted: #F3EBF0;
-  --lm-text-muted: #6B5D66;
-  --lm-success: #2D6A4F;
-  --lm-success-wash: #E8F3ED;
-  --lm-warning: #B45309;
-  --lm-warning-wash: #FEF3C7;
-  --lm-danger: #B91C1C;
-  --lm-danger-wash: #FEE2E2;
+  /* The --lm-* design tokens live in whimsy.css, shared by all four apps */
 
   /* Typography & base Ionic surfaces */
-  --ion-font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ion-font-family: var(--lm-font-body);
   --ion-background-color: var(--lm-bg);
-  --ion-background-color-rgb: 250, 246, 248;
+  --ion-background-color-rgb: 255, 201, 51;
   --ion-text-color: var(--lm-ink);
-  --ion-text-color-rgb: 30, 23, 28;
+  --ion-text-color-rgb: 42, 15, 38;
   --ion-border-color: var(--lm-border);
-  --ion-toolbar-background: var(--lm-ink);
+  --ion-toolbar-background: var(--lm-plum);
   --ion-toolbar-color: #FFFFFF;
   --ion-toolbar-border-color: var(--lm-ink);
   --ion-card-background: var(--lm-surface);
@@ -38,51 +21,51 @@
   --ion-item-color: var(--lm-ink);
   --ion-item-border-color: var(--lm-border);
 
-  /* Primary: Magenta */
-  --ion-color-primary: #B81D6B;
-  --ion-color-primary-rgb: 184, 29, 107;
+  /* Primary: hot pink */
+  --ion-color-primary: #d4146a;
+  --ion-color-primary-rgb: 212, 20, 106;
   --ion-color-primary-contrast: #FFFFFF;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #961556;
-  --ion-color-primary-tint: #C4347A;
+  --ion-color-primary-shade: #b30f58;
+  --ion-color-primary-tint: #e0458a;
 
   /* Secondary: Ink */
-  --ion-color-secondary: #1E171C;
-  --ion-color-secondary-rgb: 30, 23, 28;
+  --ion-color-secondary: #2a0f26;
+  --ion-color-secondary-rgb: 42, 15, 38;
   --ion-color-secondary-contrast: #FFFFFF;
   --ion-color-secondary-contrast-rgb: 255, 255, 255;
-  --ion-color-secondary-shade: #161015;
-  --ion-color-secondary-tint: #352C32;
+  --ion-color-secondary-shade: #1c0a19;
+  --ion-color-secondary-tint: #4a2b45;
 
   /* Tertiary: Marigold Gold */
-  --ion-color-tertiary: #D98A1F;
-  --ion-color-tertiary-rgb: 217, 138, 31;
+  --ion-color-tertiary: #ffc21a;
+  --ion-color-tertiary-rgb: 255, 194, 26;
   --ion-color-tertiary-contrast: #1E171C;
   --ion-color-tertiary-contrast-rgb: 30, 23, 28;
-  --ion-color-tertiary-shade: #B87318;
-  --ion-color-tertiary-tint: #E09A3A;
+  --ion-color-tertiary-shade: #e0a800;
+  --ion-color-tertiary-tint: #ffcd48;
 
   /* Semantic colors */
-  --ion-color-success: #2D6A4F;
-  --ion-color-success-rgb: 45, 106, 79;
+  --ion-color-success: #17663a;
+  --ion-color-success-rgb: 23, 102, 58;
   --ion-color-success-contrast: #FFFFFF;
   --ion-color-success-contrast-rgb: 255, 255, 255;
-  --ion-color-success-shade: #255841;
-  --ion-color-success-tint: #427961;
+  --ion-color-success-shade: #145a33;
+  --ion-color-success-tint: #2e7550;
 
-  --ion-color-warning: #B45309;
-  --ion-color-warning-rgb: 180, 83, 9;
+  --ion-color-warning: #8f3f00;
+  --ion-color-warning-rgb: 143, 63, 0;
   --ion-color-warning-contrast: #FFFFFF;
   --ion-color-warning-contrast-rgb: 255, 255, 255;
-  --ion-color-warning-shade: #974608;
-  --ion-color-warning-tint: #BE6622;
+  --ion-color-warning-shade: #7e3700;
+  --ion-color-warning-tint: #9a521a;
 
-  --ion-color-danger: #B91C1C;
-  --ion-color-danger-rgb: 185, 28, 28;
+  --ion-color-danger: #b3121d;
+  --ion-color-danger-rgb: 179, 18, 29;
   --ion-color-danger-contrast: #FFFFFF;
   --ion-color-danger-contrast-rgb: 255, 255, 255;
-  --ion-color-danger-shade: #9B1717;
-  --ion-color-danger-tint: #C23535;
+  --ion-color-danger-shade: #9e101a;
+  --ion-color-danger-tint: #bb2a34;
 
   --ion-color-medium: #6B5D66;
   --ion-color-medium-rgb: 107, 93, 102;

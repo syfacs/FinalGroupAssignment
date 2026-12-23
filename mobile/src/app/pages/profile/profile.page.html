@@ -1,22 +1,23 @@
 <ion-header class="ion-no-border">
-  <ion-toolbar class="profile-toolbar">
+  <ion-toolbar>
     <ion-title>Profile</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" class="profile-content">
-  <div class="profile-wrapper" *ngIf="member">
-    <!-- Customer Header Card -->
-    <div class="profile-hero">
-      <div class="avatar-badge lm-heading">{{ initials }}</div>
-      <h2 class="member-name lm-heading">{{ member.name }}</h2>
-      <div class="points-pill lm-num">
-        <ion-icon name="star"></ion-icon>
-        <span>{{ member.point }} points</span>
-      </div>
+<ion-content [fullscreen]="true" class="lm-room-purple">
+  <app-backdrop slot="fixed" [rays]="true"></app-backdrop>
+
+  <div class="lm-page" *ngIf="member">
+    <!-- Customer initials in the middle of a slowly turning flower -->
+    <div class="avatar lm-pop">
+      <div class="avatar-petals"></div>
+      <span class="avatar-initials lm-heading">{{ initials }}</span>
     </div>
+    <h2 class="member-name">{{ member.name }}</h2>
+    <p class="points-pill lm-num">{{ member.point }} points</p>
 
     <!-- Member Details Card -->
+    <div class="imp-perch"><app-imp [peeking]="true" [mood]="impMood"></app-imp></div>
     <div class="lm-card details-card">
       <div class="info-row">
         <ion-icon name="mail-outline"></ion-icon>
@@ -26,8 +27,6 @@
         </div>
       </div>
 
-      <div class="info-divider"></div>
-
       <div class="info-row">
         <ion-icon name="call-outline"></ion-icon>
         <div>
@@ -36,8 +35,6 @@
         </div>
       </div>
 
-      <div class="info-divider"></div>
-
       <div class="info-row">
         <ion-icon name="calendar-outline"></ion-icon>
         <div>
@@ -45,14 +42,16 @@
           <span class="info-value lm-num">{{ member.birthDate || '—' }}</span>
         </div>
       </div>
+
+      <!-- Animation level for the whole app -->
+      <div class="spice-row">
+        <span class="info-label">How spicy should the animations be?</span>
+        <app-spice></app-spice>
+      </div>
     </div>
 
     <!-- Log Out CTA Button (M2) -->
-    <ion-button
-      expand="block"
-      class="logout-btn"
-      (click)="confirmLogout()"
-    >
+    <ion-button expand="block" class="lm-primary-btn" (click)="confirmLogout()">
       <ion-icon slot="start" name="log-out-outline"></ion-icon>
       <span>Log out</span>
     </ion-button>

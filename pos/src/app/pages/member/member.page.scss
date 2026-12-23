@@ -4,17 +4,10 @@
   height: 100%;
 }
 
-.lm-back-btn {
-  min-width: 44px;
-  min-height: 44px;
-  --color: #fff;
-  font-weight: 600;
-}
-
 .lm-member-title {
   display: flex;
   flex-direction: column;
-  line-height: 1.15;
+  line-height: 1.2;
   overflow: hidden;
 
   strong,
@@ -25,17 +18,17 @@
   }
 
   strong {
-    font-size: 1rem;
-    font-weight: 700;
+    font-size: 1.15rem;
+    font-weight: 400;
   }
 
   small {
-    font-size: 0.74rem;
-    font-weight: 500;
-    opacity: 0.74;
+    font: 600 0.85rem var(--lm-font-body);
+    color: #fffaf0;
   }
 }
 
+/* Plum shows behind a tab while its flower wipe is still opening */
 .member-tabs {
   position: relative;
   inset: auto;
@@ -43,24 +36,5 @@
   height: auto;
   min-height: 0;
   width: 100%;
-}
-
-.lm-tab-bar {
-  --background: var(--lm-surface);
-  --border: 1px solid var(--lm-border);
-  --color: var(--lm-text-muted);
-  --color-selected: var(--lm-primary);
-  min-height: 58px;
-}
-
-ion-tab-button {
-  --padding-top: 6px;
-  --padding-bottom: 6px;
-  font-size: 0.72rem;
-  font-weight: 600;
-
-  ion-icon {
-    font-size: 1.35rem;
-    margin-bottom: 2px;
-  }
+  background: var(--lm-plum);
 }

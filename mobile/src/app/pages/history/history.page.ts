@@ -3,10 +3,7 @@ import { ToastController } from '@ionic/angular/lazy';
 import { TransactionRecord } from '../../core/models/history.model';
 import { AuthService } from '../../core/services/auth.service';
 import { HistoryService } from '../../core/services/history.service';
-import {
-  topSlideEnterAnimation,
-  topSlideLeaveAnimation,
-} from '../../core/utils/modal-animations';
+import { ticketDropAnimation, ticketTearAnimation } from '../../core/utils/modal-animations';
 
 @Component({
   selector: 'app-history',
@@ -22,8 +19,8 @@ export class HistoryPage {
   // Controls the LoyalMan stamped receipt detail modal
   selectedTransaction: TransactionRecord | null = null;
   isDetailOpen = false;
-  enterAnimation = topSlideEnterAnimation;
-  leaveAnimation = topSlideLeaveAnimation;
+  enterAnimation = ticketDropAnimation;
+  leaveAnimation = ticketTearAnimation;
 
   // Injects AuthService, HistoryService, ToastController, and ChangeDetectorRef
   constructor(
@@ -136,8 +133,14 @@ export class HistoryPage {
     this.cdr.detectChanges();
   }
 
-  // Closes the stamped receipt detail modal and clears the selected transaction
+  // Closes the stamped receipt detail modal (starts the tear animation)
   closeTransactionDetail(): void {
+    this.isDetailOpen = false;
+    this.cdr.detectChanges();
+  }
+
+  // Runs after the ticket has flown away: clears the transaction so the tear animation could still show it
+  forgetTransaction(): void {
     this.isDetailOpen = false;
     this.selectedTransaction = null;
     this.cdr.detectChanges();

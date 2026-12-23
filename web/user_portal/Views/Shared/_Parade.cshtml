@@ -1,0 +1,16 @@
+@* A line of food waddling across the page; the same foods repeat four times so the loop has no gap *@
+@{
+    var foods = Url.Content("~/img/foods.svg");
+    string[] line = ["egg", "chilli", "puff", "teh", "nasi", "ketupat", "satay", "kuih"];
+}
+<div class="lm-parade" aria-hidden="true">
+    <div class="lm-parade-line">
+        @for (int round = 0; round < 4; round++)
+        {
+            foreach (string food in line)
+            {
+                <svg><use href="@(foods)#@food"></use></svg>
+            }
+        }
+    </div>
+</div>

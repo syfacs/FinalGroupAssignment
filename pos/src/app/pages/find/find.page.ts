@@ -16,6 +16,7 @@ import { catchError, finalize, map, of, switchMap } from 'rxjs';
 import { LoyaltyApiService } from '../../core/loyalty-api.service';
 import { PosStateService } from '../../core/pos-state.service';
 import { QrScannerService } from '../../core/qr-scanner.service';
+import { ImpMood } from '../../whimsy/imp.component';
 import { QrScanResult, SelectedCustomer } from '../../models/pos.models';
 
 @Component({
@@ -58,6 +59,17 @@ export class FindPage implements OnDestroy {
       qrCodeOutline,
       searchOutline,
     });
+  }
+
+  // Picks the imp's face: cheers for a found customer, cries when something went wrong
+  get impMood(): ImpMood {
+    if (this.errorMessage) {
+      return 'sad';
+    }
+    if (this.isLookingUp) {
+      return 'peek';
+    }
+    return this.foundCustomer ? 'happy' : 'idle';
   }
 
   ionViewWillEnter(): void {

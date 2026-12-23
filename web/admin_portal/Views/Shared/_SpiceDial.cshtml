@@ -1,0 +1,12 @@
+@* Chilli dial that sets how lively the portal is (calm, spicy, extra spicy); whimsy.js does the work *@
+@{
+    var foods = Url.Content("~/img/foods.svg");
+}
+<button type="button" class="lm-spice" data-lm-spice aria-label="Change animation level">
+    <span class="lm-spice-chillies" aria-hidden="true">
+        <svg><use href="@(foods)#chilli"></use></svg>
+        <svg><use href="@(foods)#chilli"></use></svg>
+        <svg><use href="@(foods)#chilli"></use></svg>
+    </span>
+    <span data-lm-spice-label aria-live="polite">Pedas</span>
+</button>

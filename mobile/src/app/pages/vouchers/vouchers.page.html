@@ -1,5 +1,5 @@
 <ion-header class="ion-no-border">
-  <ion-toolbar class="vouchers-toolbar">
+  <ion-toolbar>
     <ion-title>Vouchers</ion-title>
     <ion-buttons slot="end">
       <ion-button
@@ -13,7 +13,9 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" class="vouchers-content">
+<ion-content [fullscreen]="true" class="lm-room-teal">
+  <app-backdrop slot="fixed"></app-backdrop>
+
   <!-- Pull-to-refresh to reload customer vouchers -->
   <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
     <ion-refresher-content
@@ -22,10 +24,10 @@
     ></ion-refresher-content>
   </ion-refresher>
 
-  <div class="vouchers-wrapper">
+  <div class="lm-page">
     <!-- Loading State -->
     <div class="loading-box" *ngIf="isLoading && vouchers.length === 0">
-      <ion-spinner name="crescent" color="primary"></ion-spinner>
+      <ion-spinner name="crescent"></ion-spinner>
       <p>Loading vouchers...</p>
     </div>
 
@@ -51,8 +53,8 @@
 
     <!-- Empty State -->
     <div class="lm-empty-state" *ngIf="!isLoading && getDisplayedVouchers().length === 0">
-      <ion-icon name="ticket-outline"></ion-icon>
-      <h3 class="empty-title lm-heading">
+      <app-imp mood="sad"></app-imp>
+      <h3 class="empty-title">
         {{ vouchers.length === 0 ? 'No vouchers yet.' : 'No active vouchers right now.' }}
       </h3>
       <p class="empty-subtitle">
@@ -64,25 +66,23 @@
       </p>
     </div>
 
-    <!-- Voucher Card List (Same crisp card list pattern as History) -->
-    <div class="voucher-list" *ngIf="getDisplayedVouchers().length > 0">
-      <button
-        type="button"
-        class="lm-card voucher-card"
-        *ngFor="let voucher of getDisplayedVouchers()"
-        (click)="openVoucherDetail(voucher)"
+    <!-- Vouchers hang on a washing line; expired ones have lost a peg -->
+    <div class="washing-line" *ngIf="getDisplayedVouchers().length > 0">
+      <div
+        class="line-row lm-deal"
+        *ngFor="let voucher of getDisplayedVouchers(); let i = index"
+        [style.--i]="i"
       >
-        <div
-          class="voucher-icon-box"
+        <button
+          type="button"
+          class="hanging-voucher"
           [class.is-expired]="voucher.isExpired"
-          [class.is-warning]="voucher.isExpiringSoon"
+          (click)="openVoucherDetail(voucher)"
         >
-          <ion-icon name="ticket-outline"></ion-icon>
-        </div>
-
-        <div class="voucher-info">
-          <div class="voucher-name">{{ voucher.name }}</div>
-          <div class="voucher-meta">
+          <span class="voucher-flower lm-flower"><ion-icon name="ticket-outline"></ion-icon></span>
+          <span class="voucher-info">
+            <span class="voucher-discount lm-heading lm-num">{{ voucher.discountText }}</span>
+            <span class="voucher-name">{{ voucher.name }}</span>
             <span class="voucher-expiry lm-num">Expires: {{ voucher.expiryDateText }}</span>
             <span
               class="status-pill"
@@ -91,85 +91,61 @@
             >
               {{ voucher.statusText }}
             </span>
-          </div>
-        </div>
-
-        <ion-icon name="chevron-forward-outline" class="voucher-arrow"></ion-icon>
-      </button>
+          </span>
+        </button>
+      </div>
     </div>
   </div>
 
-  <!-- Tactile LoyalMan Stamped Ticket Voucher Detail Modal (70% Top Slide Sheet) -->
+  <!-- Ticket that drops in on strings; Close tears it off -->
   <ion-modal
     [isOpen]="isDetailOpen"
     [backdropDismiss]="true"
     [enterAnimation]="enterAnimation"
     [leaveAnimation]="leaveAnimation"
-    (didDismiss)="closeVoucherDetail()"
+    (didDismiss)="forgetVoucher()"
     class="lm-top-sheet-modal"
   >
     <ng-template>
-      <ion-content class="modal-content" *ngIf="selectedVoucher">
-        <div class="modal-center-wrapper">
-          <div class="ticket-shell">
-            <!-- Dark Ink Stamped Top Stub -->
-            <div class="ticket-stub">
-              <div class="stub-top-row">
-                <span class="stub-brand">LOYALMAN VOUCHER</span>
-                <span
-                  class="stub-status"
-                  [class.is-expired]="selectedVoucher.isExpired"
-                  [class.is-warning]="selectedVoucher.isExpiringSoon"
-                >
-                  {{ selectedVoucher.statusText }}
-                </span>
-              </div>
-
-              <div class="stub-discount lm-heading lm-num">
-                {{ selectedVoucher.discountText }}
-              </div>
-              <h2 class="stub-name lm-heading">{{ selectedVoucher.name }}</h2>
-            </div>
-
-            <!-- Perforated Ticket Divider with Side Notches -->
-            <div class="ticket-perforation">
-              <span class="notch notch-left"></span>
-              <div class="perf-line"></div>
-              <span class="notch notch-right"></span>
-            </div>
-
-            <!-- Crisp White Details Body -->
-            <div class="ticket-body">
-              <div class="detail-block">
-                <span class="detail-label">Details</span>
-                <p class="detail-text">{{ selectedVoucher.description }}</p>
-              </div>
-
-              <div class="detail-stack">
-                <div class="detail-row">
-                  <span class="detail-label">Valid Until</span>
-                  <span class="detail-value lm-num">{{ selectedVoucher.expiryDateText }}</span>
-                </div>
-                <div class="detail-divider"></div>
-                <div class="detail-row">
-                  <span class="detail-label">Voucher ID</span>
-                  <span class="detail-value detail-id lm-num">#{{ selectedVoucher.id }}</span>
-                </div>
-              </div>
-
-              <p class="cashier-tip">
-                <ion-icon name="information-circle-outline"></ion-icon>
-                <span>Show this voucher and your Home QR code to the cashier to redeem.</span>
-              </p>
-
-              <ion-button
-                expand="block"
-                class="lm-primary-btn close-btn"
-                (click)="closeVoucherDetail()"
+      <ion-content *ngIf="selectedVoucher">
+        <div class="ticket-shell">
+          <div class="ticket-stub">
+            <div class="stub-top-row">
+              <span class="stub-brand">LoyalMan voucher</span>
+              <span
+                class="status-pill"
+                [class.is-expired]="selectedVoucher.isExpired"
+                [class.is-warning]="selectedVoucher.isExpiringSoon"
               >
-                Close
-              </ion-button>
+                {{ selectedVoucher.statusText }}
+              </span>
             </div>
+            <div class="stub-big lm-heading lm-num">{{ selectedVoucher.discountText }}</div>
+            <h2 class="stub-name">{{ selectedVoucher.name }}</h2>
+          </div>
+
+          <div class="ticket-body">
+            <p class="detail-text">{{ selectedVoucher.description }}</p>
+
+            <div class="detail-stack">
+              <div class="detail-row">
+                <span class="detail-label">Valid until</span>
+                <span class="detail-value lm-num">{{ selectedVoucher.expiryDateText }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Voucher ID</span>
+                <span class="detail-value lm-num">#{{ selectedVoucher.id }}</span>
+              </div>
+            </div>
+
+            <p class="ticket-note">
+              <ion-icon name="information-circle-outline"></ion-icon>
+              <span>Show this voucher and your Home QR code to the cashier to redeem.</span>
+            </p>
+
+            <ion-button expand="block" class="lm-primary-btn" (click)="closeVoucherDetail()">
+              Close
+            </ion-button>
           </div>
         </div>
       </ion-content>

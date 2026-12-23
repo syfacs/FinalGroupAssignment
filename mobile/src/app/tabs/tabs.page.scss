@@ -1,29 +1,4 @@
-.lm-tab-bar {
-  --background: var(--lm-surface);
-  --border: 1px solid var(--lm-border);
-  --color: var(--lm-text-muted);
-  --color-selected: var(--lm-primary);
-  height: 60px;
-
-  ion-tab-button {
-    position: relative;
-    font-weight: 600;
-    font-size: 11px;
-  }
-
-  /* Crisp Magenta top indicator bar on the active bottom tab */
-  ion-tab-button.tab-selected::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 20%;
-    right: 20%;
-    height: 3px;
-    border-radius: 0 0 3px 3px;
-    background: var(--lm-primary);
-  }
-
-  ion-icon {
-    font-size: 22px;
-  }
+/* Plum shows behind a page while its flower wipe is still opening */
+ion-tabs {
+  background: var(--lm-plum);
 }

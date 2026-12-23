@@ -1,22 +1,18 @@
-<ion-content [fullscreen]="true">
-  <div class="lm-auth-shell">
-    <div class="lm-auth-card">
-      <div class="lm-auth-banner">
-        <div class="lm-login-brand">
-          <span class="lm-brand-mark" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-              <path
-                d="M12 2.4l2.75 5.57 6.15.89-4.45 4.34 1.05 6.12L12 16.43l-5.5 2.89 1.05-6.12L3.1 8.86l6.15-.89L12 2.4z"
-              />
-            </svg>
-          </span>
-          <span class="lm-login-brand-name">LoyalMan</span>
-        </div>
-        <h1 class="lm-login-title">Cashier POS</h1>
-        <p class="lm-login-subtitle">Sign in with your merchant account to serve customers.</p>
-      </div>
+<ion-content [fullscreen]="true" class="lm-room-teal">
+  <app-backdrop slot="fixed" [rays]="true"></app-backdrop>
 
-      <div class="lm-auth-body">
+  <div class="login-page">
+    <div class="lm-awning"></div>
+    <div class="lm-lights"></div>
+    <p class="wordmark lm-display"><app-dance text="LoyalMan"></app-dance></p>
+
+    <!-- The cashier imp hides its eyes while a password is typed -->
+    <div class="login-form">
+      <div class="lm-perch"><app-imp hat="visor" [peeking]="true" [mood]="impMood"></app-imp></div>
+      <div #card class="lm-card login-card">
+        <h1>Cashier POS</h1>
+        <p class="login-hint">Sign in with your merchant account to serve customers.</p>
+
         @if (errorMessage) {
           <div class="lm-alert-danger lm-login-alert" role="alert">
             <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
@@ -55,6 +51,8 @@
               placeholder="Enter password"
               [(ngModel)]="password"
               [disabled]="isSubmitting"
+              (ionFocus)="isTypingPassword = true"
+              (ionBlur)="isTypingPassword = false"
             ></ion-input>
           </div>
 
@@ -74,5 +72,7 @@
         </form>
       </div>
     </div>
+
+    <app-parade></app-parade>
   </div>
 </ion-content>

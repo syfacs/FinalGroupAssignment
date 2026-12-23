@@ -1,32 +1,18 @@
 /* ==========================================================================
-   LoyalMan Admin Portal — "Magenta & Ink" Design System
-   Shared brand palette, typography, 44px touch/click controls, and layout
+   LoyalMan Admin Portal styles: 44px controls, tables, sidebar, and layout.
+   The colours, imp, backdrop, awnings, and keyframes live in whimsy.css.
    ========================================================================== */
 
 :root {
-  --lm-primary: #b81d6b;
-  --lm-primary-hover: #961556;
-  --lm-primary-lip: #750f43;
-  --lm-ink: #1e171c;
-  --lm-ink-soft: #2e242b;
-  --lm-accent: #d98a1f;
-  --lm-accent-wash: #fdf3e3;
-  --lm-bg: #faf6f8;
-  --lm-surface: #ffffff;
-  --lm-surface-muted: #f3ebf0;
-  --lm-border: #e8dce3;
-  --lm-text-muted: #6b5d66;
-  --lm-success: #2d6a4f;
-  --lm-success-wash: #e8f3ed;
-  --lm-warning: #b45309;
-  --lm-warning-wash: #fef3c7;
-  --lm-danger: #b91c1c;
-  --lm-danger-wash: #fee2e2;
-
-  --lm-font-display: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, sans-serif;
-  --lm-font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --lm-sidebar-width: 256px;
+  --lm-ink-soft: #5b2456;
+  --lm-sidebar-width: 268px;
 }
+
+/* Flower wipe between pages: whimsy.js animates these two snapshots */
+@view-transition { navigation: auto; }
+::view-transition { background: var(--lm-plum); }
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 /* Base typography & page canvas */
 html,
@@ -49,9 +35,11 @@ h3,
 h4,
 .lm-font-display {
   font-family: var(--lm-font-display);
-  color: var(--lm-ink);
-  letter-spacing: -0.015em;
+  font-weight: 400;
 }
+
+/* Chango has one weight, so stop Bootstrap from faking a bolder one */
+:is(h1, h2, h3, h4).fw-bold { font-weight: 400 !important; }
 
 /* Align points, phone numbers, RM values, and dates cleanly */
 .lm-num {
@@ -70,20 +58,22 @@ h4,
 .lm-sidebar {
   width: var(--lm-sidebar-width);
   flex-shrink: 0;
-  background-color: var(--lm-ink);
-  color: #ffffff;
+  background-color: var(--lm-plum);
+  color: #fffaf0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 24px 16px;
+  gap: 12px;
+  overflow-y: auto;
+  padding: 22px 16px;
   position: sticky;
   top: 0;
   height: 100vh;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-right: 4px solid var(--lm-ink);
 }
 
 .lm-offcanvas-sidebar {
-  background-color: var(--lm-ink);
+  background-color: var(--lm-plum);
   color: #ffffff;
   max-width: 280px;
 }
@@ -95,40 +85,25 @@ h4,
   padding: 4px 8px;
 }
 
-.lm-brand-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 10px;
-  background-color: var(--lm-primary);
-  color: #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.25rem;
-  box-shadow: 0 2px 0 var(--lm-primary-lip);
-  flex-shrink: 0;
-}
-
 .lm-brand-name {
   font-family: var(--lm-font-display);
-  font-size: 1.2rem;
-  font-weight: 800;
-  color: #ffffff;
-  line-height: 1.15;
+  font-size: 1.75rem;
+  color: var(--lm-accent);
+  line-height: 1.1;
 }
 
 .lm-brand-sub {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--lm-accent);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #fffaf0;
 }
 
 .lm-sidebar-divider {
-  border-color: rgba(255, 255, 255, 0.16);
+  border-color: #8a4a83;
   border-style: dashed;
-  margin: 18px 8px;
+  border-width: 3px 0 0;
+  opacity: 1;
+  margin: 14px 8px;
 }
 
 .lm-nav {
@@ -141,14 +116,13 @@ h4,
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 44px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  color: rgba(255, 255, 255, 0.78);
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  color: #fffaf0;
   text-decoration: none;
-  font-weight: 600;
-  font-size: 0.95rem;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  font-weight: 800;
+  transition: transform 0.35s var(--lm-boing), background-color 0.15s ease;
 }
 
 .lm-nav-link i {
@@ -156,24 +130,26 @@ h4,
 }
 
 .lm-nav-link:hover {
-  background-color: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
+  background-color: var(--lm-ink-soft);
+  color: #fffaf0;
+  transform: translateX(6px) rotate(-1.5deg);
 }
 
 .lm-nav-link.active {
-  background-color: var(--lm-primary);
-  color: #ffffff;
-  box-shadow: 0 2px 0 var(--lm-primary-lip);
+  background-color: var(--lm-accent);
+  color: var(--lm-ink);
+  box-shadow: 0 4px 0 var(--lm-ink);
 }
 
 .lm-sidebar-footer {
-  border-top: 1px dashed rgba(255, 255, 255, 0.16);
-  padding-top: 16px;
+  border-top: 3px dashed #8a4a83;
+  padding-top: 14px;
 }
 
 .lm-sidebar-user {
   font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.72);
+  color: #fffaf0;
+  font-weight: 700;
   padding: 0 12px 10px;
   white-space: nowrap;
   overflow: hidden;
@@ -182,30 +158,28 @@ h4,
 
 .lm-logout-btn {
   width: 100%;
-  min-height: 44px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  min-height: 46px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 3px solid #8a4a83;
   background-color: transparent;
-  color: rgba(255, 255, 255, 0.88);
-  font-weight: 600;
-  font-size: 0.94rem;
+  color: #fffaf0;
+  font-weight: 800;
   display: flex;
   align-items: center;
   gap: 10px;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .lm-logout-btn:hover {
-  background-color: rgba(185, 28, 28, 0.22);
-  border-color: rgba(254, 226, 226, 0.35);
+  background-color: var(--lm-primary);
+  border-color: var(--lm-ink);
   color: #ffffff;
 }
 
 /* Mobile top bar */
 .lm-mobile-topbar {
-  background-color: var(--lm-ink);
+  background-color: var(--lm-plum);
   color: #ffffff;
   padding: 10px 16px;
   display: flex;
@@ -220,8 +194,8 @@ h4,
   min-width: 44px;
   min-height: 44px;
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 10px;
+  border: 3px solid #8a4a83;
+  border-radius: 14px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -229,34 +203,25 @@ h4,
 
 .lm-mobile-menu-btn:hover {
   color: #ffffff;
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: var(--lm-ink-soft);
 }
 
 .lm-mobile-brand {
   font-family: var(--lm-font-display);
-  font-weight: 800;
-  font-size: 1.1rem;
+  font-size: 1.4rem;
+  color: var(--lm-accent);
   display: flex;
   align-items: center;
-  gap: 8px;
-}
-
-.lm-brand-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background-color: var(--lm-primary);
+  gap: 10px;
 }
 
 .lm-admin-pill {
   font-family: var(--lm-font-body);
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  background-color: rgba(217, 138, 31, 0.18);
-  color: var(--lm-accent);
-  padding: 3px 8px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  background-color: var(--lm-accent);
+  color: var(--lm-ink);
+  padding: 3px 10px;
   border-radius: 999px;
 }
 
@@ -264,7 +229,10 @@ h4,
 .lm-main {
   flex: 1;
   min-width: 0;
-  padding: 28px 32px 48px;
+  display: flex;
+  flex-direction: column;
+  padding: 72px 36px 0;
+  overflow-x: clip;
 }
 
 .lm-page-header {
@@ -278,19 +246,100 @@ h4,
 
 .lm-page-title {
   margin: 0;
-  font-size: 1.75rem;
-  font-weight: 800;
-  color: var(--lm-ink);
+  font-size: clamp(2.1rem, 5vw, 3.4rem);
+  line-height: 1.1;
 }
 
 .lm-page-subtitle {
-  margin: 4px 0 0;
-  color: var(--lm-text-muted);
-  font-size: 0.94rem;
+  margin: 8px 0 0;
+  font-weight: 700;
 }
 
 .lm-content {
   max-width: 1180px;
+  padding-bottom: 36px;
+}
+
+.lm-main > .lm-parade {
+  margin: auto -36px 0;
+}
+
+/* Striped awning across the top of the content area */
+.lm-main {
+  position: relative;
+}
+
+.lm-main::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 42px;
+  background: repeating-linear-gradient(90deg, var(--lm-primary) 0 32px, var(--lm-surface) 32px 64px);
+  -webkit-mask: radial-gradient(circle at 16px calc(100% - 16px), #000 15.6px, transparent 16px) 0 0 / 32px 100%, linear-gradient(#000 0 0) top / 100% calc(100% - 16px) no-repeat;
+  mask: radial-gradient(circle at 16px calc(100% - 16px), #000 15.6px, transparent 16px) 0 0 / 32px 100%, linear-gradient(#000 0 0) top / 100% calc(100% - 16px) no-repeat;
+  transform-origin: top;
+  animation: lm-flap 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* The ringmaster imp and its remarks at the bottom of the sidebar */
+.lm-ringmaster {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  margin-top: auto;
+}
+
+.lm-ringmaster .lm-imp {
+  width: 138px;
+  cursor: pointer;
+}
+
+/* This bubble sits above the imp, so its tail points down */
+.lm-ringmaster .lm-bubble {
+  text-align: center;
+  transform-origin: 50% 100%;
+}
+
+.lm-ringmaster .lm-bubble::after {
+  left: calc(50% - 8px);
+  bottom: -10px;
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+
+/* Short laptop screens keep the menu and drop the imp */
+@media (max-height: 740px) {
+  .lm-ringmaster {
+    display: none;
+  }
+}
+
+.lm-sidebar-footer .lm-spice {
+  width: 100%;
+  margin-bottom: 14px;
+}
+
+/* An imp hanging over the top edge of the card that follows it */
+.lm-perch {
+  position: relative;
+  z-index: 2;
+  height: 122px;
+  text-align: center;
+}
+
+.lm-perch .lm-imp {
+  width: 160px;
+  cursor: pointer;
+}
+
+.lm-perch-right {
+  max-width: 760px;
+  padding-right: 40px;
+  text-align: right;
 }
 
 /* Standalone centered layout for Login page */
@@ -298,9 +347,34 @@ h4,
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 24px 16px;
+  overflow: hidden;
+}
+
+.lm-auth-wrapper > .alert,
+.lm-login-card {
+  width: calc(100% - 32px);
+  max-width: 440px;
+  margin-inline: auto;
+}
+
+.lm-login-card h1 {
+  font-size: 1.65rem;
+}
+
+/* Chunky wordmark with an ink shadow, like a painted signboard */
+.lm-wordmark {
+  margin: 26px 0 44px;
+  text-align: center;
+  font: 400 clamp(3rem, 13vw, 6rem)/1 var(--lm-font-display);
+  color: var(--lm-accent);
+  -webkit-text-stroke: 10px var(--lm-ink);
+  paint-order: stroke fill;
+  filter: drop-shadow(0 7px 0 var(--lm-ink));
+}
+
+.lm-auth-wrapper > .lm-parade {
+  margin-top: auto;
+  padding-top: 30px;
 }
 
 /* ==========================================================================
@@ -309,20 +383,20 @@ h4,
 
 .lm-card {
   background-color: var(--lm-surface);
-  border: 1px solid var(--lm-border);
-  border-radius: 14px;
-  padding: 22px;
+  border: 3px solid var(--lm-ink);
+  border-radius: 26px;
+  padding: 24px;
+  box-shadow: 0 7px 0 var(--lm-ink);
 }
 
 .lm-card-header-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: 12px;
   padding-bottom: 16px;
   margin-bottom: 18px;
-  border-bottom: 1px solid var(--lm-border);
+  border-bottom: 4px dashed var(--lm-hairline);
 }
 
 .lm-toolbar {
@@ -353,7 +427,8 @@ h4,
   left: 14px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--lm-text-muted);
+  z-index: 1;
+  color: var(--lm-ink);
   pointer-events: none;
 }
 
@@ -361,36 +436,48 @@ h4,
   padding-left: 40px;
 }
 
+.lm-card-header-bar .btn {
+  flex-shrink: 0;
+}
+
+.lm-card .border-top {
+  border-top: 4px dashed var(--lm-hairline) !important;
+}
+
+/* "Showing X of Y" line, which sits straight on the coloured backdrop */
+.lm-summary {
+  font-weight: 700;
+}
+
 /* Clean table styling */
 .lm-table-wrapper {
   background-color: var(--lm-surface);
-  border: 1px solid var(--lm-border);
-  border-radius: 14px;
+  border: 3px solid var(--lm-ink);
+  border-radius: 26px;
+  box-shadow: 0 7px 0 var(--lm-ink);
   overflow: hidden;
 }
 
 .lm-table {
+  --bs-table-bg: transparent;
   margin-bottom: 0;
   width: 100%;
   border-collapse: collapse;
 }
 
 .lm-table thead th {
-  background-color: var(--lm-surface-muted);
-  color: var(--lm-text-muted);
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 13px 16px;
-  border-bottom: 1px solid var(--lm-border);
+  background-color: var(--lm-plum);
+  color: #fffaf0;
+  font-weight: 800;
+  padding: 13px 18px;
+  border: 0;
   white-space: nowrap;
 }
 
 .lm-table tbody td {
-  padding: 14px 16px;
+  padding: 14px 18px;
   vertical-align: middle;
-  border-bottom: 1px solid var(--lm-border);
+  border-bottom: 2px dashed var(--lm-hairline);
   color: var(--lm-ink);
 }
 
@@ -399,25 +486,67 @@ h4,
 }
 
 .lm-table tbody tr:hover {
-  background-color: #fcf9fb;
+  background-color: var(--lm-accent-wash);
 }
 
-/* Avatar initials circle */
-.lm-avatar {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background-color: var(--lm-surface-muted);
-  border: 1px solid var(--lm-border);
-  color: var(--lm-primary);
-  font-family: var(--lm-font-display);
-  font-weight: 700;
-  font-size: 0.9rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+/* The first ten rows are dealt onto the page one after another, like cards */
+.lm-table tbody tr:nth-child(-n + 10) {
+  animation: lm-deal 0.55s var(--lm-boing) calc(var(--i, 0) * 60ms) backwards;
 }
+
+.lm-table tbody tr:nth-child(2) { --i: 1; }
+.lm-table tbody tr:nth-child(3) { --i: 2; }
+.lm-table tbody tr:nth-child(4) { --i: 3; }
+.lm-table tbody tr:nth-child(5) { --i: 4; }
+.lm-table tbody tr:nth-child(6) { --i: 5; }
+.lm-table tbody tr:nth-child(7) { --i: 6; }
+.lm-table tbody tr:nth-child(8) { --i: 7; }
+.lm-table tbody tr:nth-child(9) { --i: 8; }
+.lm-table tbody tr:nth-child(10) { --i: 9; }
+
+/* A deleted row tips over and falls off the table before the form is sent */
+.lm-table tbody tr.is-falling {
+  animation: lm-fall 0.6s ease-in forwards;
+}
+
+@keyframes lm-fall {
+  25% { transform: rotate(5deg); }
+  to { transform: translateY(520px) rotate(28deg); opacity: 0; }
+}
+
+/* Avatar initials on a spinning flower */
+.lm-avatar {
+  --petal: #ff93c4;
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  font-family: var(--lm-font-display);
+  font-size: 0.95rem;
+  color: var(--lm-ink);
+}
+
+.lm-avatar::before,
+.lm-avatar::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  clip-path: var(--lm-flower);
+}
+
+.lm-avatar::before { inset: 0; background: var(--lm-ink); }
+.lm-avatar::after { inset: 3px; background: var(--petal); }
+
+tr:nth-child(5n + 2) .lm-avatar { --petal: var(--lm-accent); }
+tr:nth-child(5n + 3) .lm-avatar { --petal: var(--lm-teal); }
+tr:nth-child(5n + 4) .lm-avatar { --petal: #bb9af7; }
+tr:nth-child(5n + 5) .lm-avatar { --petal: #ff9a4a; }
+
+tr:hover .lm-avatar::before,
+tr:hover .lm-avatar::after { animation: lm-spin 2.4s linear infinite; }
 
 /* Status & Points Badges */
 .lm-badge {
@@ -426,8 +555,12 @@ h4,
   gap: 5px;
   padding: 4px 10px;
   border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 700;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+/* Points and prices never break onto two lines */
+.lm-badge.lm-num {
   white-space: nowrap;
 }
 
@@ -443,7 +576,7 @@ h4,
 
 .lm-badge-accent {
   background-color: var(--lm-accent-wash);
-  color: #9a5f0c;
+  color: var(--lm-ink);
 }
 
 .lm-badge-warning {
@@ -459,22 +592,13 @@ h4,
 /* Empty state box */
 .lm-empty-state {
   text-align: center;
-  padding: 48px 24px;
-  color: var(--lm-text-muted);
-}
-
-.lm-empty-state i {
-  font-size: 2.2rem;
-  color: var(--lm-primary);
-  opacity: 0.75;
-  margin-bottom: 10px;
-  display: block;
+  padding: 32px 24px 40px;
+  font-weight: 600;
 }
 
 .lm-empty-state h3 {
-  font-size: 1.1rem;
-  font-weight: 700;
-  margin-bottom: 4px;
+  font-size: 1.5rem;
+  margin: 10px 0 6px;
 }
 
 /* ==========================================================================
@@ -485,107 +609,121 @@ h4,
 .btn-lm-secondary,
 .btn-lm-danger,
 .btn-lm-outline {
-  min-height: 44px;
-  padding: 10px 18px;
-  border-radius: 10px;
-  font-weight: 700;
-  font-size: 0.94rem;
+  min-height: 46px;
+  padding: 8px 18px;
+  border: 3px solid var(--lm-ink);
+  border-radius: 16px;
+  font-weight: 800;
+  box-shadow: 0 4px 0 var(--lm-ink);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: background-color 0.12s ease, transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+/* Every button wobbles like jelly on hover and squashes flat when pressed */
+:is(.btn-lm-primary, .btn-lm-secondary, .btn-lm-danger, .btn-lm-outline):hover {
+  animation: lm-jelly 0.55s ease;
+}
+
+:is(.btn-lm-primary, .btn-lm-secondary, .btn-lm-danger, .btn-lm-outline):active {
+  animation: none;
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--lm-ink);
+}
+
+:is(a, button, .btn, .lm-imp):focus-visible {
+  outline: 4px solid var(--lm-ink);
+  outline-offset: 3px;
+}
+
+:is(.lm-sidebar, .lm-offcanvas-sidebar, .lm-mobile-topbar) :focus-visible {
+  outline-color: var(--lm-accent);
 }
 
 /* LoyalMan Tactile Primary Button */
 .btn-lm-primary {
+  min-height: 52px;
   background-color: var(--lm-primary);
-  border: 1px solid var(--lm-primary);
   color: #ffffff;
-  box-shadow: 0 2px 0 var(--lm-primary-lip);
 }
 
 .btn-lm-primary:hover,
 .btn-lm-primary:focus {
   background-color: var(--lm-primary-hover);
-  border-color: var(--lm-primary-hover);
+  border-color: var(--lm-ink);
   color: #ffffff;
-}
-
-.btn-lm-primary:active {
-  transform: translateY(2px);
-  box-shadow: 0 0 0 var(--lm-primary-lip);
 }
 
 .btn-lm-primary:disabled {
-  background-color: #c9689a;
-  border-color: #c9689a;
+  background-color: #b04c80;
+  border-color: var(--lm-ink);
   color: #ffffff;
-  box-shadow: none;
-  opacity: 0.85;
+  opacity: 1;
+  animation: none;
 }
 
 .btn-lm-secondary {
   background-color: var(--lm-surface);
-  border: 1px solid var(--lm-border);
   color: var(--lm-ink);
 }
 
 .btn-lm-secondary:hover {
-  background-color: var(--lm-surface-muted);
-  border-color: #d6c3cf;
+  background-color: var(--lm-accent-wash);
+  border-color: var(--lm-ink);
   color: var(--lm-ink);
 }
 
 .btn-lm-danger {
   background-color: var(--lm-danger);
-  border: 1px solid var(--lm-danger);
   color: #ffffff;
-  box-shadow: 0 2px 0 #7f1d1d;
 }
 
 .btn-lm-danger:hover {
-  background-color: #991b1b;
-  border-color: #991b1b;
+  background-color: #8f0c16;
+  border-color: var(--lm-ink);
   color: #ffffff;
 }
 
-.btn-lm-danger:active {
-  transform: translateY(2px);
-  box-shadow: none;
-}
-
 .btn-lm-outline {
-  background-color: transparent;
-  border: 1px solid var(--lm-primary);
-  color: var(--lm-primary);
+  background-color: var(--room);
+  color: var(--lm-ink);
 }
 
 .btn-lm-outline:hover {
-  background-color: rgba(184, 29, 107, 0.08);
-  color: var(--lm-primary-hover);
+  background-color: var(--room-2);
+  border-color: var(--lm-ink);
+  color: var(--lm-ink);
 }
 
 /* Inputs & Selects — minimum 44px height */
 .form-control,
 .form-select {
-  min-height: 44px;
-  border-radius: 10px;
-  border: 1px solid var(--lm-border);
-  background-color: var(--lm-surface);
+  min-height: 50px;
+  border-radius: 16px;
+  border: 3px solid var(--lm-ink);
+  background-color: var(--lm-surface-muted);
   color: var(--lm-ink);
-  padding: 10px 14px;
-  font-size: 0.95rem;
+  padding: 9px 14px;
+  font-weight: 700;
 }
 
 .form-control:focus,
 .form-select:focus {
-  border-color: var(--lm-primary);
-  box-shadow: 0 0 0 3px rgba(184, 29, 107, 0.16);
+  background-color: #ffffff;
+  border-color: var(--lm-ink);
+  color: var(--lm-ink);
+  box-shadow: 0 0 0 4px var(--lm-primary);
+}
+
+.form-control::placeholder {
+  color: var(--lm-text-muted);
+  opacity: 0.8;
+  font-weight: 600;
 }
 
 .form-label {
-  font-weight: 600;
+  font-weight: 800;
   color: var(--lm-ink);
   margin-bottom: 6px;
 }
@@ -598,9 +736,9 @@ h4,
 
 /* Action Feedback Alerts */
 .lm-alert {
-  border-radius: 12px;
-  border: 1px solid transparent;
-  font-weight: 600;
+  border-radius: 18px;
+  border: 3px solid currentColor;
+  font-weight: 700;
   display: flex;
   align-items: center;
   padding: 12px 44px 12px 16px;
@@ -608,86 +746,220 @@ h4,
 
 .lm-alert-success {
   background-color: var(--lm-success-wash);
-  border-color: #b7dec9;
   color: var(--lm-success);
 }
 
 .lm-alert-danger {
   background-color: var(--lm-danger-wash);
-  border-color: #f8b4b4;
   color: var(--lm-danger);
 }
 
 /* Confirmation Modal */
 .lm-modal-content {
-  border-radius: 14px;
-  border: 1px solid var(--lm-border);
+  position: relative;
+  margin-top: 90px;
+  background-color: var(--lm-surface);
+  border-radius: 26px;
+  border: 3px solid var(--lm-ink);
+  box-shadow: 0 7px 0 var(--lm-ink);
 }
 
 .lm-modal-title {
   font-family: var(--lm-font-display);
-  font-weight: 700;
 }
 
 .lm-modal-message {
-  color: var(--lm-text-muted);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* The imp cackles from the top edge of the delete box, which swings in on a rope */
+.lm-modal-content > .lm-imp {
+  position: absolute;
+  right: 28px;
+  bottom: calc(100% - 16px);
+  width: 150px;
+}
+
+.modal.show .lm-modal-content {
+  animation: lm-swing-in 0.8s ease-out;
+  transform-origin: 50% -80px;
 }
 
 /* Unified Page Tabs (Vouchers & Rewards) */
 .lm-tabs {
-  display: inline-flex;
+  display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  background-color: var(--lm-surface);
-  border: 1px solid var(--lm-border);
-  border-radius: 12px;
-  padding: 6px;
+  gap: 12px;
 }
 
 .lm-tab-link {
-  min-height: 44px;
-  padding: 8px 18px;
-  border-radius: 9px;
+  min-height: 52px;
+  padding: 8px 20px;
+  border: 3px solid var(--lm-ink);
+  border-radius: 999px;
+  background-color: var(--lm-surface);
+  box-shadow: 0 5px 0 var(--lm-ink);
   display: inline-flex;
   align-items: center;
   gap: 8px;
   text-decoration: none;
-  font-weight: 700;
-  color: var(--lm-text-muted);
-  transition: background-color 0.15s ease, color 0.15s ease;
+  font-weight: 800;
+  color: var(--lm-ink);
+  transition: transform 0.35s var(--lm-boing);
 }
 
 .lm-tab-link:hover {
-  background-color: var(--lm-surface-muted);
   color: var(--lm-ink);
+  transform: rotate(-2deg) scale(1.04);
 }
 
 .lm-tab-link.active {
-  background-color: var(--lm-primary);
-  color: #ffffff;
-  box-shadow: 0 2px 0 var(--lm-primary-lip);
+  background-color: var(--lm-plum);
+  color: var(--lm-accent);
+  transform: translateY(4px) rotate(-2deg);
+  box-shadow: 0 1px 0 var(--lm-ink);
 }
 
 .lm-tab-count {
-  font-size: 0.78rem;
-  font-weight: 700;
-  padding: 2px 8px;
+  font-size: 0.85rem;
+  padding: 2px 9px;
   border-radius: 999px;
-  background-color: rgba(30, 23, 28, 0.08);
+  background-color: var(--lm-accent);
+  color: var(--lm-ink);
 }
 
-.lm-tab-link.active .lm-tab-count {
-  background-color: rgba(255, 255, 255, 0.22);
-  color: #ffffff;
+/* ==========================================================================
+   Dashboard tents and the live ticket preview
+   ========================================================================== */
+
+/* Each tent card wears the colour of the room it opens */
+.lm-tent {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--lm-surface);
+  transition: transform 0.4s var(--lm-boing);
+}
+
+.lm-tent:hover {
+  transform: translateY(-8px) rotate(-1.5deg);
+}
+
+.lm-tent .btn {
+  margin-top: auto;
+}
+
+.lm-tent-food {
+  width: 100px;
+  height: 110px;
+  margin-bottom: 8px;
+}
+
+.lm-tent:hover .lm-tent-food {
+  animation: lm-giggle 0.25s linear infinite;
+}
+
+.lm-form-stage {
+  display: grid;
+  gap: 28px;
+  align-items: start;
+}
+
+@media (min-width: 1200px) {
+  .lm-form-stage {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+
+  .lm-preview {
+    position: sticky;
+    top: 60px;
+  }
+}
+
+.lm-preview {
+  text-align: center;
+}
+
+.lm-preview-title {
+  margin-bottom: 12px;
+  font: 400 1.2rem var(--lm-font-display);
+}
+
+.lm-preview-ticket {
+  position: relative;
+  max-width: 340px;
+  margin: 0 auto;
+  padding: 22px 20px;
+  background: var(--lm-accent);
+  border: 4px solid var(--lm-ink);
+  border-radius: 28px;
+  box-shadow: 0 8px 0 var(--lm-ink);
+  transform-origin: 50% -30px;
+  animation: lm-sway 2.8s ease-in-out infinite alternate;
+  overflow-wrap: anywhere;
+}
+
+.lm-preview-value {
+  font: 400 2.5rem/1.1 var(--lm-font-display);
+  color: var(--lm-primary);
+}
+
+.lm-preview-value.is-bumped {
+  animation: lm-jelly 0.5s ease;
+}
+
+.lm-preview-name {
+  margin: 8px 0;
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+
+.lm-preview-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  margin-bottom: 14px;
+  font-weight: 600;
+}
+
+.lm-preview-date {
+  padding-top: 12px;
+  border-top: 4px dashed var(--lm-ink);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.lm-preview-stamp {
+  display: none;
+  position: absolute;
+  right: 8px;
+  top: 84px;
+  padding: 4px 14px;
+  border: 5px solid var(--lm-danger);
+  border-radius: 14px;
+  background: var(--lm-surface);
+  color: var(--lm-danger);
+  font: 400 1.5rem var(--lm-font-display);
+  rotate: -14deg;
+}
+
+.lm-preview-ticket.is-expired .lm-preview-stamp {
+  display: block;
+  animation: lm-slam 0.4s ease-in backwards;
+}
+
+.lm-preview .lm-imp {
+  margin-top: 40px;
 }
 
 /* Responsive adjustments */
 @media (max-width: 991.98px) {
   .lm-main {
-    padding: 20px 16px 36px;
+    padding: 64px 16px 0;
   }
 
-  .lm-page-title {
-    font-size: 1.45rem;
+  .lm-main > .lm-parade {
+    margin-inline: -16px;
   }
 }

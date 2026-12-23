@@ -1,13 +1,6 @@
 import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { RefresherCustomEvent } from '@ionic/angular/lazy';
-import { addIcons } from 'ionicons';
-import {
-  alertCircleOutline,
-  personOutline,
-  receiptOutline,
-  sparklesOutline,
-} from 'ionicons/icons';
 import { Subscription, finalize } from 'rxjs';
 import { LoyaltyApiService } from '../../core/loyalty-api.service';
 import { PosStateService } from '../../core/pos-state.service';
@@ -63,13 +56,6 @@ export class TransactionsPage implements OnDestroy {
   });
 
   constructor() {
-    addIcons({
-      alertCircleOutline,
-      personOutline,
-      receiptOutline,
-      sparklesOutline,
-    });
-
     this.lastCustomerPhone = this.posState.selectedCustomer?.phoneNumber ?? '';
     this.customerSub = this.posState.selectedCustomer$.subscribe((selected) => {
       const nextPhone = selected?.phoneNumber ?? '';

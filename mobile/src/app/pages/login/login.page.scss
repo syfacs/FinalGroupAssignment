@@ -1,116 +1,57 @@
-.login-content {
-  --background: var(--lm-bg);
-}
-
-.brand-hero {
-  background: var(--lm-ink);
-  color: #ffffff;
-  text-align: center;
-  padding: 52px 24px 64px;
-  border-bottom: 4px solid var(--lm-primary);
-}
-
-.brand-badge {
-  width: 60px;
-  height: 60px;
-  margin: 0 auto 14px;
-  border-radius: 16px;
-  background: var(--lm-primary);
+.login-page {
+  min-height: 100%;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 3px 0 var(--lm-primary-lip);
-
-  ion-icon {
-    font-size: 30px;
-    color: var(--lm-accent);
-  }
+  flex-direction: column;
+  overflow: hidden;
 }
 
-.brand-title {
-  margin: 0;
-  font-size: 30px;
+/* Chunky wordmark with an ink shadow, like a painted signboard */
+.wordmark {
+  margin: 26px 0 0;
+  text-align: center;
+  font-size: clamp(42px, 14vw, 68px);
+  line-height: 1;
+  color: var(--lm-accent);
+  -webkit-text-stroke: 8px var(--lm-ink);
+  paint-order: stroke fill;
+  filter: drop-shadow(0 6px 0 var(--lm-ink));
+}
+
+.tagline {
+  margin: 14px 0 6px;
+  text-align: center;
+  font-size: 17px;
   font-weight: 800;
-  color: #ffffff;
-}
-
-.brand-subtitle {
-  margin: 6px 0 0;
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.72);
 }
 
 .form-wrapper {
-  padding: 0 20px 32px;
-  margin-top: -36px;
+  width: 100%;
   max-width: 440px;
-  margin-left: auto;
-  margin-right: auto;
+  margin: 0 auto;
+  padding: 0 20px 30px;
 }
 
 .login-card {
-  padding: 24px 20px;
+  padding: 26px 20px 10px;
 }
 
 .card-title {
-  margin: 0 0 4px;
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--lm-ink);
+  margin: 0 0 6px;
+  font-size: 25px;
 }
 
 .card-hint {
   margin: 0 0 20px;
-  font-size: 13px;
-  color: var(--lm-text-muted);
-}
-
-.field-group {
-  margin-bottom: 16px;
-}
-
-.field-label {
-  display: block;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
-  color: var(--lm-ink);
-  margin-bottom: 6px;
-}
-
-.field-icon {
-  font-size: 18px;
   color: var(--lm-text-muted);
-  margin-right: 10px;
-  flex-shrink: 0;
 }
 
-.toggle-pw-btn {
-  --color: var(--lm-text-muted);
-  --padding-start: 6px;
-  --padding-end: 6px;
-  margin: 0;
-}
-
-.submit-btn {
+.lm-primary-btn {
   margin-top: 22px;
 }
 
-.btn-spinner {
-  width: 20px;
-  height: 20px;
-  color: #ffffff;
-}
-
-.switch-link {
-  margin-top: 20px;
-  text-align: center;
-  font-size: 14px;
-  color: var(--lm-text-muted);
-
-  a {
-    margin-left: 6px;
-    color: var(--lm-primary);
-    font-weight: 700;
-    text-decoration: none;
-  }
+/* Food marches along the bottom of the screen */
+app-parade {
+  margin-top: auto;
 }

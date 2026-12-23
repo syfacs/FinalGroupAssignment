@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { AlertController, ToastController } from '@ionic/angular/lazy';
 import { CustomerSession } from '../../core/models/member.model';
 import { AuthService } from '../../core/services/auth.service';
+import { ImpMood } from '../../whimsy/imp.component';
 
 @Component({
   selector: 'app-profile',
@@ -13,6 +14,7 @@ import { AuthService } from '../../core/services/auth.service';
 export class ProfilePage {
   member: CustomerSession | null = null;
   initials = 'LM';
+  impMood: ImpMood = 'idle';
 
   // Injects AuthService, Router, AlertController, ToastController, and ChangeDetectorRef
   constructor(
@@ -75,7 +77,14 @@ export class ProfilePage {
       ],
     });
 
+    // The imp cries while the question is open
+    this.impMood = 'sad';
+    this.cdr.detectChanges();
     await alert.present();
+
+    await alert.onDidDismiss();
+    this.impMood = 'idle';
+    this.cdr.detectChanges();
   }
 
   // Clears the customer session from localStorage and returns to the Login screen
