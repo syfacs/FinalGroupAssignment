@@ -113,12 +113,12 @@
                                     </div>
                                 </div>
                             </td>
-                            <td>
+                            <td data-label="Points">
                                 <span class="lm-tag @(record.Point < 0 ? "lm-tag-claimed" : "lm-tag-gain")">
                                     @record.Point.ToString("+0.##;-0.##;0") pts
                                 </span>
                             </td>
-                            <td>
+                            <td data-label="Staff">
                                 <div class="fw-semibold">
                                     @(string.IsNullOrWhiteSpace(record.StaffName) ? "-" : record.StaffName)
                                 </div>
@@ -129,10 +129,10 @@
                                     </div>
                                 }
                             </td>
-                            <td style="max-width: 280px; color: var(--lm-text-muted);">
+                            <td data-label="Description" style="color: var(--lm-text-muted);">
                                 @(string.IsNullOrWhiteSpace(record.Description) ? "-" : record.Description)
                             </td>
-                            <td class="lm-num" style="color: var(--lm-text-muted); white-space: nowrap;">
+                            <td data-label="Date" class="lm-num" style="color: var(--lm-text-muted); white-space: nowrap;">
                                 @(record.DateAssign.HasValue && record.DateAssign.Value.Year > 1900
                                     ? record.DateAssign.Value.ToString("dd MMM yyyy, hh:mm tt")
                                     : "-")

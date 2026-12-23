@@ -31,8 +31,8 @@
     </p>
 
     <!-- Tier stairs: the imp stands on the customer's tier, snacks wait on the higher ones -->
-    <section class="tier-card" *ngIf="getStep() >= 0" [attr.aria-label]="'Your tier: ' + member.tier">
-      <h3 class="tier-title">{{ getStep() === tiers.length - 1 ? 'Top of the stairs!' : 'Climb the stairs' }}</h3>
+    <section class="tier-card" *ngIf="hasStairs()" [attr.aria-label]="'Your tier: ' + member.tier">
+      <h3 class="tier-title">{{ getStairsTitle() }}</h3>
       <ol class="tier-stairs">
         @for (tier of tiers; track tier; let i = $index) {
           <li [class]="'tier-step is-' + tier.toLowerCase()" [class.is-ahead]="i > getStep()" [style.--step]="i">

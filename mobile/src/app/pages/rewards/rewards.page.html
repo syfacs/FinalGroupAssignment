@@ -110,7 +110,7 @@
     class="lm-top-sheet-modal"
   >
     <ng-template>
-      <ion-content *ngIf="selectedReward as reward">
+      <ion-content *ngIf="selectedReward as reward" (click)="closeOnOutsideTap($event)">
         <div class="ticket-shell">
           <div class="ticket-stub is-used">
             <div class="stub-top-row">
@@ -159,6 +159,7 @@
                     Redeem for {{ reward.points | number }} points
                   }
                 </ion-button>
+                <button type="button" class="text-btn" (click)="closeTicket()">Close</button>
               }
 
               @case ('code') {

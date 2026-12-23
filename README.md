@@ -113,7 +113,7 @@ For a web portal, run `dotnet build` inside its folder.
 ## Good to know
 
 - **Points**: the basic rule is RM1 = 1 point, rounded down. The API may credit more for some customers.
-- **Tiers**: Bronze, Silver, Gold and Platinum are set for each member in the Admin Portal. They do not change automatically with points.
+- **Tiers**: new customers start as Member. Bronze, Silver, Gold and Platinum are set for each member in the Admin Portal. They do not change automatically with points.
 - **Vouchers and rewards**: the cashier gives vouchers for free, while rewards cost points.
 - **Saved data**: points, tiers, vouchers, rewards and history come from the API. The Mobile App only stores the customer's phone number on the device, to stay logged in.
 - **Shared API**: the whole class uses the same API. Start test record names with your group number, and only edit or delete your own group's records.

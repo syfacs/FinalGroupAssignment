@@ -109,10 +109,10 @@
                                     </div>
                                 </div>
                             </td>
-                            <td class="lm-num">
+                            <td data-label="Phone" class="lm-num">
                                 @(string.IsNullOrWhiteSpace(member.PhoneNumber) ? "-" : member.PhoneNumber)
                             </td>
-                            <td>
+                            <td data-label="Tier">
                                 @if (!string.IsNullOrWhiteSpace(member.Tier))
                                 {
                                     <span class="lm-tag lm-tag-tier lm-tag-@member.Tier.Trim().ToLowerInvariant()">@member.Tier</span>
@@ -122,12 +122,12 @@
                                     <span style="color: var(--lm-text-muted);">-</span>
                                 }
                             </td>
-                            <td class="lm-num" style="color: var(--lm-text-muted);">
+                            <td data-label="Registered" class="lm-num" style="color: var(--lm-text-muted);">
                                 @(member.RegisterTime.HasValue && member.RegisterTime.Value.Year > 1900
                                     ? member.RegisterTime.Value.ToString("dd MMM yyyy")
                                     : "-")
                             </td>
-                            <td>
+                            <td data-label="Status">
                                 @if (isActive)
                                 {
                                     <span class="lm-tag lm-tag-active">

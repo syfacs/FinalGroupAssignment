@@ -10,8 +10,9 @@ describe('getItemType', () => {
 });
 
 describe('tiers', () => {
-  it('starts at Bronze and ignores upper or lower case', () => {
-    expect(getTierName(null)).toBe('Bronze');
+  it('starts as Member, below Bronze, and ignores upper or lower case', () => {
+    expect(getTierName(null)).toBe('Member');
+    expect(getTierStep('Member')).toBe(-1);
     expect(getTierStep('PLATINUM')).toBe(3);
     expect(getTierStep('VIP')).toBe(-1);
   });

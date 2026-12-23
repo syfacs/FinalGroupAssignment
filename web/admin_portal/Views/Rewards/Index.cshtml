@@ -128,23 +128,23 @@
                             string rowSearchText = $"{rewardDisplayName} {descriptionText} {reward.Category} {reward.Point ?? 0}".Trim();
 
                             <tr data-search-text="@rowSearchText">
-                                <td style="max-width: 340px;">
+                                <td>
                                     <div class="fw-bold">@rewardDisplayName</div>
-                                    <div class="text-truncate" style="color: var(--lm-text-muted); font-size: 0.85rem; max-width: 320px;">
+                                    <div class="lm-table-desc">
                                         @descriptionText
                                     </div>
                                 </td>
-                                <td>
+                                <td data-label="Points needed">
                                     <span class="lm-tag lm-tag-price">
                                         @(reward.Point ?? 0) pts
                                     </span>
                                 </td>
-                                <td class="lm-num" style="color: var(--lm-text-muted); white-space: nowrap;">
+                                <td data-label="Expiry date" class="lm-num" style="color: var(--lm-text-muted); white-space: nowrap;">
                                     @(reward.ExpireDate.HasValue && reward.ExpireDate.Value.Year > 1900
                                         ? reward.ExpireDate.Value.ToString("dd MMM yyyy")
                                         : "-")
                                 </td>
-                                <td>
+                                <td data-label="Status">
                                     @if (isExpired)
                                     {
                                         <span class="lm-tag lm-tag-expired">
@@ -296,23 +296,23 @@ else
                             string rowSearchText = $"{voucherDisplayName} {descriptionText} {discountText}".Trim();
 
                             <tr data-search-text="@rowSearchText">
-                                <td style="max-width: 340px;">
+                                <td>
                                     <div class="fw-bold">@voucherDisplayName</div>
-                                    <div class="text-truncate" style="color: var(--lm-text-muted); font-size: 0.85rem; max-width: 320px;">
+                                    <div class="lm-table-desc">
                                         @descriptionText
                                     </div>
                                 </td>
-                                <td>
+                                <td data-label="Discount">
                                     <span class="lm-tag lm-tag-price">
                                         @discountText
                                     </span>
                                 </td>
-                                <td class="lm-num" style="color: var(--lm-text-muted); white-space: nowrap;">
+                                <td data-label="Expiry date" class="lm-num" style="color: var(--lm-text-muted); white-space: nowrap;">
                                     @(voucher.ExpireDate.HasValue && voucher.ExpireDate.Value.Year > 1900
                                         ? voucher.ExpireDate.Value.ToString("dd MMM yyyy")
                                         : "-")
                                 </td>
-                                <td>
+                                <td data-label="Status">
                                     @if (isExpired)
                                     {
                                         <span class="lm-tag lm-tag-expired">

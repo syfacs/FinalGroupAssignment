@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { AlertController, ToastController } from '@ionic/angular/lazy';
 import { CustomerSession } from '../../core/models/member.model';
 import { AuthService } from '../../core/services/auth.service';
-import { TIERS, getTierStep } from '../../core/utils/tiers';
+import { STARTER_TIER, TIERS, getTierStep } from '../../core/utils/tiers';
 import { ImpMood } from '../../whimsy/imp.component';
 import { tierTag } from '../../whimsy/status-tag';
 
@@ -55,6 +55,19 @@ export class ProfilePage {
   // Returns the stair the customer stands on (0 = Bronze), or -1 if the tier is not on the stairs
   getStep(): number {
     return getTierStep(this.member?.tier ?? '');
+  }
+
+  // Shows the stairs for the four known tiers and for starters who still have to climb the first step
+  hasStairs(): boolean {
+    return this.getStep() >= 0 || this.member?.tier.toLowerCase() === STARTER_TIER.toLowerCase();
+  }
+
+  // Returns the heading above the stairs
+  getStairsTitle(): string {
+    if (this.getStep() === TIERS.length - 1) {
+      return 'Top of the stairs!';
+    }
+    return this.getStep() < 0 ? `Next stop: ${TIERS[0]}` : 'Climb the stairs';
   }
 
   // Returns 1 to 2 uppercase initials from the customer's name for the avatar badge

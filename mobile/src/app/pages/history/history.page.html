@@ -104,7 +104,7 @@
     class="lm-top-sheet-modal"
   >
     <ng-template>
-      <ion-content *ngIf="selectedTransaction">
+      <ion-content *ngIf="selectedTransaction" (click)="closeOnOutsideTap($event)">
         <div class="ticket-shell">
           <div class="ticket-stub" [class.is-used]="selectedTransaction.points < 0">
             <div class="stub-top-row">

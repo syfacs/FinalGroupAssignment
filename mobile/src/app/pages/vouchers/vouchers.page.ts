@@ -4,6 +4,7 @@ import { CustomerVoucher } from '../../core/models/voucher.model';
 import { AuthService } from '../../core/services/auth.service';
 import { VoucherService } from '../../core/services/voucher.service';
 import { ticketDropAnimation, ticketTearAnimation } from '../../core/utils/modal-animations';
+import { isOutsideTicket } from '../../core/utils/outside-tap';
 import { statusTag } from '../../whimsy/status-tag';
 
 @Component({
@@ -110,6 +111,13 @@ export class VouchersPage {
     this.selectedVoucher = voucher;
     this.isDetailOpen = true;
     this.cdr.detectChanges();
+  }
+
+  // Closes the ticket when the customer taps next to it
+  closeOnOutsideTap(event: Event): void {
+    if (isOutsideTicket(event)) {
+      this.closeVoucherDetail();
+    }
   }
 
   // Closes the ticket detail modal (starts the tear animation)

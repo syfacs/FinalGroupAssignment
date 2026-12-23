@@ -4,6 +4,7 @@ import { TransactionRecord } from '../../core/models/history.model';
 import { AuthService } from '../../core/services/auth.service';
 import { HistoryService } from '../../core/services/history.service';
 import { ticketDropAnimation, ticketTearAnimation } from '../../core/utils/modal-animations';
+import { isOutsideTicket } from '../../core/utils/outside-tap';
 
 @Component({
   selector: 'app-history',
@@ -131,6 +132,13 @@ export class HistoryPage {
     this.selectedTransaction = item;
     this.isDetailOpen = true;
     this.cdr.detectChanges();
+  }
+
+  // Closes the ticket when the customer taps next to it
+  closeOnOutsideTap(event: Event): void {
+    if (isOutsideTicket(event)) {
+      this.closeTransactionDetail();
+    }
   }
 
   // Closes the stamped receipt detail modal (starts the tear animation)

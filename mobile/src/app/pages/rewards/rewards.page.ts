@@ -5,6 +5,7 @@ import { CustomerReward } from '../../core/models/reward.model';
 import { AuthService } from '../../core/services/auth.service';
 import { RewardService } from '../../core/services/reward.service';
 import { ticketDropAnimation, ticketTearAnimation } from '../../core/utils/modal-animations';
+import { isOutsideTicket } from '../../core/utils/outside-tap';
 import { ChaosService } from '../../whimsy/chaos.service';
 
 // Drawings used for rewards that have no photo
@@ -221,6 +222,13 @@ export class RewardsPage {
 
     this.isWaiting = false;
     this.cdr.detectChanges();
+  }
+
+  // Closes the ticket when the customer taps next to it
+  closeOnOutsideTap(event: Event): void {
+    if (isOutsideTicket(event)) {
+      this.closeTicket();
+    }
   }
 
   // Closes the ticket and stops waiting for the cashier
