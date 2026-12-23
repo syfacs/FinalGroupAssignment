@@ -15,7 +15,6 @@ import {
 import { catchError, finalize, map, of, switchMap } from 'rxjs';
 import { LoyaltyApiService } from '../../core/loyalty-api.service';
 import { PosStateService } from '../../core/pos-state.service';
-import { parseRewardQr } from '../../core/pos-utils';
 import { QrScannerService } from '../../core/qr-scanner.service';
 import { ImpMood } from '../../whimsy/imp.component';
 import { tierTag } from '../../whimsy/status-tag';
@@ -244,7 +243,6 @@ export class FindPage implements OnDestroy {
   }
 
   selectCustomer(customer: SelectedCustomer): void {
-    this.posState.scannedRewardId = '';
     this.posState.setSelectedCustomer(customer);
     void this.router.navigateByUrl('/member/sale');
   }
@@ -297,9 +295,8 @@ export class FindPage implements OnDestroy {
     this.lookupScannedCustomer(result);
   }
 
-  // Finds the scanned customer. A reward QR code goes straight to that reward for approval.
+  // Finds the customer whose QR code was scanned
   private lookupScannedCustomer(result: QrScanResult): void {
-    const rewardQr = parseRewardQr(result.rawValue);
     this.errorMessage = '';
     this.foundCustomer = null;
     this.isLookingUp = true;
@@ -319,11 +316,6 @@ export class FindPage implements OnDestroy {
         next: (customer) => {
           this.foundCustomer = customer;
           this.phoneNumber = customer.phoneNumber;
-          if (rewardQr) {
-            this.posState.setSelectedCustomer(customer);
-            this.posState.scannedRewardId = rewardQr.rewardId;
-            void this.router.navigateByUrl('/member/vouchers');
-          }
           this.cdr.markForCheck();
         },
         error: (error: unknown) => {

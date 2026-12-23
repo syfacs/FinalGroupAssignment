@@ -6,4 +6,9 @@ export const environment = {
   apiBaseUrl: 'https://xcodeappapi.xcode.com.my',
   apiUserName: '',
   apiPassword: '',
+
+  // Staff account the app uses to record a redeemed reward (the API asks for one)
+  redeemMerchantId: '',
+  redeemStaffName: '',
+  redeemStaffPassword: '',
 };

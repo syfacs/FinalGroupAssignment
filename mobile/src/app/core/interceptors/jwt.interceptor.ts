@@ -38,7 +38,7 @@ export class JwtInterceptor implements HttpInterceptor {
       // Retry once on 401 (or status 0, which browsers report when a 401 lacks CORS headers)
       if (
         error instanceof HttpErrorResponse &&
-        (error.status === 401 || error.status === 0)
+        (error.status === 401 || (error.status === 0 && !this.isRedeemRequest(req.url)))
       ) {
         const newToken = await this.jwtTokenService.refreshToken();
         const retryReq = this.addAuthHeader(req, newToken);
@@ -47,6 +47,12 @@ export class JwtInterceptor implements HttpInterceptor {
 
       throw error;
     }
+  }
+
+  // These requests spend points. If the network drops we cannot know whether the API already did
+  // the work, so they are never sent a second time.
+  private isRedeemRequest(url: string): boolean {
+    return url.endsWith('/ScanReward') || url.endsWith('/AssignPoint');
   }
 
   // Checks if the URL points to our Loyalty API and skips the token endpoint itself

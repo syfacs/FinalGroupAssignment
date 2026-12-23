@@ -28,12 +28,30 @@ public class LoyaltyApiService
         _baseUrl = settings.Value.BaseUrl.TrimEnd('/');
     }
 
+    // Logs in with an email or phone number and returns the member's details
     public async Task<ApiResult<MemberDetailsDto>> LoginAsync(
-        string email,
+        string emailOrPhone,
         string password,
         CancellationToken ct = default)
     {
-        var trimmedEmail = email.Trim();
+        const string invalidLogin = "Invalid email, phone number or password.";
+
+        // The API only checks a password against an email, so a phone number is looked up first
+        var trimmedEmail = emailOrPhone.Trim();
+        string? expectedPhone = null;
+        if (!trimmedEmail.Contains('@'))
+        {
+            var typedPhone = trimmedEmail.Replace(" ", "").Replace("-", "");
+            var owner = await FindMemberByPhoneAsync(typedPhone, ct);
+            if (string.IsNullOrWhiteSpace(owner?.Email) || string.IsNullOrWhiteSpace(owner.PhoneNumber))
+            {
+                return new ApiResult<MemberDetailsDto>(false, ErrorMessage: invalidLogin);
+            }
+
+            trimmedEmail = owner.Email.Trim();
+            expectedPhone = owner.PhoneNumber;
+        }
+
         var payload = new { Email = trimmedEmail, Password = password };
 
         using var response = await PostJsonAsync("api/MemberLogin/CheckEmailPassword", payload, ct);
@@ -41,7 +59,7 @@ public class LoyaltyApiService
 
         if (!response.IsSuccessStatusCode)
         {
-            var message = ExtractErrorMessage(raw, "Invalid email or password.");
+            var message = ExtractErrorMessage(raw, invalidLogin);
             return new ApiResult<MemberDetailsDto>(false, ErrorMessage: message);
         }
 
@@ -53,15 +71,16 @@ public class LoyaltyApiService
 
         string? phoneNumber = TryExtractPhoneNumber(raw);
 
+        // Only a correct password returns the member, so no phone number means the login failed
         if (string.IsNullOrWhiteSpace(phoneNumber))
         {
-            var lookup = await FindMemberByEmailAsync(trimmedEmail, ct);
-            phoneNumber = lookup?.PhoneNumber;
+            return new ApiResult<MemberDetailsDto>(false, ErrorMessage: invalidLogin);
         }
 
-        if (string.IsNullOrWhiteSpace(phoneNumber))
+        // Two accounts can share one email, so make sure this is the phone number that was typed
+        if (expectedPhone is not null && phoneNumber != expectedPhone)
         {
-            return new ApiResult<MemberDetailsDto>(false, ErrorMessage: "Could not load your member profile. Please try again.");
+            return new ApiResult<MemberDetailsDto>(false, ErrorMessage: invalidLogin);
         }
 
         var details = await GetMemberDetailsAsync(phoneNumber, ct);
@@ -202,16 +221,14 @@ public class LoyaltyApiService
         return new ApiResult<bool>(true, true);
     }
 
-    private async Task<MemberSummaryDto?> FindMemberByEmailAsync(string email, CancellationToken ct)
+    // Finds the member who owns a phone number, or null when there is none
+    private async Task<MemberSummaryDto?> FindMemberByPhoneAsync(string phoneNumber, CancellationToken ct)
     {
-        using var response = await PostJsonAsync("api/ManageMember/FindMemberByEmail", new { Email = email }, ct);
-        if (!response.IsSuccessStatusCode)
-        {
-            return null;
-        }
+        using var response = await PostJsonAsync("api/ManageMember/FindMemberByPhone", new { PhoneNumber = phoneNumber }, ct);
+        var raw = (await response.Content.ReadAsStringAsync(ct)).Trim();
 
-        var raw = await response.Content.ReadAsStringAsync(ct);
-        if (string.IsNullOrWhiteSpace(raw) || raw.Trim() == "null")
+        // The API answers with plain text such as "Member Not Found" when nobody has this number
+        if (!response.IsSuccessStatusCode || !raw.StartsWith('{'))
         {
             return null;
         }

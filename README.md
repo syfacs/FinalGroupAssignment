@@ -13,21 +13,20 @@ A restaurant loyalty system made of four apps that share one Loyalty Web API. Wh
 
 ### Features
 
-- **Mobile App**: register, log in, see points and member tier, show a QR code to the cashier, view vouchers and history, redeem rewards with points.
-- **User Web Portal**: log in, see points and history, browse rewards, edit profile.
-- **POS**: merchant login, find a customer by QR code or phone number, record a sale and add points, give vouchers and redeemed rewards, check transactions.
+- **Mobile App**: register, log in with an email or phone number, see points and member tier, show a QR code to the cashier, view vouchers and history, redeem rewards with points.
+- **User Web Portal**: log in with an email or phone number, see points and history, browse rewards, edit profile.
+- **POS**: merchant login, find a customer by QR code or phone number, record a sale and add points, give vouchers, see which rewards a customer redeemed, check transactions.
 - **Admin Portal**: manage members and their tiers, check point records, manage vouchers and rewards.
 
 ### Redeeming a reward
 
-A redemption needs both the customer and the cashier, because the API asks for a staff password.
+Customers redeem rewards on their own in the Mobile App. No cashier or QR code is needed.
 
-1. **Mobile App**: the customer picks a reward in the Rewards tab and taps **Redeem**. A QR code appears.
-2. **POS**: the cashier scans the code on the Find customer page, then taps **Give reward** and enters a staff name and password, the same as giving a voucher.
-3. **POS**: the points are deducted and the new balance is shown.
-4. **Mobile App**: the open ticket changes to "Reward redeemed!" within a few seconds.
+1. The customer picks a reward in the Rewards tab and taps **Redeem**.
+2. The points are taken straight away, and the ticket shows a receipt with a reference number.
+3. The customer shows the receipt at the counter. The cashier can check it in the POS, under Vouchers > Rewards.
 
-Staff cannot choose a reward for a customer. A reward only appears in the POS after the customer redeems it and their code is scanned.
+The API only takes points when it gets a staff name and password, so the app sends those from `environment.local.ts`. Use a staff account made only for this, never a real cashier's: anything inside a mobile app can be read by someone who takes the app apart. A public release would need a small server to hold it instead.
 
 > This flow has only been tested against a fake API so far. Try it with your own group's test member before a demo. See the [API reference](docs/api.md) for what is still unconfirmed.
 
@@ -56,7 +55,7 @@ npm ci
 npm run start:local -- --port 8100
 ```
 
-Fill in `apiUserName` and `apiPassword` in `environment.local.ts`, then open <http://localhost:8100>.
+Fill in `apiUserName` and `apiPassword` in `environment.local.ts`. To redeem rewards, also fill in `redeemMerchantId`, `redeemStaffName` and `redeemStaffPassword` (see [Redeeming a reward](#redeeming-a-reward)). Then open <http://localhost:8100>.
 
 ### POS
 
@@ -109,7 +108,7 @@ For a web portal, run `dotnet build` inside its folder.
 3. **POS**: scan the QR code, enter the bill and add points.
 4. **POS**: give the customer a voucher, then check their transactions.
 5. **Mobile App** and **User Web Portal**: refresh to see the new points and history.
-6. **Mobile App** and **POS**: redeem a reward, if the customer has enough points.
+6. **Mobile App**: redeem a reward, if the customer has enough points.
 7. **Admin Portal**: find the new entry in Point records.
 
 ## Good to know

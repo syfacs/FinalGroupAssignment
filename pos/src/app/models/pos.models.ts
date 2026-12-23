@@ -252,22 +252,21 @@ export interface RedeemVoucherResult {
   response: unknown;
 }
 
-export interface RedeemRewardInput {
-  reward: VoucherItem;
-  phoneNumber: string;
-  staffName: string;
-  staffPassword: string;
+// One record from GetAllRewardsRecordsFilterByMember
+export interface RedeemRecordApiResponse {
+  Id?: number | string | null;
+  Reward_Id?: string | null;
+  Type?: string | null;
+  RedeemDate?: string | null;
+  Description?: string | null;
 }
 
-export interface RedeemRewardResult {
-  referenceNumber: string;
-  newTotalPoints: number;
-}
-
-// What a customer's reward QR code contains
-export interface RewardQr {
-  phoneNumber: string;
-  rewardId: string;
+// A reward the customer already paid for with points in the Mobile App
+export interface RedeemedReward {
+  id: string;
+  name: string;
+  point: number;
+  redeemDate: string;
 }
 
 export interface SpendRecordApiResponse {

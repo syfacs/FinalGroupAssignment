@@ -75,23 +75,33 @@ The JWT token authorizes the **app** to call the API. Customer and merchant logi
 | ID | Feature | Method & Path | Request |
 | --- | --- | --- | --- |
 | M1 | Register | `POST /api/MemberLogin/RegisterMember` | JSON `{ Name, Email, PhoneNumber, ReferralBy, Password, Birthday, EmailSubcribe, Image, ImageByte }` |
-| M2 | Customer login | `POST /api/MemberLogin/CheckEmailPassword` | JSON `{ Email, Password }` |
+| M2 | Customer login (email or phone) | `POST /api/MemberLogin/CheckEmailPassword` | JSON `{ Email, Password }`, see below for phone numbers |
 | M3 | Profile & points | `POST /api/MemberDetails/GetMemberDetails` | JSON `{ PhoneNumber }` |
 | M5 | Transaction history | `POST /api/History/GetAllRecordByPhoneNumber` | JSON `{ PhoneNumber }` |
 | M6 | Customer's vouchers | `POST /api/MemberVoucher/GetVoucherByPhone` | JSON `{ PhoneNumber }` |
 | M7 | Member tier | `POST /api/MemberDetails/GetMemberDetails` | `Tier` in the response (set in the Admin Portal; the API has no tier rules or thresholds) |
 | M8 | Rewards list | `GET /api/MemberReward/GetRewards` | None |
 
-### Redeeming a reward with points (Mobile App + POS)
+### Logging in with a phone number (Mobile App + User Web Portal)
 
-The API has no redeem endpoint for customers. The only one, `ScanReward`, needs the merchant ID and a staff password, which must never be inside the customer's app. So both apps work together:
+`CheckEmailPassword` only accepts an email. When a customer types a phone number, the app first calls `POST /api/ManageMember/FindMemberByPhone` to get their email, then logs in with it as usual.
 
-1. **Mobile App**: the customer taps `Redeem`. The app checks the balance and shows a QR code with `LOYALMAN-REWARD|<phone>|<RewardId>`.
-2. **POS**: the cashier scans it and gives the reward with a staff name and password, like a voucher. Rewards are never listed without the customer's code, so staff cannot spend a customer's points themselves.
-3. **POS**: calls `ScanReward`, then reads the balance again. If the points were not taken, it takes the difference with a negative `AssignPoint`.
-4. **Mobile App**: reads the balance every 4 seconds while the QR code is open, and shows `Reward redeemed!` once the points are gone.
+### Redeeming a reward with points (Mobile App)
 
-> Not confirmed on the live API yet: whether `ScanReward` takes the points itself, and whether `AssignPoint` accepts a negative `Point`. Try it once with your own group's test member.
+The API has no redeem endpoint for customers. `ScanReward` and `AssignPoint` both need a merchant ID and a staff account, so the app sends the one in its Git-ignored `environment.local.ts` (`redeemMerchantId`, `redeemStaffName`, `redeemStaffPassword`).
+
+1. Read the balance with `GetMemberDetails` and stop if there are not enough points.
+2. Record the reward with `ScanReward`.
+3. Read the balance again. If the points were not taken, take the difference with a negative `AssignPoint`.
+4. Show the receipt with the reference number.
+
+These two calls are never sent again after a network error, so a reward cannot be redeemed twice by accident.
+
+The POS lists a customer's redeemed rewards with `POST /api/MerchantTransactionHistories/GetAllRewardsRecordsFilterByMember` (`{ Phone }`). The list is read-only.
+
+> The staff account can be read by anyone who takes the built app apart. Use one made only for this, and move this step to a server before a public release.
+
+> Not confirmed on the live API yet: whether `ScanReward` takes the points itself, and whether `AssignPoint` accepts a negative `Point`, and the field names in the redeemed rewards list. Try it once with your own group's test member.
 
 ---
 

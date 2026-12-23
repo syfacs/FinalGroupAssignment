@@ -1,4 +1,3 @@
-import { RewardQr } from '../models/pos.models';
 
 const FAILURE_TEXT_PATTERN =
   /\b(incorrect|invalid|not found|no wallet|no member|no merchant|no staff|error|fail|failed|expired|unauthorized|forbidden|insufficient|missing|required|wrong|already|unable|denied|reject|rejected|cannot|bad request)\b/i;
@@ -154,16 +153,6 @@ export function generateReferenceNumber(prefix = 'POS'): string {
   return `${safePrefix}-${datePart}-${timePart}-${randomPart}`;
 }
 
-// Reads the reward QR code made by the Mobile App: "LOYALMAN-REWARD|<phone>|<reward id>".
-// Returns null for every other QR code.
-export function parseRewardQr(rawValue: string): RewardQr | null {
-  const parts = rawValue.trim().split('|');
-  if (parts.length !== 3 || parts[0] !== 'LOYALMAN-REWARD' || !parts[1] || !parts[2]) {
-    return null;
-  }
-  return { phoneNumber: normalizePhoneCandidate(parts[1]), rewardId: parts[2] };
-}
-
 // The API keeps vouchers and rewards in one table and tells them apart with Type ("Voucher" or
 // "Reward"). New vouchers can have an empty Type, so Category decides for those.
 export function getItemType(type: string, category: string): 'Voucher' | 'Reward' | '' {
@@ -178,11 +167,6 @@ export function extractPhoneFromQr(rawValue: string): string {
   const trimmed = rawValue.trim();
   if (!trimmed) {
     return '';
-  }
-
-  const rewardQr = parseRewardQr(trimmed);
-  if (rewardQr) {
-    return rewardQr.phoneNumber;
   }
 
   if (/^tel:/i.test(trimmed)) {

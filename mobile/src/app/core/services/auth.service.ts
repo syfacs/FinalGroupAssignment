@@ -8,6 +8,7 @@ import {
   RegisterFormInput,
   RegisterMemberRequest,
 } from '../models/member.model';
+import { cleanPhoneNumber, isEmail } from '../utils/login-id';
 import { getTierName } from '../utils/tiers';
 
 @Injectable({
@@ -42,23 +43,46 @@ export class AuthService {
     return await firstValueFrom(this.http.post<any>(url, body));
   }
 
-  // Logs in a customer with email & password and remembers their phone number
-  async login(email: string, password: string): Promise<CustomerSession> {
+  // Logs in a customer with their email or phone number, and remembers their phone number
+  async login(emailOrPhone: string, password: string): Promise<CustomerSession> {
+    // The API only checks a password against an email, so a phone number is looked up first
+    let email = emailOrPhone.trim();
+    let expectedPhone = '';
+    if (!isEmail(email)) {
+      const found = await this.findMemberByPhone(cleanPhoneNumber(email));
+      email = found.email;
+      expectedPhone = found.phoneNumber;
+    }
+
     const url = `${environment.apiBaseUrl}/api/MemberLogin/CheckEmailPassword`;
     const body: EmailLoginRequest = {
-      Email: email.trim(),
+      Email: email,
       Password: password,
     };
 
     const response = await firstValueFrom(this.http.post<any>(url, body));
-    const session = this.parseMemberResponse(response, email.trim());
+    const session = this.parseMemberResponse(response, email);
 
-    if (!session) {
-      throw new Error('Invalid email or password');
+    // Two accounts can share one email, so make sure this is the phone number that was typed
+    const isOtherMember = expectedPhone !== '' && session?.phoneNumber !== expectedPhone;
+    if (!session || isOtherMember) {
+      throw new Error('Invalid login details');
     }
 
     localStorage.setItem(this.phoneStorageKey, session.phoneNumber);
     return session;
+  }
+
+  // Finds the member who owns a phone number, so we know which email to log in with
+  private async findMemberByPhone(phoneNumber: string): Promise<CustomerSession> {
+    const url = `${environment.apiBaseUrl}/api/ManageMember/FindMemberByPhone`;
+    const response = await firstValueFrom(this.http.post<any>(url, { PhoneNumber: phoneNumber }));
+    const member = this.parseMemberResponse(response, '');
+
+    if (!member || !member.email) {
+      throw new Error('Invalid login details');
+    }
+    return member;
   }
 
   // Gets the latest customer name, tier & points from the API

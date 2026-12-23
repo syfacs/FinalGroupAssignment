@@ -1,7 +1,6 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { ToastController } from '@ionic/angular/lazy';
-import * as QRCode from 'qrcode';
-import { CustomerReward } from '../../core/models/reward.model';
+import { CustomerReward, RedeemReceipt } from '../../core/models/reward.model';
 import { AuthService } from '../../core/services/auth.service';
 import { RewardService } from '../../core/services/reward.service';
 import { ticketDropAnimation, ticketTearAnimation } from '../../core/utils/modal-animations';
@@ -10,10 +9,6 @@ import { ChaosService } from '../../whimsy/chaos.service';
 
 // Drawings used for rewards that have no photo
 const FOODS = ['puff', 'teh', 'kuih', 'satay', 'nasi', 'ketupat', 'egg', 'chilli'];
-
-// While the QR code is open we ask the API for the balance every 4 seconds, for up to 5 minutes
-const CHECK_EVERY_MS = 4000;
-const MAX_CHECKS = 75;
 
 @Component({
   selector: 'app-rewards',
@@ -28,16 +23,14 @@ export class RewardsPage {
   isLoading = false;
   brokenImages: Record<string, boolean> = {};
 
-  // Redeem ticket: details -> code (QR for the cashier) -> done (points were spent)
+  // Redeem ticket: shows the reward's details first, then the receipt once it is redeemed
   selectedReward: CustomerReward | null = null;
   isTicketOpen = false;
-  step: 'details' | 'code' | 'done' = 'details';
-  isPreparing = false;
-  isWaiting = false;
-  qrCodeDataUrl = '';
+  receipt: RedeemReceipt | null = null;
+  isRedeeming = false;
+  redeemError = '';
   enterAnimation = ticketDropAnimation;
   leaveAnimation = ticketTearAnimation;
-  private waitId = 0; // Goes up whenever an old waiting loop must stop
 
   // Injects AuthService, RewardService, ToastController, ChangeDetectorRef, and ChaosService (effects)
   constructor(
@@ -53,7 +46,7 @@ export class RewardsPage {
     this.loadRewards();
   }
 
-  // Closes the ticket when the customer leaves the tab, which also stops the balance checks
+  // Closes the ticket when the customer leaves the tab
   ionViewWillLeave(): void {
     this.closeTicket();
   }
@@ -143,112 +136,60 @@ export class RewardsPage {
   // Opens the ticket with the reward's details
   openReward(reward: CustomerReward): void {
     this.selectedReward = reward;
-    this.step = 'details';
+    this.receipt = null;
+    this.redeemError = '';
     this.isTicketOpen = true;
     this.cdr.detectChanges();
   }
 
-  // Checks the latest balance, then shows the QR code that the cashier scans to spend the points
-  async startRedeem(reward: CustomerReward): Promise<void> {
-    if (this.isPreparing) {
+  // Spends the customer's points on the reward and shows the receipt
+  async redeem(reward: CustomerReward): Promise<void> {
+    if (this.isRedeeming) {
       return;
     }
-    this.isPreparing = true;
+    this.isRedeeming = true;
+    this.redeemError = '';
     this.cdr.detectChanges();
 
     try {
-      const phoneNumber = this.authService.getPhoneNumber();
-      const member = await this.authService.fetchMemberDetails(phoneNumber);
-      this.points = member.point;
-
-      if (this.getMissingPoints(reward) > 0) {
-        await this.showToast('You do not have enough points for this reward.', 'danger');
-        return;
-      }
-
-      const code = this.rewardService.buildRedeemCode(phoneNumber, reward.id);
-      this.qrCodeDataUrl = await QRCode.toDataURL(code, {
-        width: 240,
-        margin: 2,
-        color: { dark: '#2A0F26', light: '#FFFFFF' },
-      });
-
-      // The customer may have closed the ticket while we were checking
-      if (this.isTicketOpen) {
-        this.step = 'code';
-        this.waitForCashier(reward, member.point);
-      }
-    } catch (err) {
-      console.error('Failed to start redeeming:', err);
-      await this.showToast('Could not check your points. Please try again.', 'danger');
+      this.receipt = await this.rewardService.redeemReward(reward);
+      this.points = this.receipt.pointsLeft;
+      this.chaos.party();
+      await this.showToast(`${reward.name} redeemed`, 'success');
+    } catch (err: any) {
+      console.error('Failed to redeem:', err);
+      this.redeemError = err?.message || 'This reward could not be redeemed.';
+      // The balance may have changed, so show the latest one we know
+      this.points = this.authService.getMember()?.point ?? this.points;
     } finally {
-      this.isPreparing = false;
+      this.isRedeeming = false;
       this.cdr.detectChanges();
     }
   }
 
-  // Keeps asking the API for the balance until the cashier's scan has spent the points
-  async waitForCashier(reward: CustomerReward, pointsBefore: number): Promise<void> {
-    if (reward.points === 0) {
-      return; // A free reward never changes the balance, so there is nothing to wait for
-    }
-
-    const myWaitId = ++this.waitId;
-    this.isWaiting = true;
-
-    for (let i = 0; i < MAX_CHECKS; i++) {
-      await new Promise((resolve) => setTimeout(resolve, CHECK_EVERY_MS));
-      if (myWaitId !== this.waitId) {
-        return; // The ticket was closed
-      }
-
-      try {
-        const member = await this.authService.fetchMemberDetails(this.authService.getPhoneNumber());
-        if (myWaitId !== this.waitId) {
-          return;
-        }
-        if (member.point <= pointsBefore - reward.points) {
-          this.points = member.point;
-          this.step = 'done';
-          this.isWaiting = false;
-          this.chaos.party();
-          this.cdr.detectChanges();
-          return;
-        }
-      } catch (err) {
-        console.error('Balance check failed, trying again:', err);
-      }
-    }
-
-    this.isWaiting = false;
-    this.cdr.detectChanges();
-  }
-
   // Closes the ticket when the customer taps next to it
   closeOnOutsideTap(event: Event): void {
-    if (isOutsideTicket(event)) {
+    if (isOutsideTicket(event) && !this.isRedeeming) {
       this.closeTicket();
     }
   }
 
-  // Closes the ticket and stops waiting for the cashier
+  // Closes the ticket
   closeTicket(): void {
-    this.waitId++;
-    this.isWaiting = false;
     this.isTicketOpen = false;
     this.cdr.detectChanges();
   }
 
-  // Runs after the ticket has flown away. If a QR code was open, the balance may have changed.
+  // Runs after the ticket has flown away, and reloads the shelf if a reward was redeemed
   forgetReward(): void {
-    const wasRedeeming = this.step !== 'details';
+    const wasRedeemed = this.receipt !== null;
     this.closeTicket();
     this.selectedReward = null;
-    this.step = 'details';
-    this.qrCodeDataUrl = '';
+    this.receipt = null;
+    this.redeemError = '';
     this.cdr.detectChanges();
 
-    if (wasRedeeming) {
+    if (wasRedeemed) {
       this.loadRewards();
     }
   }

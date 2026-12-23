@@ -4,9 +4,12 @@ namespace LoyalMan.UserPortal.Models.ViewModels;
 
 public class LoginViewModel
 {
-    [Required(ErrorMessage = "Please enter your email address.")]
-    [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
-    public string Email { get; set; } = string.Empty;
+    // Accepts an email address, or a phone number with optional spaces and dashes
+    [Required(ErrorMessage = "Please enter your email or phone number.")]
+    [RegularExpression(
+        @"^\s*([^\s@]+@[^\s@]+\.[^\s@]+|\+?([\s\-]*[0-9]){9,15})\s*$",
+        ErrorMessage = "Please enter a valid email or phone number.")]
+    public string EmailOrPhone { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Please enter your password.")]
     [DataType(DataType.Password)]

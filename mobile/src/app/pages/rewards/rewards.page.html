@@ -100,10 +100,10 @@
     </div>
   </div>
 
-  <!-- Redeem ticket: details, then the cashier's QR code, then the receipt -->
+  <!-- Redeem ticket: details first, then the receipt -->
   <ion-modal
     [isOpen]="isTicketOpen"
-    [backdropDismiss]="true"
+    [backdropDismiss]="!isRedeeming"
     [enterAnimation]="enterAnimation"
     [leaveAnimation]="leaveAnimation"
     (didDismiss)="forgetReward()"
@@ -121,75 +121,67 @@
           </div>
 
           <div class="ticket-body" aria-live="polite">
-            @switch (step) {
-              @case ('details') {
-                <p class="detail-text">{{ reward.description }}</p>
+            @if (!receipt) {
+              <p class="detail-text">{{ reward.description }}</p>
 
-                <!-- The sum the customer agrees to -->
-                <div class="points-sum lm-num">
-                  <span>You have <strong>{{ points ?? 0 | number }}</strong></span>
-                  <span>This costs <strong>- {{ reward.points | number }}</strong></span>
-                  @if (getMissingPoints(reward) === 0) {
-                    <span class="sum-total">
-                      You keep <strong>{{ (points ?? 0) - reward.points | number }}</strong>
-                    </span>
-                  } @else {
-                    <span class="sum-total">
-                      Still missing <strong>{{ getMissingPoints(reward) | number }}</strong>
-                    </span>
-                  }
-                </div>
-
-                <p class="ticket-note">
-                  <ion-icon name="calendar-outline"></ion-icon>
-                  <span>Redeem before: {{ reward.expiryDateText }}</span>
-                </p>
-
-                <ion-button
-                  expand="block"
-                  class="lm-primary-btn"
-                  [disabled]="isPreparing || points === null || getMissingPoints(reward) > 0"
-                  (click)="startRedeem(reward)"
-                >
-                  @if (isPreparing) {
-                    <ion-spinner name="crescent" aria-label="Checking your points"></ion-spinner>
-                  } @else if (getMissingPoints(reward) > 0) {
-                    Not enough points yet
-                  } @else {
-                    Redeem for {{ reward.points | number }} points
-                  }
-                </ion-button>
-                <button type="button" class="text-btn" (click)="closeTicket()">Close</button>
-              }
-
-              @case ('code') {
-                <div class="redeem-qr">
-                  <img [src]="qrCodeDataUrl" alt="Reward QR code for the cashier" />
-                </div>
-                <h3 class="redeem-title">Show this to the cashier</h3>
-                <p class="redeem-text">Your points are used when the cashier gives you the reward.</p>
-
-                @if (isWaiting) {
-                  <p class="redeem-wait">
-                    <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
-                    Waiting for the cashier...
-                  </p>
+              <!-- The sum the customer agrees to -->
+              <div class="points-sum lm-num">
+                <span>You have <strong>{{ points ?? 0 | number }}</strong></span>
+                <span>This costs <strong>- {{ reward.points | number }}</strong></span>
+                @if (getMissingPoints(reward) === 0) {
+                  <span class="sum-total">
+                    You keep <strong>{{ (points ?? 0) - reward.points | number }}</strong>
+                  </span>
+                } @else {
+                  <span class="sum-total">
+                    Still missing <strong>{{ getMissingPoints(reward) | number }}</strong>
+                  </span>
                 }
-                <button type="button" class="text-btn" (click)="closeTicket()">Close</button>
+              </div>
+
+              <p class="ticket-note">
+                <ion-icon name="calendar-outline"></ion-icon>
+                <span>Redeem before: {{ reward.expiryDateText }}</span>
+              </p>
+
+              @if (redeemError) {
+                <div class="lm-alert-error" role="alert">
+                  <ion-icon name="alert-circle-outline"></ion-icon>
+                  <span>{{ redeemError }}</span>
+                </div>
               }
 
-              @case ('done') {
-                <div class="redeem-done">
-                  <app-imp mood="laugh" hat="top"></app-imp>
-                  <h3 class="redeem-title">Reward redeemed!</h3>
-                  <p class="redeem-text lm-num">
-                    {{ reward.points | number }} points spent. You have {{ points | number }} left.
-                  </p>
-                </div>
-                <ion-button expand="block" class="lm-primary-btn" (click)="closeTicket()">
-                  Enjoy it
-                </ion-button>
-              }
+              <ion-button
+                expand="block"
+                class="lm-primary-btn"
+                [disabled]="isRedeeming || redeemError !== '' || points === null || getMissingPoints(reward) > 0"
+                (click)="redeem(reward)"
+              >
+                @if (isRedeeming) {
+                  <ion-spinner name="crescent" aria-label="Redeeming your reward"></ion-spinner>
+                } @else if (getMissingPoints(reward) > 0) {
+                  Not enough points yet
+                } @else {
+                  Redeem for {{ reward.points | number }} points
+                }
+              </ion-button>
+              <button type="button" class="text-btn" [disabled]="isRedeeming" (click)="closeTicket()">
+                Close
+              </button>
+            } @else {
+              <div class="redeem-done">
+                <app-imp mood="laugh" hat="top"></app-imp>
+                <h3 class="redeem-title">Reward redeemed!</h3>
+                <p class="redeem-text lm-num">
+                  {{ reward.points | number }} points spent. You have
+                  {{ receipt.pointsLeft | number }} left.
+                </p>
+                <p class="redeem-ref lm-num">{{ receipt.referenceNumber }}</p>
+                <p class="redeem-text">Show this ticket at the counter to collect it.</p>
+              </div>
+              <ion-button expand="block" class="lm-primary-btn" (click)="closeTicket()">
+                Enjoy it
+              </ion-button>
             }
           </div>
         </div>

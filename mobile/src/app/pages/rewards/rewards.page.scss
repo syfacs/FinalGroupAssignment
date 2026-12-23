@@ -205,20 +205,15 @@
   }
 }
 
-/* The code itself never moves, so scanners can read it */
-.redeem-qr {
-  width: 216px;
-  max-width: 100%;
-  margin: 0 auto 16px;
-  padding: 6px;
-  background: #ffffff;
-  border: 4px solid var(--lm-ink);
-  border-radius: 20px;
-
-  img {
-    display: block;
-    width: 100%;
-  }
+/* Reference number on the receipt */
+.redeem-ref {
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 8px 16px;
+  font-size: 17px;
+  font-weight: 800;
+  border: 3px dashed var(--lm-ink);
+  border-radius: 14px;
 }
 
 .redeem-title {
@@ -233,17 +228,6 @@
   text-align: center;
   font-size: 15px;
   font-weight: 600;
-}
-
-.redeem-wait {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin: 0 0 6px;
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--lm-primary);
 }
 
 .redeem-done {
@@ -263,4 +247,9 @@
   color: var(--lm-ink);
   background: none;
   text-decoration: underline;
+}
+
+/* Space between a redeem error and the button below it */
+.ticket-body .lm-alert-error {
+  margin-bottom: 14px;
 }

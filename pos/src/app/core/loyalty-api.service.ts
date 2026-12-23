@@ -14,8 +14,8 @@ import {
   PosApiError,
   RecordSaleAndPointsInput,
   RecordSaleAndPointsResult,
-  RedeemRewardInput,
-  RedeemRewardResult,
+  RedeemRecordApiResponse,
+  RedeemedReward,
   RedeemVoucherInput,
   RedeemVoucherResult,
   ScanMemberApiResponse,
@@ -392,92 +392,52 @@ export class LoyaltyApiService {
     );
   }
 
-  // Loads every reward that customers can spend points on, cheapest first
-  async getRewards(): Promise<VoucherItem[]> {
+  // Loads the rewards this customer already redeemed in the Mobile App, newest first
+  async getRedeemedRewards(phoneNumber: string): Promise<RedeemedReward[]> {
     const baseUrl = environment.apiBaseUrl.replace(/\/+$/, '');
-    const url = `${baseUrl}/api/MemberReward/GetRewards`;
+    const message = 'Unable to load redeemed rewards.';
 
     try {
-      const rawText = await firstValueFrom(this.http.get(url, { responseType: 'text' }));
-      const list = this.parseJsonArrayOrEmpty<VoucherApiResponse>(rawText, 'Unable to load rewards.');
-      const rewards = list
-        .map((item) => this.mapVoucher(item))
-        .filter((item) => item.type !== 'Voucher' && item.rewardId && this.isAvailable(item))
-        .map((item) => ({ ...item, type: 'Reward' }));
-      return rewards.sort((a, b) => a.point - b.point);
-    } catch (error) {
-      return firstValueFrom(this.handleHttpError(error, 'Unable to load rewards.'));
-    }
-  }
-
-  // Returns true for items that are active and not expired
-  private isAvailable(item: VoucherItem): boolean {
-    const status = item.status.trim().toLowerCase() || 'active';
-    return status === 'active' && !item.isExpired;
-  }
-
-  // Redeems a reward: checks the balance, records it with ScanReward, then makes sure the points
-  // were really spent. Returns the new balance read back from the API.
-  async redeemReward(input: RedeemRewardInput): Promise<RedeemRewardResult> {
-    const { reward, phoneNumber, staffName, staffPassword } = input;
-
-    const pointsBefore = await this.readPoints(phoneNumber);
-    if (pointsBefore < reward.point) {
-      throw new PosApiError(
-        `Not enough points: ${reward.point} needed, the customer has ${pointsBefore}.`
+      const [recordsText, rewardsText] = await Promise.all([
+        firstValueFrom(
+          this.postText('/api/MerchantTransactionHistories/GetAllRewardsRecordsFilterByMember', {
+            Phone: phoneNumber,
+          })
+        ),
+        firstValueFrom(
+          this.http.get(`${baseUrl}/api/ManageRewards/GetAllRewards`, { responseType: 'text' })
+        ),
+      ]);
+      const records = this.parseJsonArrayOrEmpty<RedeemRecordApiResponse>(recordsText, message);
+      const items = this.parseJsonArrayOrEmpty<VoucherApiResponse>(rewardsText, message).map(
+        (item) => this.mapVoucher(item)
       );
-    }
 
-    const recorded = await firstValueFrom(
-      this.redeemVoucher({
-        rewardId: reward.rewardId,
-        phoneNumber,
-        staffName,
-        staffPassword,
-        voucher: reward,
-      })
-    );
-    const referenceNumber = recorded.referenceNumber;
-
-    // From here on the reward is already recorded, so every error must warn against a second try
-    try {
-      const targetPoints = pointsBefore - reward.point;
-      let pointsNow = await this.readPoints(phoneNumber);
-
-      // If ScanReward did not take the points itself, take what is missing with a negative AssignPoint
-      if (pointsNow > targetPoints) {
-        const body: AssignPointRequest = {
-          PhoneNumber: phoneNumber,
-          Point: targetPoints - pointsNow,
-          MerchantId: this.requireMerchantId(),
-          Description: `Redeemed ${reward.name}`,
-          StaffName: staffName,
-          StaffPassword: staffPassword,
-        };
-        const rawText = await firstValueFrom(this.postText('/api/ManagePoint/AssignPoint', body));
-        this.parsePlainOrJsonSuccess(rawText, 'Points could not be taken.');
-        pointsNow = await this.readPoints(phoneNumber);
+      const redeemed: RedeemedReward[] = [];
+      for (const record of records) {
+        const item = items.find((reward) => reward.rewardId === String(record.Reward_Id ?? ''));
+        const type = String(record.Type ?? '').trim() || item?.type || '';
+        // Vouchers are recorded in the same way, so leave them out
+        if (type.toLowerCase() === 'voucher') {
+          continue;
+        }
+        redeemed.push({
+          id: String(record.Id ?? ''),
+          name: item?.name || String(record.Description ?? '').trim() || 'Reward',
+          point: item?.point ?? 0,
+          redeemDate: String(record.RedeemDate ?? ''),
+        });
       }
-
-      if (pointsNow > targetPoints) {
-        throw new PosApiError(`the balance is still ${pointsNow} points`);
-      }
-      return { referenceNumber, newTotalPoints: pointsNow };
+      redeemed.sort((a, b) => this.toTime(b.redeemDate) - this.toTime(a.redeemDate));
+      return redeemed;
     } catch (error) {
-      const reason = error instanceof PosApiError ? ` (${error.message})` : '';
-      throw new PosApiError(
-        `Reward recorded (Ref: ${referenceNumber}), but the points could not be confirmed as spent${reason}. Check the customer's points before trying again.`
-      );
+      return firstValueFrom(this.handleHttpError(error, message));
     }
   }
 
-  // Reads the customer's current points from the API
-  private async readPoints(phoneNumber: string): Promise<number> {
-    const member = await firstValueFrom(this.getMemberDetails(phoneNumber));
-    if (member.point === null) {
-      throw new PosApiError('The customer\'s points could not be read.');
-    }
-    return member.point;
+  // Turns an API date into a number for sorting (0 when it cannot be read)
+  private toTime(date: string): number {
+    return parseApiDate(date)?.getTime() ?? 0;
   }
 
   getCustomerTransactions(phoneNumber: string): Observable<CustomerTransactionItem[]> {

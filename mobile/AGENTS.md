@@ -26,13 +26,13 @@ Read the root [`AGENTS.md`](../AGENTS.md) first for shared API, UI/UX, security,
 | ID | Feature | Requirements | API Endpoint |
 | --- | --- | --- | --- |
 | **M1** | Register | Inputs: Name, Email, Phone Number, Birthday, Password. Validate all fields and show clear errors if empty or invalid. | `POST /api/MemberLogin/RegisterMember` |
-| **M2** | Log in & Log out | Log in with Email and Password. Keep only the phone number in `localStorage` to remember who is logged in; load everything else from the API. Provide Log out in Profile tab and route guard for authenticated tabs. | `POST /api/MemberLogin/CheckEmailPassword` |
+| **M2** | Log in & Log out | Log in with Email or Phone Number, and Password. Keep only the phone number in `localStorage` to remember who is logged in; load everything else from the API. Provide Log out in Profile tab and route guard for authenticated tabs. | `POST /api/MemberLogin/CheckEmailPassword` |
 | **M3** | See points | Show greeting (`Hi, <Name>`) and latest points balance on Home page. Support **pull down to refresh** (`ion-refresher`). | `POST /api/MemberDetails/GetMemberDetails` |
 | **M4** | Show QR code | Render QR code containing the customer's **phone number** on the Home page with label `Show this to the cashier`. | *(Generated client-side from member phone number)* |
 | **M5** | See history | List transactions showing **date**, **description**, and **points** (e.g., `+10`), sorted **newest first**. Show empty state (`No transactions yet.`) when empty. | `POST /api/History/GetAllRecordByPhoneNumber` |
 | **M6** | See vouchers | List customer's vouchers using the **same card list style as History**, displaying voucher **name** and **expiry date**. Tap a voucher to see full details (modal or detail page). Show empty state when empty. | `POST /api/MemberVoucher/GetVoucherByPhone` |
 | **M7** | See tier | Show the member's tier (Bronze, Silver, Gold, Platinum) on Home and Profile. | `Tier` from `GetMemberDetails` |
-| **M8** | Redeem rewards | Rewards tab, separate from Vouchers. Redeem with points through a QR code that the POS approves. See `docs/api.md`. | `GET /api/MemberReward/GetRewards` |
+| **M8** | Redeem rewards | Rewards tab, separate from Vouchers. The customer redeems with points on their own, without a cashier. See `docs/api.md`. | `GET /api/MemberReward/GetRewards` |
 
 > Before writing request/response interfaces, verify exact JSON property names against Swagger at `https://xcodeappapi.xcode.com.my`.
 

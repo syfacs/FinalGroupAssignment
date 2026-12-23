@@ -18,7 +18,7 @@
         <button type="button" class="lm-btn-primary" (click)="goToFind()">Find customer</button>
       </section>
     } @else {
-      <!-- Rewards only show up after the customer redeems one in the Mobile App -->
+      <!-- Vouchers are given here; rewards were already redeemed in the Mobile App -->
       <div class="section-bar" role="group" aria-label="Choose a list">
         <button type="button" [class.is-selected]="section() === 'vouchers'" [attr.aria-pressed]="section() === 'vouchers'" (click)="showSection('vouchers')">
           <ion-icon name="ticket-outline" aria-hidden="true"></ion-icon> Vouchers
@@ -27,13 +27,6 @@
           <ion-icon name="gift-outline" aria-hidden="true"></ion-icon> Rewards
         </button>
       </div>
-
-      @if (section() === 'rewards' && isScannedRewardMissing() && !loadError()) {
-        <div class="lm-alert-danger" role="alert">
-          <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
-          <span>The scanned reward is no longer available.</span>
-        </div>
-      }
 
       @if (successMessage()) {
         <div class="lm-alert-success" role="status" aria-live="polite">
@@ -49,43 +42,65 @@
         </div>
       }
 
-      @if (loading()) {
+      @if (section() === 'vouchers' ? loading() : rewardsLoading() && rewards().length === 0) {
         <section class="lm-card lm-empty-state" aria-live="polite">
           <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
-          <p class="state-label">Loading vouchers...</p>
+          <p class="state-label">Loading {{ section() }}...</p>
         </section>
-      } @else if (loadError()) {
+      } @else if (section() === 'vouchers' ? loadError() : rewardsError()) {
         <section class="lm-card lm-empty-state" role="alert">
           <app-imp mood="sad" hat="visor"></app-imp>
-          <h2 class="lm-empty-title">Could not load vouchers</h2>
-          <p class="lm-empty-copy">{{ loadError() }}</p>
+          <h2 class="lm-empty-title">Could not load {{ section() }}</h2>
+          <p class="lm-empty-copy">{{ section() === 'vouchers' ? loadError() : rewardsError() }}</p>
           <button type="button" class="lm-btn-secondary" (click)="retryLoad()">Retry</button>
         </section>
-      } @else if (section() === 'rewards' && visibleItems().length === 0) {
+      } @else if (section() === 'rewards' && rewards().length === 0) {
         <section class="lm-card lm-empty-state">
           <app-imp hat="visor"></app-imp>
-          <h2 class="lm-empty-title">No reward to give</h2>
-          <p class="lm-empty-copy">
-            Ask the customer to tap Redeem in their app, then scan the QR code they show you.
-          </p>
-          <button type="button" class="lm-btn-primary" (click)="goToFind()">Scan reward code</button>
+          <h2 class="lm-empty-title">No redeemed rewards yet</h2>
+          <p class="lm-empty-copy">Rewards show up here once the customer redeems them in their app.</p>
         </section>
-      } @else if (visibleItems().length === 0) {
+      } @else if (section() === 'rewards') {
+        <!-- Read only: the points were already spent on the customer's phone -->
+        <div class="voucher-list">
+          @for (reward of rewards(); track reward.id + $index; let i = $index) {
+            <article class="lm-card voucher-card is-redeemed lm-deal" [style.--i]="i < 12 ? i : 12">
+              <div class="voucher-main">
+                <div class="lm-flower voucher-thumb is-reward">
+                  <ion-icon name="gift-outline" aria-hidden="true"></ion-icon>
+                </div>
+                <div class="voucher-body">
+                  <p class="redeemed-note">Redeemed by the customer</p>
+                  <h3 class="voucher-name">{{ reward.name }}</h3>
+                  @if (reward.point > 0) {
+                    <div class="pill-row">
+                      <span class="lm-tag lm-tag-price">{{ reward.point }} pts</span>
+                    </div>
+                  }
+                  <p class="voucher-meta lm-tabular">
+                    <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>
+                    <span>{{ formatRedeemDate(reward.redeemDate) }}</span>
+                  </p>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else if (vouchers().length === 0) {
         <section class="lm-card lm-empty-state">
           <app-imp mood="sad" hat="visor"></app-imp>
-          <h2 class="lm-empty-title">No {{ section() }} yet</h2>
-          <p class="lm-empty-copy">There are no {{ section() }} for this customer right now.</p>
+          <h2 class="lm-empty-title">No vouchers yet</h2>
+          <p class="lm-empty-copy">There are no vouchers for this customer right now.</p>
         </section>
       } @else {
         <div class="voucher-list">
-          @for (voucher of visibleItems(); track voucherKey(voucher); let i = $index) {
+          @for (voucher of vouchers(); track voucherKey(voucher); let i = $index) {
             @let expired = isExpired(voucher);
-            @let missing = missingPoints(voucher);
             @let busy = redeemingKey() === voucherKey(voucher);
 
-            <article class="lm-card voucher-card lm-deal" [class.is-expired]="expired" [class.is-scanned]="voucher.rewardId === scannedRewardId()" [style.--i]="i < 12 ? i : 12">
+            <article class="lm-card voucher-card lm-deal" [class.is-expired]="expired" [style.--i]="i < 12 ? i : 12">
               <div class="voucher-main">
-                <div class="lm-flower voucher-thumb" [class.is-reward]="isReward(voucher)">
+                <div class="lm-flower voucher-thumb">
                   @if (hasThumbnail(voucher)) {
                     <img
                       [src]="voucher.imageUrl"
@@ -94,20 +109,14 @@
                       (error)="markImageFailed(voucher)"
                     />
                   } @else {
-                    <ion-icon
-                      [name]="isReward(voucher) ? 'gift-outline' : 'ticket-outline'"
-                      aria-hidden="true"
-                    ></ion-icon>
+                    <ion-icon name="ticket-outline" aria-hidden="true"></ion-icon>
                   }
                 </div>
 
                 <div class="voucher-body">
-                  @if (voucher.rewardId === scannedRewardId()) {
-                    <p class="scanned-note">The customer redeemed this</p>
-                  }
                   <h3 class="voucher-name">{{ voucher.name }}</h3>
                   <div class="pill-row">
-                    <span class="lm-tag lm-tag-price">{{ isReward(voucher) ? voucher.point + ' pts' : 'Voucher' }}</span>
+                    <span class="lm-tag lm-tag-price">Voucher</span>
                     <span class="lm-tag" [ngClass]="statusTag(statusLabel(voucher))">
                       {{ statusLabel(voucher) }}
                     </span>
@@ -116,12 +125,12 @@
                     <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>
                     <span>Expires {{ formatExpiry(voucher.expireDate) }}</span>
                   </p>
-                  @if ((!isReward(voucher) && voucher.point > 0) || voucher.shortTitle || voucher.description) {
+                  @if (voucher.point > 0 || voucher.shortTitle || voucher.description) {
                     <p class="voucher-desc">
-                      @if (!isReward(voucher) && voucher.point > 0) {
+                      @if (voucher.point > 0) {
                         <span class="lm-reward-points lm-tabular">{{ voucher.point }} pts</span>
                       }
-                      @if (!isReward(voucher) && voucher.point > 0 && (voucher.shortTitle || voucher.description)) {
+                      @if (voucher.point > 0 && (voucher.shortTitle || voucher.description)) {
                         <span> · </span>
                       }
                       <span>{{ voucher.shortTitle || voucher.description }}</span>
@@ -134,7 +143,7 @@
                 <button
                   type="button"
                   class="lm-btn-secondary action-btn"
-                  [disabled]="expired || missing > 0 || redeemingKey() !== null"
+                  [disabled]="expired || redeemingKey() !== null"
                   [attr.aria-disabled]="expired ? 'true' : null"
                   (click)="confirmGiveVoucher(voucher)"
                 >
@@ -143,10 +152,6 @@
                     <span>Recording...</span>
                   } @else if (expired) {
                     <span>Expired</span>
-                  } @else if (missing > 0) {
-                    <span>Needs {{ missing }} more points</span>
-                  } @else if (isReward(voucher)) {
-                    <span>Give reward</span>
                   } @else {
                     <span>Give voucher</span>
                   }

@@ -50,9 +50,9 @@
                 <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
 
                 <div class="mb-3">
-                    <label asp-for="Email" class="form-label lm-label">Email</label>
-                    <input asp-for="Email" class="form-control lm-input" type="email" autocomplete="email" placeholder="you@example.com" />
-                    <span asp-validation-for="Email" class="text-danger small d-block mt-1"></span>
+                    <label asp-for="EmailOrPhone" class="form-label lm-label">Email or phone number</label>
+                    <input asp-for="EmailOrPhone" class="form-control lm-input" type="text" autocapitalize="off" autocomplete="username" placeholder="Email or phone number" />
+                    <span asp-validation-for="EmailOrPhone" class="text-danger small d-block mt-1"></span>
                 </div>
 
                 <div class="mb-4">

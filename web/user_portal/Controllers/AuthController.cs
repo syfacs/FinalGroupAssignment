@@ -41,10 +41,10 @@ public class AuthController : Controller
 
         try
         {
-            var result = await _api.LoginAsync(model.Email, model.Password, ct);
+            var result = await _api.LoginAsync(model.EmailOrPhone, model.Password, ct);
             if (!result.Success || result.Data is null)
             {
-                ModelState.AddModelError(string.Empty, result.ErrorMessage ?? "Invalid email or password.");
+                ModelState.AddModelError(string.Empty, result.ErrorMessage ?? "Invalid email, phone number or password.");
                 return View(model);
             }
 
@@ -52,7 +52,7 @@ public class AuthController : Controller
             var claims = new List<Claim>
             {
                 new(ClaimTypes.Name, member.Name ?? "Member"),
-                new(ClaimTypes.Email, member.Email ?? model.Email.Trim()),
+                new(ClaimTypes.Email, member.Email ?? string.Empty),
                 new("PhoneNumber", member.PhoneNumber ?? string.Empty),
                 new("UserId", member.UserId ?? string.Empty)
             };

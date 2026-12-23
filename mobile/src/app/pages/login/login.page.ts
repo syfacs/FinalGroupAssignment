@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component, ElementRef, ViewChild } from '@angular/co
 import { Router } from '@angular/router';
 import { ToastController } from '@ionic/angular/lazy';
 import { AuthService } from '../../core/services/auth.service';
+import { isEmail, isPhoneNumber } from '../../core/utils/login-id';
 import { ChaosService } from '../../whimsy/chaos.service';
 import { ImpMood } from '../../whimsy/imp.component';
 
@@ -15,7 +16,7 @@ export class LoginPage {
   // The form card, so it can shake when the login fails
   @ViewChild('card') card?: ElementRef<HTMLElement>;
 
-  email = '';
+  emailOrPhone = '';
   password = '';
   showPassword = false;
   isLoading = false;
@@ -25,7 +26,7 @@ export class LoginPage {
   isWelcome = false;
 
   // Validation and API error messages
-  emailError = '';
+  loginError = '';
   passwordError = '';
   formError = '';
 
@@ -54,7 +55,7 @@ export class LoginPage {
     if (this.isTypingPassword) {
       return this.showPassword ? 'peek' : 'shy';
     }
-    if (this.emailError || this.passwordError || this.formError) {
+    if (this.loginError || this.passwordError || this.formError) {
       return 'laugh';
     }
     return 'idle';
@@ -65,26 +66,23 @@ export class LoginPage {
     this.showPassword = !this.showPassword;
   }
 
-  // Checks that email and password are valid before calling the API
+  // Checks that the email or phone number and the password are filled in before calling the API
   validateForm(): boolean {
-    this.emailError = '';
+    this.loginError = '';
     this.passwordError = '';
     this.formError = '';
 
-    const trimmedEmail = this.email.trim();
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (!trimmedEmail) {
-      this.emailError = 'Please enter your email address.';
-    } else if (!emailPattern.test(trimmedEmail)) {
-      this.emailError = 'Please enter a valid email address.';
+    if (!this.emailOrPhone.trim()) {
+      this.loginError = 'Please enter your email or phone number.';
+    } else if (!isEmail(this.emailOrPhone) && !isPhoneNumber(this.emailOrPhone)) {
+      this.loginError = 'Please enter a valid email or phone number.';
     }
 
     if (!this.password) {
       this.passwordError = 'Please enter your password.';
     }
 
-    return !this.emailError && !this.passwordError;
+    return !this.loginError && !this.passwordError;
   }
 
   // Submits login credentials using async/await and navigates to /tabs on success
@@ -102,7 +100,7 @@ export class LoginPage {
     this.cdr.detectChanges();
 
     try {
-      const session = await this.authService.login(this.email, this.password);
+      const session = await this.authService.login(this.emailOrPhone, this.password);
       this.isWelcome = true;
       this.chaos.party();
       await this.showToast(`Welcome back, ${session.name}!`, 'success');
@@ -113,7 +111,7 @@ export class LoginPage {
       this.formError =
         err?.message && err.message.includes('JWT token')
           ? err.message
-          : 'Invalid email or password';
+          : 'Invalid email, phone number or password';
       this.chaos.shake(this.card?.nativeElement);
       await this.showToast(this.formError, 'danger');
     } 

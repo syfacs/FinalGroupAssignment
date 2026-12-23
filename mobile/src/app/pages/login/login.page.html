@@ -15,22 +15,23 @@
         <h2 class="card-title lm-heading">Customer Log in</h2>
         <p class="card-hint">Sign in to view your points, QR code &amp; vouchers.</p>
 
-        <!-- Email Field -->
+        <!-- Email or Phone Field -->
         <div class="field-group">
-          <label class="field-label" for="login-email">Email</label>
+          <label class="field-label" for="login-id">Email or phone number</label>
           <div class="lm-input-box">
-            <ion-icon name="mail-outline" class="field-icon"></ion-icon>
+            <ion-icon name="person-outline" class="field-icon"></ion-icon>
             <ion-input
-              id="login-email"
-              name="email"
-              type="email"
-              placeholder="you@example.com"
-              [(ngModel)]="email"
+              id="login-id"
+              name="emailOrPhone"
+              type="text"
+              autocapitalize="off"
+              placeholder="Email or phone number"
+              [(ngModel)]="emailOrPhone"
               [disabled]="isLoading"
-              autocomplete="email"
+              autocomplete="username"
             ></ion-input>
           </div>
-          <div class="lm-error-text" *ngIf="emailError">{{ emailError }}</div>
+          <div class="lm-error-text" *ngIf="loginError">{{ loginError }}</div>
         </div>
 
         <!-- Password Field -->

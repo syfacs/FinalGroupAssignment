@@ -58,5 +58,5 @@
 }
 
 /* The reward from the customer's QR code */
-.voucher-card.is-scanned { background: #fff0b8; }
-.scanned-note { margin: 0 0 4px; font-size: 0.9rem; font-weight: 800; color: var(--lm-primary); }
+.voucher-card.is-redeemed { background: #fff0b8; }
+.redeemed-note { margin: 0 0 4px; font-size: 0.9rem; font-weight: 800; color: var(--lm-primary); }
