@@ -255,7 +255,8 @@ function applyTableFilter(input) {
             var formattedPoints = Number.isInteger(visiblePoints)
                 ? String(visiblePoints)
                 : String(Math.round(visiblePoints * 100) / 100);
-            pointsElement.textContent = "+" + formattedPoints + " pts";
+            var pointsPrefix = visiblePoints >= 0 ? "+" : "";
+            pointsElement.textContent = pointsPrefix + formattedPoints + " pts";
         }
     }
 

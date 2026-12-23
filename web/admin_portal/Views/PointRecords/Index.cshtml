@@ -50,7 +50,7 @@
     </div>
     <span class="lm-badge lm-badge-accent lm-num">
         <i class="bi bi-coin" aria-hidden="true"></i>
-        Total shown: <span id="lmPointRecordsVisiblePoints">+@Model.TotalPointsShown.ToString("0.##") pts</span>
+        Total shown: <span id="lmPointRecordsVisiblePoints">@(Model.TotalPointsShown >= 0 ? "+" : "")@Model.TotalPointsShown.ToString("0.##") pts</span>
     </span>
 </div>
 
@@ -115,10 +115,20 @@
                                 </div>
                             </td>
                             <td>
-                                <span class="lm-badge lm-badge-success lm-num">
-                                    <i class="bi bi-plus-circle-fill" aria-hidden="true"></i>
-                                    +@record.Point.ToString("0.##") pts
-                                </span>
+                                @if (record.Point < 0)
+                                {
+                                    <span class="lm-badge lm-badge-danger lm-num">
+                                        <i class="bi bi-dash-circle-fill" aria-hidden="true"></i>
+                                        @record.Point.ToString("0.##") pts
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="lm-badge lm-badge-success lm-num">
+                                        <i class="bi bi-plus-circle-fill" aria-hidden="true"></i>
+                                        +@record.Point.ToString("0.##") pts
+                                    </span>
+                                }
                             </td>
                             <td>
                                 <div class="fw-semibold">

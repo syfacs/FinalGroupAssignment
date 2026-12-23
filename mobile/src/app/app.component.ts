@@ -7,5 +7,6 @@ import { Component } from '@angular/core';
   standalone: false,
 })
 export class AppComponent {
+  // Root shell component that hosts the Ionic router outlet
   constructor() {}
 }

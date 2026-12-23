@@ -1,13 +1,13 @@
 ﻿@{
     ViewData["Title"] = "Dashboard";
-    ViewData["Subtitle"] = "LoyalMan Admin Portal — Step 2 Auth & JWT Handler Ready";
+    ViewData["Subtitle"] = "Manage LoyalMan members, point records, vouchers, and rewards.";
 }
 
 <div class="row g-3 mb-4">
     <div class="col-md-4">
         <div class="lm-card h-100">
             <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="lm-badge lm-badge-accent">A1 — Step 3</span>
+                <span class="lm-badge lm-badge-accent">Members</span>
                 <i class="bi bi-people-fill fs-4" style="color: var(--lm-primary);" aria-hidden="true"></i>
             </div>
             <h2 class="h5 fw-bold mb-1">Manage Members</h2>
@@ -24,7 +24,7 @@
     <div class="col-md-4">
         <div class="lm-card h-100">
             <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="lm-badge lm-badge-success">A2 — Step 4</span>
+                <span class="lm-badge lm-badge-success">Points</span>
                 <i class="bi bi-coin fs-4" style="color: var(--lm-accent);" aria-hidden="true"></i>
             </div>
             <h2 class="h5 fw-bold mb-1">Point Records</h2>
@@ -41,7 +41,7 @@
     <div class="col-md-4">
         <div class="lm-card h-100">
             <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="lm-badge lm-badge-warning">A3 &amp; A4* — Steps 5–6</span>
+                <span class="lm-badge lm-badge-warning">Rewards &amp; Vouchers</span>
                 <i class="bi bi-gift-fill fs-4" style="color: var(--lm-primary);" aria-hidden="true"></i>
             </div>
             <h2 class="h5 fw-bold mb-1">Rewards &amp; Vouchers</h2>
@@ -59,9 +59,9 @@
 <div class="lm-card">
     <div class="lm-card-header-bar">
         <div>
-            <h2 class="h5 fw-bold mb-0">Step 2 Verification — Live Loyalty API JWT Check</h2>
+            <h2 class="h5 fw-bold mb-0">Loyalty API Connection Check</h2>
             <small style="color: var(--lm-text-muted);">
-                Tests POST /api/JWTToken/Post using your local appsettings.Local.json credentials (does not modify any class records).
+                Verifies live JWT authentication with the shared LoyalMan backend API without modifying any records.
             </small>
         </div>
         <span class="lm-badge lm-badge-success">Signed in as @User.Identity?.Name</span>
@@ -69,7 +69,7 @@
 
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
         <p class="mb-0" style="color: var(--lm-text-muted);">
-            Click the button to verify that <code>JwtTokenService</code> can obtain a fresh <code>SuccessToken</code> from the shared backend API.
+            Click the button to verify that the portal can obtain a fresh JWT token from the shared backend API.
         </p>
 
         <form asp-controller="Home" asp-action="TestApiToken" method="post" data-loading-form="true">
