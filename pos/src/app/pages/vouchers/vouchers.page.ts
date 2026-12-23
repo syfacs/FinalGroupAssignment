@@ -77,7 +77,7 @@ export class VouchersPage implements OnDestroy {
       return;
     }
 
-    // A reward QR code was scanned: open the Rewards list with that reward on top
+    // A reward QR code was scanned: open the Rewards list with that reward
     if (this.posState.scannedRewardId) {
       this.successMessage.set('');
       this.actionError.set('');
@@ -90,21 +90,20 @@ export class VouchersPage implements OnDestroy {
     void this.refreshPoints(active.phoneNumber);
   }
 
-  // Switches between the customer's vouchers and the rewards that cost points
+  // Switches between the customer's vouchers and the reward they redeemed
   showSection(section: 'vouchers' | 'rewards'): void {
     this.section.set(section);
     this.actionError.set('');
     this.successMessage.set('');
   }
 
-  // Returns the list of the chosen section; a scanned reward always comes first
+  // Returns the list of the chosen section. Only the reward from the customer's own QR code is
+  // listed, so staff can never choose to spend a customer's points.
   visibleItems(): VoucherItem[] {
     if (this.section() === 'vouchers') {
       return this.vouchers();
     }
-    const scanned = this.rewards().filter((item) => item.rewardId === this.scannedRewardId());
-    const others = this.rewards().filter((item) => item.rewardId !== this.scannedRewardId());
-    return [...scanned, ...others];
+    return this.rewards().filter((item) => item.rewardId === this.scannedRewardId());
   }
 
   // Returns true when a reward QR code was scanned but that reward is not on the list
@@ -203,12 +202,12 @@ export class VouchersPage implements OnDestroy {
     const customerLabel = active.name || active.phoneNumber;
     const isReward = this.isReward(voucher);
     const baseMessage = isReward
-      ? `Spend ${voucher.point} points of ${customerLabel} on "${voucher.name}"?`
+      ? `Give "${voucher.name}" to ${customerLabel}? They chose to redeem it for ${voucher.point} points.`
       : `Record "${voucher.name}" for ${customerLabel}?`;
     let alertEl: HTMLIonAlertElement | undefined;
 
     alertEl = await this.alertCtrl.create({
-      header: isReward ? 'Redeem reward' : 'Give voucher',
+      header: isReward ? 'Give reward' : 'Give voucher',
       message: baseMessage,
       inputs: [
         {
@@ -256,13 +255,19 @@ export class VouchersPage implements OnDestroy {
     void this.router.navigateByUrl('/find');
   }
 
-  // Spends the customer's points on a reward and shows the balance the API returns
+  // Gives the reward the customer redeemed and shows the balance the API returns
   private async submitReward(
     phoneNumber: string,
     reward: VoucherItem,
     staffName: string,
     staffPassword: string
   ): Promise<void> {
+    // Points may only be used with the customer's own QR code
+    if (reward.rewardId !== this.scannedRewardId()) {
+      this.actionError.set("Scan the customer's reward QR code first.");
+      return;
+    }
+
     this.redeemingKey.set(this.voucherKey(reward));
     this.actionError.set('');
     this.successMessage.set('');
@@ -278,13 +283,13 @@ export class VouchersPage implements OnDestroy {
       this.posState.updateSelectedCustomerPoints(result.newTotalPoints);
       this.scannedRewardId.set('');
       this.successMessage.set(
-        `${reward.name} redeemed. ${reward.point} points spent, ${result.newTotalPoints} left (Ref: ${result.referenceNumber}).`
+        `Reward recorded: ${reward.name} (Ref: ${result.referenceNumber}). The customer has ${result.newTotalPoints} points left.`
       );
       this.chaos.party();
-      void this.presentToast(`${reward.point} points spent`, 'success');
+      void this.presentToast(`Reward recorded (Ref: ${result.referenceNumber})`, 'success');
     } catch (err) {
       this.actionError.set(
-        err instanceof Error && err.message ? err.message : 'Unable to redeem reward.'
+        err instanceof Error && err.message ? err.message : 'Unable to give reward.'
       );
       void this.refreshPoints(phoneNumber);
     } finally {

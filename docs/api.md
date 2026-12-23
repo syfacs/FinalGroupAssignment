@@ -87,7 +87,7 @@ The JWT token authorizes the **app** to call the API. Customer and merchant logi
 The API has no redeem endpoint for customers. The only one, `ScanReward`, needs the merchant ID and a staff password, which must never be inside the customer's app. So both apps work together:
 
 1. **Mobile App**: the customer taps `Redeem`. The app checks the balance and shows a QR code with `LOYALMAN-REWARD|<phone>|<RewardId>`.
-2. **POS**: the cashier scans it, and staff approve it with their name and password.
+2. **POS**: the cashier scans it and gives the reward with a staff name and password, like a voucher. Rewards are never listed without the customer's code, so staff cannot spend a customer's points themselves.
 3. **POS**: calls `ScanReward`, then reads the balance again. If the points were not taken, it takes the difference with a negative `AssignPoint`.
 4. **Mobile App**: reads the balance every 4 seconds while the QR code is open, and shows `Reward redeemed!` once the points are gone.
 

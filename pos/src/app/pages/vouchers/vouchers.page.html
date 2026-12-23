@@ -18,7 +18,7 @@
         <button type="button" class="lm-btn-primary" (click)="goToFind()">Find customer</button>
       </section>
     } @else {
-      <!-- Vouchers are given for free, rewards cost points -->
+      <!-- Rewards only show up after the customer redeems one in the Mobile App -->
       <div class="section-bar" role="group" aria-label="Choose a list">
         <button type="button" [class.is-selected]="section() === 'vouchers'" [attr.aria-pressed]="section() === 'vouchers'" (click)="showSection('vouchers')">
           <ion-icon name="ticket-outline" aria-hidden="true"></ion-icon> Vouchers
@@ -61,6 +61,15 @@
           <p class="lm-empty-copy">{{ loadError() }}</p>
           <button type="button" class="lm-btn-secondary" (click)="retryLoad()">Retry</button>
         </section>
+      } @else if (section() === 'rewards' && visibleItems().length === 0) {
+        <section class="lm-card lm-empty-state">
+          <app-imp hat="visor"></app-imp>
+          <h2 class="lm-empty-title">No reward to give</h2>
+          <p class="lm-empty-copy">
+            Ask the customer to tap Redeem in their app, then scan the QR code they show you.
+          </p>
+          <button type="button" class="lm-btn-primary" (click)="goToFind()">Scan reward code</button>
+        </section>
       } @else if (visibleItems().length === 0) {
         <section class="lm-card lm-empty-state">
           <app-imp mood="sad" hat="visor"></app-imp>
@@ -94,7 +103,7 @@
 
                 <div class="voucher-body">
                   @if (voucher.rewardId === scannedRewardId()) {
-                    <p class="scanned-note">The customer wants this one</p>
+                    <p class="scanned-note">The customer redeemed this</p>
                   }
                   <h3 class="voucher-name">{{ voucher.name }}</h3>
                   <div class="pill-row">
@@ -137,7 +146,7 @@
                   } @else if (missing > 0) {
                     <span>Needs {{ missing }} more points</span>
                   } @else if (isReward(voucher)) {
-                    <span>Redeem for {{ voucher.point }} points</span>
+                    <span>Give reward</span>
                   } @else {
                     <span>Give voucher</span>
                   }

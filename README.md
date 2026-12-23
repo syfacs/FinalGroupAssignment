@@ -15,7 +15,7 @@ A restaurant loyalty system made of four apps that share one Loyalty Web API. Wh
 
 - **Mobile App**: register, log in, see points and member tier, show a QR code to the cashier, view vouchers and history, redeem rewards with points.
 - **User Web Portal**: log in, see points and history, browse rewards, edit profile.
-- **POS**: merchant login, find a customer by QR code or phone number, record a sale and add points, give vouchers, approve reward redemptions, check transactions.
+- **POS**: merchant login, find a customer by QR code or phone number, record a sale and add points, give vouchers and redeemed rewards, check transactions.
 - **Admin Portal**: manage members and their tiers, check point records, manage vouchers and rewards.
 
 ### Redeeming a reward
@@ -23,9 +23,11 @@ A restaurant loyalty system made of four apps that share one Loyalty Web API. Wh
 A redemption needs both the customer and the cashier, because the API asks for a staff password.
 
 1. **Mobile App**: the customer picks a reward in the Rewards tab and taps **Redeem**. A QR code appears.
-2. **POS**: the cashier scans the code on the Find customer page, then confirms with a staff name and password.
+2. **POS**: the cashier scans the code on the Find customer page, then taps **Give reward** and enters a staff name and password, the same as giving a voucher.
 3. **POS**: the points are deducted and the new balance is shown.
 4. **Mobile App**: the open ticket changes to "Reward redeemed!" within a few seconds.
+
+Staff cannot choose a reward for a customer. A reward only appears in the POS after the customer redeems it and their code is scanned.
 
 > This flow has only been tested against a fake API so far. Try it with your own group's test member before a demo. See the [API reference](docs/api.md) for what is still unconfirmed.
 
